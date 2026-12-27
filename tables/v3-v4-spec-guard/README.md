@@ -1,0 +1,5 @@
+# MOSAIC V3/V4: SPEC transfer and matched guard comparison
+
+Supports the three-run, two-training-configuration table (S: soplex; S+O: soplex and omnetpp). t1 is S, t2 is S+O. The figures JSONs preserve per-chain overlap, search-workload and paired held-out replay summaries. The source archive contains the saved policies, reviewer records, selected policies, guard source and SPEC replay tables. Run from the extracted repro/ directory: `python held/tables.py t1` and `python held/tables.py t2`. Use the original report and the workload and replay manifests to restore permitted trace inputs; no trace binaries are redistributed. A guard must be compared on identical selected policies; replay hit-rate points do not measure IPC.
+
+Original full public release: https://github.com/PariSa91/MOSAIC-Reproducibility/releases/tag/artifacts-2026-12-26 . The files here are copied from that release. Refer to the original archive for shared simulator dependencies and any omitted common inputs. No restricted trace binaries or compiled executables are included.

@@ -1,0 +1,110 @@
+{
+ "id": "P057",
+ "title": "Writeback-Transition Shielded Tree-PLRU",
+ "family": "line-relation graph",
+ "summary": "Keeps a 15-bit Tree-PLRU, 2-bit demand-hit counter per way, a 13-bit last-writeback fingerprint, and two 27-bit tag-transition predictors per set. Consecutive writeback hits train the 2-entry source-to-destination predictor; demand hits increment the way counter. Eviction uses Tree-PLRU unless it would evict a trusted writeback successor, in which case it picks lowest demand hits then PLRU distance.",
+ "novel_element": "Learns a 2-entry per-set Markov predictor of consecutive writeback-hit tag fingerprints and shields the predicted successor from Tree-PLRU eviction using demand-hit count and PLRU-path distance.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Per-set WB transitions",
+   "kind": "set",
+   "size": "2 entries x 27 bits + 13b last_wb per set",
+   "index": null,
+   "fields": [
+    "src_fp (12b), dst_fp (12b)",
+    "conf (2b), age (1b)",
+    "last_wb_fp (12b), valid (1b)"
+   ],
+   "update": [
+    "writeback hit: train (last_wb_fp -> cur_fp), update last_wb",
+    "writeback fill: clear last_wb valid bit"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-set Tree-PLRU",
+   "kind": "set",
+   "size": "15 bits per set",
+   "index": null,
+   "fields": [
+    "plru_state (15b)"
+   ],
+   "update": [
+    "demand hit: point 4 path bits away from way",
+    "demand miss: point 4 path bits away from way",
+    "writeback hit: point 4 path bits away from way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-line demand hits",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "demand_hits (2b)"
+   ],
+   "update": [
+    "demand hit: increment demand_hits (max 3)",
+    "demand miss: reset demand_hits to 0",
+    "writeback fill: reset demand_hits to 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way if any exists.",
+  "Compute base victim via Tree-PLRU.",
+  "If last_wb is valid and matches a conf >= 2 transition whose dst_fp matches base, shield dst_fp.",
+  "When shielding, pick non-matching way with lowest demand_hits, ties by lowest PLRU path distance."
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: plru (15b), last_wb (13b), tr[2](src,dst,conf,age); per line: dhits (2b)",
+  "victim": [
+   "if any way invalid then return first invalid way",
+   "base <- plru_victim(set)",
+   "if not last_wb[set].valid then return base",
+   "dst <- lookup_trusted(tr[set], last_wb[set].fp) // conf >= 2",
+   "if dst == none or fp(tag[base]) != dst then return base",
+   "best <- 16; best_h <- 4; best_d <- 5",
+   "for w in 0..15 do",
+   "  if fp(tag[w]) == dst then continue",
+   "  if (dhits[set][w], plru_dist(set, w)) < (best_h, best_d) then best <- w",
+   "return (best == 16) ? base : best"
+  ],
+  "update": [
+   "if way < 16 then",
+   "  update_plru(set, way)",
+   "  if not hit then dhits[set][way] <- 0",
+   "  else if type == LOAD or type == RFO then dhits[set][way] <- min(3, dhits + 1)",
+   "if type != WRITEBACK then return",
+   "if not hit then last_wb[set] <- 0; return",
+   "cur <- fp(paddr >> 17)",
+   "if last_wb[set].valid then",
+   "  if exists i with tr[set][i].conf > 0 and tr[set][i].src == last_wb[set].fp then",
+   "    if tr[set][i].dst == cur then tr[set][i].conf <- min(3, tr[set][i].conf + 1)",
+   "    else if tr[set][i].conf > 1 then tr[set][i].conf--",
+   "    else tr[set][i].dst <- cur; tr[set][i].conf <- 1",
+   "    tr[set][i].age <- 1; tr[set][1 - i].age <- 0",
+   "  else",
+   "    s <- invalid slot or age == 0; tr[set][s] <- (last_wb.fp, cur, 1, 1)",
+   "last_wb[set] <- valid | cur"
+  ]
+ },
+ "storage_bits": 233472,
+ "storage_note": "32768*2 demand_hits + 2048*(15 PLRU + 13 last_wb + 2*27 transition bits).",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,99 @@
+{
+ "id": "P009",
+ "title": "Dueling signature and fixed insertion",
+ "family": "set-dueling RRIP",
+ "summary": "Demand fills in both policies store a PC signature. Eviction trains its counter from whether any hit occurred. Leader demand misses select fixed or signature-based insertion for followers, and eviction returns the first way aged to RRPV 3.",
+ "novel_element": "Both leader classes train the same 15 counters, even when insertion ignores the prediction.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Leader selector",
+   "kind": "global",
+   "size": "10 bits",
+   "index": null,
+   "fields": [
+    "P (10b)"
+   ],
+   "update": [
+    "demand miss: decrement on leader 0, increment on leader 1"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Reuse counters",
+   "kind": "table",
+   "size": "15 entries x 3 bits",
+   "index": "PC shift XOR modulo 15",
+   "fields": [
+    "C (3b)"
+   ],
+   "update": [
+    "eviction: increment if reused, otherwise decrement tracked counter"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Resident state",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "signature (4b)",
+    "reuse (1b)"
+   ],
+   "update": [
+    "demand miss: store signature and insertion RRPV, clear reuse",
+    "demand hit: mark reuse and reset RRPV",
+    "writeback fill: install untracked at 3, clear reuse"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "age all ways equally until some RRPV reaches 3",
+  "return the first way at 3"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "P = 512, C = 3, per line R = 3, S = 15, U = 0",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "R[all] <- R[all] + (3 - max(R))",
+   "return first way with R == 3"
+  ],
+  "update": [
+   "if hit then",
+   "  R <- 0",
+   "  if S != 15 then",
+   "    U <- 1",
+   "  return",
+   "if S != 15 then",
+   "  C[S] <- clamp(C[S] + 2 * U - 1,0,7)",
+   "R,S,U <- 3,15,0",
+   "if demand then",
+   "  L <- set mod 64",
+   "  P <- clamp(P + int(L == 1) - int(L == 0),0,1023)",
+   "  S <- xorShifts(PC,2,9,17,25,33) mod 15",
+   "  R <- 2",
+   "  if L == 0 or (L > 1 and P > 512) then",
+   "    R <- lookup([3,3,3,3,2,2,0,0],C[S])"
+  ]
+ },
+ "storage_bits": 229431,
+ "storage_note": "Seven packed bits per line plus 15 three-bit counters and ten selector bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

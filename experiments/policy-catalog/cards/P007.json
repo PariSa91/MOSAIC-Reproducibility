@@ -1,0 +1,124 @@
+{
+ "id": "P007",
+ "title": "Three-way dueling SRRIP, SHiP, BIP insertion",
+ "family": "set-dueling RRIP",
+ "summary": "Each line keeps a 2-bit RRPV, a reuse bit and a 4-bit PC signature; a 16-entry table of 2-bit counters learns reuse per signature. Three groups of 32 leader sets count replacement misses for SRRIP, SHiP and BIP insertion; followers use the lowest count. Victim is the first RRPV-3 line.",
+ "novel_element": "Three insertion policies duel instead of two, with a 15-value PC signature table; beyond this the mechanism matches DRRIP plus SHiP insertion.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Signature table",
+   "kind": "table",
+   "size": "16 entries x 2 bits (15 used)",
+   "index": "hash(PC) mod 15",
+   "fields": [
+    "reuse counter (2b)"
+   ],
+   "update": [
+    "demand hit: increment if line not yet reused",
+    "writeback hit: increment if line not yet reused",
+    "eviction: decrement if line never reused"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "reuse bit (1b)",
+    "signature (4b)"
+   ],
+   "update": [
+    "demand hit: RRPV 0, reuse bit set",
+    "demand miss: RRPV by chosen policy, store signature",
+    "writeback fill: RRPV by chosen policy, store signature"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Policy miss costs",
+   "kind": "global",
+   "size": "3 x 12-bit counters, 11-bit event counter",
+   "index": null,
+   "fields": [
+    "cost per policy (12b)"
+   ],
+   "update": [
+    "eviction in leader set: cost of that policy plus 1, saturate 4095",
+    "every 2048 leader evictions: halve all three costs"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Pending policy",
+   "kind": "set",
+   "size": "2 bits per set",
+   "index": null,
+   "fields": [
+    "policy id (2b)"
+   ],
+   "update": [
+    "demand miss: set in victim selection to chosen policy"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else first valid way with RRPV 3, scanning from way 0",
+  "if none, increment all RRPVs below 3 and rescan"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "uint2 shct[16], cost[3] (12b), events, bipctr; per set: pol; per line: rrpv, R, sig",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then",
+   "    meta[w] <- 0; pol[set] <- choose(set)",
+   "    return w",
+   "if (set mod 64) < 3 then record_miss(set mod 64)",
+   "pol[set] <- choose(set) // leader fixed, else min cost",
+   "loop",
+   "  for w in 0..15 do",
+   "    if rrpv[w] == 3 then return w",
+   "  for w in 0..15 do rrpv[w] <- min(rrpv[w] + 1, 3)"
+  ],
+  "update": [
+   "if hit then",
+   "  if not R[w] then shct[sig[w]] <- min(shct[sig[w]] + 1, 3)",
+   "  R[w] <- 1; rrpv[w] <- 0; return",
+   "if sig[w] != 0 and not R[w] then shct[sig[w]] -- // floor 0",
+   "s <- (hash(PC) mod 15) + 1; low <- type is PREFETCH or WRITEBACK",
+   "if pol[set] == 0 then r <- (low ? 3 : 2) // SRRIP",
+   "else if pol[set] == 1 then // SHiP",
+   "  r <- 3",
+   "  if shct[s] >= 2 then r <- (low ? 2 : 1)",
+   "else // BIP",
+   "  bipctr ++; r <- 3",
+   "  if not low and (bipctr mod 32) == 0 then r <- 2",
+   "sig[w] <- s; R[w] <- 0; rrpv[w] <- r",
+   "record_miss(p): cost[p] <- min(cost[p] + 1, 4095); events ++",
+   "  if events >= 2048 then halve cost[0..2]; events <- 0"
+  ]
+ },
+ "storage_bits": 233556,
+ "storage_note": "7b x 32768 lines, 16 x 2b table, 3 x 12b costs, 11b events, 5b BIP counter, 2b x 2048 sets",
+ "inert": [
+  "Signature table entry 15 is declared and initialised but never indexed; signatures are 1 to 15 mapping to entries 0 to 14."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

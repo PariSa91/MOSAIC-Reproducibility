@@ -1,0 +1,127 @@
+{
+ "id": "P079",
+ "title": "Demand-distance classes with pairwise competition",
+ "family": "class preference",
+ "summary": "A fill inherits the latest demand-distance class. Demand hits train pairwise preferences once per opposing line; evictions reward reuse or penalize sufficiently old nonreuse. Eviction minimizes class utility, mean pair preference, recency and a writeback bonus.",
+ "novel_element": "Opposing classes are weighted by resident multiplicity in both hit training and victim scoring; unused lines younger than four incur no eviction penalty.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Demand stream",
+   "kind": "global",
+   "size": "61 bits",
+   "index": null,
+   "fields": [
+    "previous block (58b)",
+    "valid (1b)",
+    "context (2b)"
+   ],
+   "update": [
+    "demand hit: classify absolute block distance and remember block",
+    "demand miss: same classification before filling"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "8 bits per line",
+   "index": null,
+   "fields": [
+    "class and reuse (3b)",
+    "age and valid (4b)",
+    "grace (1b)"
+   ],
+   "update": [
+    "demand hit: mark reused and consume grace",
+    "writeback hit: grant grace",
+    "eviction: clear all grace after full-set scoring"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Class values",
+   "kind": "global",
+   "size": "4 x 5 plus 16 x 6 bits",
+   "index": null,
+   "fields": [
+    "utility U (5b)",
+    "pair P (6b)"
+   ],
+   "update": [
+    "demand hit: reward grace and update pairs per opposing resident",
+    "eviction: reward reuse or penalize ages 4 through 7"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Selection registers",
+   "kind": "global",
+   "size": "21 bits",
+   "index": null,
+   "fields": [
+    "start (4b)",
+    "set and way (15b)",
+    "pending and empty (2b)"
+   ],
+   "update": [
+    "eviction: remember empty choice or advance global start"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take and remember the first invalid way",
+  "average pair scores over valid other-class ways, truncating toward zero; use zero if none",
+  "minimize twice utility plus twice mean plus twice remaining youth plus 20 for grace",
+  "break ties cyclically, advance global start by one and clear set grace"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Zero initially. O(w) lists valid other-class ways. add15 clamps to -15..15.",
+  "victim": [
+   "if any invalid then",
+   "  return rememberEmpty(first invalid)",
+   "for w in cyclic(start) do",
+   "  c <- class[w]",
+   "  m <- truncMeanOrZero(P[c,class[j]] for j in O(w))",
+   "  score[w] <- 2 * (U[c] + m + 7 - age[w]) + 20 * grace[w]",
+   "v <- firstMin(score,start)",
+   "start,grace[all] <- (start + 1) mod 16,0",
+   "return rememberFull(v)"
+  ],
+  "update": [
+   "if demand then",
+   "  context <- classifyAndSave(paddr >> 6) // first,0:0 1..4:1 5..32:2 larger:3",
+   "c <- class[way]",
+   "if not hit then",
+   "  if valid and not pendingEmpty(set,way) then",
+   "    U[c] <- add15(U[c],2 * reused - int(not reused and age >= 4))",
+   "  class[way],reused,grace <- context,0,int(writeback)",
+   "else if demand then",
+   "  U[c],reused,grace <- add15(U[c],2 * grace),1,0",
+   "  for j in O(way) do",
+   "    d <- class[j]",
+   "    P[c,d] <- min(31,P[c,d] + 1)",
+   "    P[d,c] <- max(-31,P[d,c] - 1)",
+   "else if writeback then",
+   "  grace <- 1",
+   "ageValidOthersTo7ResetTouchedAndClearPending(way)"
+  ]
+ },
+ "storage_bits": 262342,
+ "storage_note": "Two nibbles per line, 116 utility bits, 61 demand context bits and 21 selection bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,123 @@
+{
+ "id": "P082",
+ "title": "Demand Co-Access Coverage Graph",
+ "family": "line-relation graph",
+ "summary": "Maintains a 512-entry node table, a 1024-entry unordered co-access pair table, a 16-entry demand window (sampling the last 8), and a 4-bit per-set tie cursor. Demand accesses train node and pair counts and decrement all counts every 256 demand accesses. Eviction scores each resident line by 3x node count plus 2x co-resident pair counts.",
+ "novel_element": "Ranks resident lines by a global 24-bit line-address co-access graph (3x node count plus 2x sum of edge counts to other lines in the same set).",
+ "inputs": [
+  "line address",
+  "access type",
+  "set index"
+ ],
+ "structures": [
+  {
+   "name": "Demand history window",
+   "kind": "global",
+   "size": "16 x 24b fingerprints + 17b counters",
+   "index": null,
+   "fields": [
+    "demand_window[16] (24b)",
+    "window_count (5b), next (4b)",
+    "demand_event_clock (8b)"
+   ],
+   "update": [
+    "demand hit: push fp, pair with last 8 entries, ++clock",
+    "demand miss: push fp, pair with last 8 entries, ++clock"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Node frequency table",
+   "kind": "table",
+   "size": "128 buckets x 4 ways x 29 bits",
+   "index": "hash(fp(line_addr)) & 127",
+   "fields": [
+    "fingerprint (24b)",
+    "count (5b)"
+   ],
+   "update": [
+    "demand hit: ++count (cap 31) or allocate in empty/weakest way",
+    "demand miss: ++count (cap 31) or allocate in empty/weakest way",
+    "every 256 accesses: decrement all non-zero counts by 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Co-access pair table",
+   "kind": "table",
+   "size": "256 buckets x 4 ways x 53 bits",
+   "index": "hash(min(a,b), max(a,b)) & 255",
+   "fields": [
+    "first (24b)",
+    "second (24b)",
+    "count (5b)"
+   ],
+   "update": [
+    "demand hit: ++count (cap 31) for pairs with last 8 window fps",
+    "demand miss: ++count (cap 31) for pairs with last 8 window fps",
+    "every 256 accesses: decrement all non-zero counts by 1"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Set tie cursor",
+   "kind": "set",
+   "size": "4 bits per set (2048 sets)",
+   "index": null,
+   "fields": [
+    "tie_cursor (4b)"
+   ],
+   "update": [
+    "eviction: tie_cursor <- (tie_cursor + 1) & 15"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way",
+  "Hash all 16 resident line addresses to 24-bit fingerprints",
+  "Score each way by 3*node_count(fp) + 2*sum(pair_count(fp, other_fp))",
+  "Evict strictly lowest score starting at tie_cursor; advance tie_cursor mod 16"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "node[128][4](24b,5b); pair[256][4](24b,24b,5b); win[16](24b); clk(8b); tie[2048](4b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "for w in 0..15 do rfp[w] <- fp(address[w])",
+   "st <- tie[set]; tie[set] <- (st + 1) & 15; best_w <- st; best_s <- INF",
+   "for off in 0..15 do",
+   "  w <- (st + off) & 15; s <- 3 * node_cnt(rfp[w])",
+   "  for o in 0..15 do",
+   "    if rfp[o] != rfp[w] then s <- s + 2 * pair_cnt(rfp[w], rfp[o])",
+   "  if s < best_s then best_s <- s; best_w <- w",
+   "return best_w"
+  ],
+  "update": [
+   "if type != LOAD and type != RFO then return",
+   "f <- fp(paddr >> 6)",
+   "n <- min(win_cnt, 8)",
+   "for age in 1..n do",
+   "  prev <- win[(win_next + 16 - age) & 15]",
+   "  if f != prev then train_pair(min(f, prev), max(f, prev)) // breaks at 0",
+   "train_node(f) // breaks at first count==0 way without checking later ways",
+   "win[win_next] <- f; win_next <- (win_next + 1) & 15",
+   "if win_cnt < 16 then win_cnt++",
+   "clk <- (clk + 1) & 255",
+   "if clk == 0 then",
+   "  decrement all non-zero counts in node and pair tables by 1"
+  ]
+ },
+ "storage_bits": 77713,
+ "storage_note": "512*29b node + 1024*53b pair + 16*24b window + 5b+4b+8b counters + 2048*4b tie_cursor.",
+ "inert": [],
+ "bugs": [
+  "train_node and train_pair break on the first way with count == 0 without scanning remaining ways, creating duplicate count-1 entries that shadow higher counts."
+ ],
+ "confidence": "high"
+}

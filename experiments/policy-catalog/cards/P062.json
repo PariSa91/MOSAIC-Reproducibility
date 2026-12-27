@@ -1,0 +1,105 @@
+{
+ "id": "P062",
+ "title": "Demand-hit count with PLRU tiebreak",
+ "family": "frequency/hit count",
+ "summary": "Per set: 2-bit demand-hit counters per line, a tree-PLRU, and a 3-entry table of weighted edges between fingerprints of consecutive writeback hits. Victim minimizes hit count plus the weight of edges touching the candidate fingerprint, ties by PLRU distance; fingerprint mismatch makes the edge term almost always 0.",
+ "novel_element": "A 3-entry per-set graph of transitions between consecutive writeback-hit region fingerprints adds an edge-cut cost to each candidate; as coded it almost never matches a resident line.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Demand-hit counters",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "hits (0..3)"
+   ],
+   "update": [
+    "demand hit: ++ (max 3)",
+    "any fill: <- 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tree PLRU",
+   "kind": "set",
+   "size": "15-bit tree per set (16 bits declared)",
+   "index": null,
+   "fields": [
+    "node bits"
+   ],
+   "update": [
+    "any hit or fill: point path away from way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Writeback edge table",
+   "kind": "set",
+   "size": "3 edges x (8b src, 8b dst, 4b weight) + 9b last per set",
+   "index": null,
+   "fields": [
+    "src, dst fp (8b)",
+    "weight (4b)",
+    "last wb fp (8b) + valid"
+   ],
+   "update": [
+    "writeback hit: match edge last->fp: weight ++ (max 15)",
+    "no match: all weights --, replace zero or weakest edge, weight 1",
+    "writeback miss: last valid <- 0"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "minimum cost = hits + sum of weights of edges with src or dst == fp(tag)",
+  "ties: smallest PLRU path mismatch count",
+  "ties: lowest way index"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per line: hits (2b); per set: plru (15b), E[3] (src, dst, wt), last",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "for w in 0..15 do",
+   "  f <- FP(tag[w]) // tag = paddr >> 6",
+   "  cost[w] <- hits[w] + sum(E[e].wt : E[e].src == f or E[e].dst == f)",
+   "  dist[w] <- levels where w path differs from plru bits",
+   "return first w minimizing (cost[w], dist[w])"
+  ],
+  "update": [
+   "if w < 16 then",
+   "  plru_touch(w)",
+   "  if not hit then hits[w] <- 0",
+   "  else if demand then hits[w] <- min(3, hits[w] + 1)",
+   "if type != WRITEBACK then return",
+   "if not hit then lastv <- 0; return",
+   "c <- FP(paddr >> 17)",
+   "if lastv then",
+   "  if some E[e].wt > 0 matches (last, c) then E[e].wt <- min(15, +1)",
+   "  else",
+   "    for e in 0..2 do E[e].wt <- max(0, E[e].wt - 1)",
+   "    e <- first zero-weight edge, else weakest",
+   "    E[e] <- (last, c, 1)",
+   "last <- c; lastv <- 1"
+  ]
+ },
+ "storage_bits": 188416,
+ "storage_note": "Per set 92 bits: 32 hit bits, 15 PLRU, 24 edge fps, 12 weights, 9 last; times 2048.",
+ "inert": [],
+ "bugs": [
+  "Eviction fingerprints BLOCK tag (paddr >> 6) while training fingerprints paddr >> 17, so the cut cost is nearly always 0."
+ ],
+ "confidence": "high"
+}

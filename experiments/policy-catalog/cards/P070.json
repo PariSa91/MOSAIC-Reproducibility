@@ -1,0 +1,119 @@
+{
+ "id": "P070",
+ "title": "RFO-to-writeback delay hazard eviction",
+ "family": "recency + writeback",
+ "summary": "Per line, a 4-bit age counts same-set demand references since its last RFO; per set, an 8-way MRU list and a 4-bin histogram of RFO-to-writeback-hit delays. Victim is the non-MRU way with the lowest estimated chance of a writeback within 8 references, ties by a rotating cursor.",
+ "novel_element": "A per-set histogram of RFO-to-writeback-hit delays gives each RFO-touched line a conditional writeback-arrival probability, and lines likely to be written back soon are kept.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "MRU list",
+   "kind": "set",
+   "size": "8 x 4-bit way indices per set",
+   "index": null,
+   "fields": [
+    "recent ways, move-to-front"
+   ],
+   "update": [
+    "any access (hit or fill): move way to front"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "RFO exposure age",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "meta: 0 = none, 1..15 = age+1"
+   ],
+   "update": [
+    "every demand access in set: nonzero meta ++ (max 15)",
+    "RFO hit or fill: meta <- 1",
+    "writeback hit or any non-RFO fill: meta <- 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Delay histogram",
+   "kind": "set",
+   "size": "4 bins x 4 bits per set",
+   "index": null,
+   "fields": [
+    "bins: age 0-1, 2-3, 4-7, 8+"
+   ],
+   "update": [
+    "writeback hit with meta != 0: bin(meta - 1) ++ (max 15)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tie cursor",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "start way"
+   ],
+   "update": [
+    "eviction: cursor <- victim + 1 mod 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "skip the 8 ways in the MRU list",
+  "lowest hazard; meta 0 or no exposed bins gives 0",
+  "ties: first in scan from cursor; cursor <- victim + 1"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: mru[8] (4b), hist[4] (4b), cur (4b); per line: meta (4b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "best <- 256; v <- 0",
+   "for k in 0..15 do",
+   "  w <- (cur + k) mod 16",
+   "  if w in mru then continue",
+   "  if hz(meta[w]) < best then best <- hz(meta[w]); v <- w",
+   "cur <- (v + 1) mod 16",
+   "return v",
+   "// hz: exposed = bins with d > age; 255 * soon(d <= age+8) / exposed"
+  ],
+  "update": [
+   "if type == LOAD or type == RFO then",
+   "  for o in 0..15 do",
+   "    if meta[o] != 0 and meta[o] < 15 then meta[o]++",
+   "m <- hit ? meta[w] : 0",
+   "if type == WRITEBACK then",
+   "  if hit and m != 0 then hist[bin(m - 1)] <- min(15, hist[bin(m - 1)] + 1)",
+   "  m <- 0",
+   "else if type == RFO then",
+   "  m <- 1",
+   "else if not hit then",
+   "  m <- 0",
+   "meta[w] <- m",
+   "move w to front of mru // keeps 8 distinct ways",
+   "// d per bin = 1, 3, 6, 12; age = m - 1"
+  ]
+ },
+ "storage_bits": 237568,
+ "storage_note": "4b per line, plus per set 32b MRU list, 16b histogram, 4b cursor.",
+ "inert": [
+  "The histogram never decays; once all four bins reach 15, further samples do not change any hazard value.",
+  "Lines with age 12 or more get hazard 0, the same as lines with no RFO exposure."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

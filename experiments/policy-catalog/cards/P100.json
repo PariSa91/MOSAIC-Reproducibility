@@ -1,0 +1,120 @@
+{
+ "id": "P100",
+ "title": "Class tournament plus writeback-to-demand credit",
+ "family": "class preference",
+ "summary": "Each line has a 2-bit demand rank, an ever-writeback bit, a pending-writeback bit cleared by a global sweep within 64 demand accesses, and a 3-bit credit for demand hits that follow a writeback. An 8x8 class preference matrix trained on demand hits plus these fields score candidates; lowest score is evicted, ties by a rotating cursor.",
+ "novel_element": "A per-line 3-bit credit counts demand hits arriving within about 64 demand accesses of a writeback hit or fill, weighted 24 in the score.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Line state",
+   "kind": "line",
+   "size": "7 bits per line (8 declared)",
+   "index": null,
+   "fields": [
+    "rank (2b), W (1b)",
+    "P pending (1b)",
+    "conv credit (3b)"
+   ],
+   "update": [
+    "demand hit: rank ++ (max 3); if P then conv ++ (max 7), P <- 0",
+    "writeback hit: W, P <- 1; fill: demand 1, writeback W=P=1, prefetch 0",
+    "every demand access: sweep clears P on next 512 lines"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Preference matrix",
+   "kind": "global",
+   "size": "8 x 8 entries, signed, saturating at +-30",
+   "index": null,
+   "fields": [
+    "pref[a][b], class = rank + 4 W"
+   ],
+   "update": [
+    "demand hit of class a: each other co-resident class b: pref[a][b]++, pref[b][a]--",
+    "every 256 demand accesses: every entry moves 1 toward 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Hit evidence",
+   "kind": "global",
+   "size": "8 entries x 3 bits (0..6)",
+   "index": null,
+   "fields": [
+    "evid[class]"
+   ],
+   "update": [
+    "demand hit: evid[class] ++ (max 6)",
+    "every 256 demand accesses: -- (min 0)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tie cursor",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "scan start"
+   ],
+   "update": [
+    "eviction from full set: cursor ++ mod 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "score = 7 * pref row sum + evid + 16 rank + 24 conv",
+  "minus 10 if W and rank == 0; minus 12 if P",
+  "lowest score; ties: first from cursor, then cursor ++"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "int pref[8][8], evid[8]; per line: rank, W, P, conv; per set: cur",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "s <- cur; cur <- (cur + 1) mod 16",
+   "for k in 0..15 do",
+   "  w <- (s + k) mod 16; c <- rank[w] + 4 W[w]",
+   "  v[w] <- 7 sum(pref[c][o]) + evid[c] + 16 rank[w] + 24 conv[w]",
+   "  if W[w] and rank[w] == 0 then v[w] <- v[w] - 10",
+   "  if P[w] then v[w] <- v[w] - 12",
+   "return first w in scan order with minimum v[w]"
+  ],
+  "update": [
+   "if demand then",
+   "  clear P on next 512 lines of a global sweep // 64 steps",
+   "  if ++n mod 256 == 0 then evid --; pref entries move 1 toward 0",
+   "if hit then",
+   "  if demand then",
+   "    c <- rank[w] + 4 W[w]; evid[c] <- min(6, evid[c] + 1)",
+   "    for each class o != c held by another way do",
+   "      pref[c][o] <- min(30, +1); pref[o][c] <- max(-30, -1)",
+   "    rank[w] <- min(3, rank[w] + 1)",
+   "    if P[w] then conv[w] <- min(7, conv[w] + 1); P[w] <- 0",
+   "  else if type == WRITEBACK then W[w] <- 1; P[w] <- 1",
+   "  return",
+   "if demand then line w <- (rank 1, W 0, P 0, conv 0)",
+   "else if type == WRITEBACK then line w <- (rank 0, W 1, P 1, conv 0)",
+   "else line w <- all zero"
+  ]
+ },
+ "storage_bits": 237999,
+ "storage_note": "7b per line, 4b cursor per set, 6b pref, 3b evid, 8b clock, 15b sweep cursor.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

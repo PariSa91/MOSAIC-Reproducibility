@@ -1,0 +1,99 @@
+{
+ "id": "P084",
+ "title": "Recurring page-offset footprint score, round-robin ties",
+ "family": "spatial/region",
+ "summary": "A 512-entry direct-mapped page table records which 64-byte offsets were demand-accessed in the current and previous 4096-demand windows; offsets recurring in both, when at least two recur, gain a 2-bit score, others decay. Each line copies its offset score on access. The victim is the lowest-scored way from a rotating cursor.",
+ "novel_element": "Line protection comes from offsets that recur across consecutive global 4096-demand windows within the same 4 KB page, requiring at least two recurring offsets.",
+ "inputs": [
+  "line address",
+  "access type",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Page records",
+   "kind": "table",
+   "size": "512 entries x (64b page, 64b current, 64b previous, 64 x 2b scores)",
+   "index": "xor-fold of page number (paddr shr 12), direct-mapped",
+   "fields": [
+    "page tag",
+    "current, previous footprints (64b each)",
+    "offset score (2b x 64)"
+   ],
+   "update": [
+    "demand access: allocate on tag mismatch; set footprint bit for offset",
+    "every 4096 demand accesses: recurring offsets +1 if >= 2 recur, else -1",
+    "window close: previous <- current, current <- 0"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Resident score",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "score (2b)"
+   ],
+   "update": [
+    "any hit or fill: copy page offset score, or 0 if no record"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tie cursor",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "cursor (4b)"
+   ],
+   "update": [
+    "eviction: cursor <- victim + 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "scan ways from cursor, wrapping",
+  "first way with lowest resident score",
+  "cursor <- victim + 1"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "rec R[512] (page, cur, prev, sc[64] 2b), win; per line: score; per set: cur",
+  "victim": [
+   "if some way w invalid then return first such w",
+   "v <- first w in order cur, cur+1, ... (mod 16) with min score[w]",
+   "cur <- (v + 1) mod 16",
+   "return v"
+  ],
+  "update": [
+   "pg <- paddr shr 12; off <- (paddr shr 6) mod 64",
+   "r <- R[hash9(pg)]",
+   "if r.page != pg and demand then r <- new record for pg, all zero",
+   "if r.page != pg then r <- none",
+   "if demand then",
+   "  r.cur[off] <- 1; win++",
+   "  if win >= 4096 then",
+   "    for each valid record q do",
+   "      rc <- q.cur and q.prev",
+   "      for o <- 0 to 63 do",
+   "        if popcount(rc) >= 2 and rc[o] then q.sc[o] <- min(q.sc[o] + 1, 3)",
+   "        else q.sc[o] <- max(q.sc[o] - 1, 0)",
+   "      q.prev <- q.cur; q.cur <- 0",
+   "    win <- 0",
+   "score[way] <- r.sc[off] if r != none else 0"
+  ]
+ },
+ "storage_bits": 237580,
+ "storage_note": "512 x 320-bit records, 32768 x 2-bit line scores, 2048 x 4-bit cursors, 12-bit window counter.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

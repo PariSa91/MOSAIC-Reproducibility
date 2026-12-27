@@ -1,0 +1,133 @@
+{
+ "id": "P099",
+ "title": "Writeback handoff and class competition",
+ "family": "class preference",
+ "summary": "Each writeback saves its post-update class and competitor mask in a block record. Demand returns and hits train class preferences; pending evictions and repeated writebacks lower block scores. Eviction minimizes combined preferences, hit evidence, demand rank and block score with a writeback-only penalty.",
+ "novel_element": "A pending writeback captures competing classes for later demand training, while a separate block score persists after the pending flag clears.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Resident history",
+   "kind": "line",
+   "size": "3 bits per line",
+   "index": null,
+   "fields": [
+    "rank (2b)",
+    "writeback (1b)"
+   ],
+   "update": [
+    "demand hit: increment rank to 3",
+    "demand miss: install rank 1 without writeback",
+    "writeback fill: install rank 0 with writeback"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Return records",
+   "kind": "table",
+   "size": "256 buckets x 2 x 74 bits plus 1 bit per bucket",
+   "index": "mixed block mod 256",
+   "fields": [
+    "block and valid (59b)",
+    "score and pending (4b)",
+    "class and mask (11b)"
+   ],
+   "update": [
+    "writeback hit: penalize pending, then save post-hit class and competitors",
+    "writeback fill: apply same rule after installation",
+    "eviction: penalize pending victim and clear pending"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Class evidence",
+   "kind": "global",
+   "size": "416 bits",
+   "index": null,
+   "fields": [
+    "64 preferences (6b each)",
+    "8 counts (3b each)",
+    "phase (8b)"
+   ],
+   "update": [
+    "demand hit: count and reward old class against other classes",
+    "demand miss: reward pending handoff class against saved competitors",
+    "every 256 accesses: count only demands, move evidence toward zero"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Set selection",
+   "kind": "set",
+   "size": "9 bits per set",
+   "index": null,
+   "fields": [
+    "tie start (4b)",
+    "empty code (5b)"
+   ],
+   "update": [
+    "eviction: remember invalid way or advance start modulo 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "remember and take the first invalid way",
+  "sum seven times preference row sum, hit evidence, sixteen times rank and block adjustment",
+  "subtract 10 for writeback-only lines",
+  "take first minimum cyclically and advance set start by one"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Zero initially. Records start at 3. win adds 1 and subtracts reverse to +/-30.",
+  "victim": [
+   "empty <- 0",
+   "if any invalid then",
+   "  empty <- 1 + firstInvalid()",
+   "  return empty - 1",
+   "for w in cyclic(start) do",
+   "  c,r <- H[w],H[w] mod 4",
+   "  x <- scoreOrDefault(full_addr[w] >> 6,3)",
+   "  V[w] <- 7 * sum(P[c]) + E[c] + 16 * r + 4 * (x - 3) - 10 * int(c == 4)",
+   "start,v <- (start + 1) mod 16,firstMin(V,start)",
+   "return v"
+  ],
+  "update": [
+   "b,c <- paddr >> 6,H[way]",
+   "if demand then",
+   "  advanceAndMoveOneTowardZeroEvery256(P,E)",
+   "  if pending(b) then",
+   "    winAgainstDistinctOthers(savedClass(b),savedMask(b))",
+   "    score[b],pending[b] <- min(7,score[b] + 1),0",
+   "  if hit then",
+   "    E[c] <- min(6,E[c] + 1)",
+   "    winAgainstDistinctOthers(c,allOtherWayClasses(way))",
+   "if not hit and empty != way + 1 then",
+   "  decrementIfPendingToFloor0AndClear(victim_addr >> 6)",
+   "r,w,empty <- (c mod 4) * int(hit),int(hit and c >= 4),0",
+   "H[way] <- min(3,r + int(demand)) + 4 * max(w,int(writeback))",
+   "if writeback then",
+   "  score[b] <- max(0,getOrAllocateFreeThenRoundRobin(b,3) - pending[b])",
+   "  savePending(b,H[way],allOtherWayClasses(way))"
+  ]
+ },
+ "storage_bits": 155296,
+ "storage_note": "Three used bits per line, nine per set, 149 per bucket and 416 global bits; exclude spare and padding.",
+ "inert": [
+  "The fourth bit of each history nibble never contributes to a class or score."
+ ],
+ "bugs": [
+  "Competitor masks include invalid ways, allowing unfilled class zero to influence pair training during warmup."
+ ],
+ "confidence": "high"
+}

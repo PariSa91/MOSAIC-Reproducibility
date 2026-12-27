@@ -1,0 +1,101 @@
+{
+ "id": "P035",
+ "title": "PC-Score Bypass with Tree-PLRU",
+ "family": "other:PC-admission Tree-PLRU",
+ "summary": "Keeps a 15-bit Tree-PLRU per set, 5-bit PC signature, 1-bit reuse flag, and 1-bit valid flag per line, plus 32 2-bit PC reuse predictors. Evictions train the victim signature's predictor from its reuse bit. Tree-PLRU picks the victim, and non-writeback misses bypass if the incoming PC's predictor trails the victim's by 2 (demand) or 1 (prefetch).",
+ "novel_element": "Pairs Tree-PLRU victim selection with 32 2-bit PC-signature counters that gate cache admission by comparing incoming versus victim signature scores.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Reuse predictor table",
+   "kind": "table",
+   "size": "32 entries x 2 bits",
+   "index": "hash(PC >> 2) mod 32",
+   "fields": [
+    "score (2b)"
+   ],
+   "update": [
+    "eviction: if victim metadata valid, ++ if reused else -- (0..3)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-set Tree-PLRU",
+   "kind": "set",
+   "size": "15 bits per set",
+   "index": null,
+   "fields": [
+    "tree_bits (15b)"
+   ],
+   "update": [
+    "demand hit: point 4 path bits away from way",
+    "demand miss: point 4 path bits away from way",
+    "writeback hit: point 4 path bits away from way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-line signature metadata",
+   "kind": "line",
+   "size": "7 bits per line (5b sig, 1b reuse, 1b valid)",
+   "index": null,
+   "fields": [
+    "sig (5b)",
+    "reused (1b)",
+    "meta_valid (1b)"
+   ],
+   "update": [
+    "demand hit: set reused (or init sig and valid)",
+    "demand miss: sig <- hash(PC), reused <- 0, meta_valid <- 1",
+    "writeback fill: sig <- hash(PC), reused <- 0, meta_valid <- 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way if any exists.",
+  "Select candidate victim by traversing the 4-level Tree-PLRU.",
+  "If prefetch and incoming score < victim score, return 16 (bypass).",
+  "If demand and incoming score + 1 < victim score, return 16; else return candidate."
+ ],
+ "bypass": "Non-writeback miss where victim PC score exceeds incoming by >=1 (prefetch) or >=2 (demand).",
+ "pseudocode": {
+  "state": "u2 pred[32]; per set: tree (15b); per line: sig (5b), reused (1b), mv (1b)",
+  "victim": [
+   "if any way invalid then return first invalid way",
+   "v <- tree_victim(set)",
+   "if type != WRITEBACK then",
+   "  in_s <- pred[pc_sig(PC)]",
+   "  vic_s <- pred[sig[set][v]]",
+   "  if type == PREFETCH and in_s < vic_s then return 16",
+   "  if type != PREFETCH and in_s + 1 < vic_s then return 16",
+   "return v"
+  ],
+  "update": [
+   "if way >= 16 then return",
+   "if hit then",
+   "  if mv[set][way] then reused[set][way] <- 1",
+   "  else sig[set][way] <- pc_sig(PC); reused[set][way] <- 1; mv[set][way] <- 1",
+   "else",
+   "  if mv[set][way] then",
+   "    s <- sig[set][way]",
+   "    pred[s] <- clamp(pred[s] + (reused[set][way] ? 1 : -1), 0, 3)",
+   "  sig[set][way] <- pc_sig(PC); reused[set][way] <- 0; mv[set][way] <- 1",
+   "touch_tree(set, way)"
+  ]
+ },
+ "storage_bits": 260160,
+ "storage_note": "32768*(6+1) line metadata and valid bits + 2048*15 tree bits + 32*2 predictor bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

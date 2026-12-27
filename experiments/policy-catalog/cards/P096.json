@@ -1,0 +1,133 @@
+{
+ "id": "P096",
+ "title": "Recency candidates with paired return audits",
+ "family": "evicted-line feedback",
+ "summary": "Demand replacements sample resident cohort counts and save the two lowest-scoring candidates for a first-return comparison. Demand hits credit the old cohort. Among ranks at least eight, eviction minimizes a product of smoothed class win rate and scaled cohort hit share, rotating ties.",
+ "novel_element": "Demand returns compare the victim with the runner-up. Class win rates multiply a factor derived from cohort hits and resident counts sampled on full-set demand misses.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Resident state",
+   "kind": "line",
+   "size": "6 bits per line",
+   "index": null,
+   "fields": [
+    "rank (4b)",
+    "class (2b)"
+   ],
+   "update": [
+    "demand hit: class 1 becomes 2, others become 3; move front",
+    "demand miss: install class 0 and move front",
+    "writeback fill: old classes 2,3 become 3, others 1; same on hits"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tie pointer",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "start way"
+   ],
+   "update": [
+    "eviction: point to way after victim"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Return audits",
+   "kind": "table",
+   "size": "192 x 169-bit records and 512 x 25-bit references",
+   "index": "ring position; mix64(line) modulo 512 for references",
+   "fields": [
+    "two lines and classes",
+    "birth, active, generation",
+    "index, role, generation"
+   ],
+   "update": [
+    "demand miss: resolve exact return then record matching pending pair",
+    "demand hit: resolve exact return; discard if older than 16384 demands",
+    "eviction: overwrite ring slot on demand update, writing runner reference last"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Feedback and staging",
+   "kind": "global",
+   "size": "12 x 32-bit counts, two 32-bit clocks, 8-bit cursor, 136-bit pending pair",
+   "index": null,
+   "fields": [
+    "class wins and trials",
+    "cohort hits and samples",
+    "clocks, cursor, staging"
+   ],
+   "update": [
+    "demand hit: credit old cohort; distinct-class audit winner earns win",
+    "demand miss: count residents by cohort before selection; stage pair",
+    "every 4096 accesses: counting demands only, halve all feedback counts"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "clear pending pair and take first invalid way",
+  "on demand add all resident cohort counts before scoring",
+  "among ranks 8 through 15 minimize class win score times scaled cohort factor, ties from pointer",
+  "stage victim and runner on demand; advance pointer to way after victim"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Class C, cohort g is C div 2, rank R, pointer k, W,N,H,O, clocks T,D zero",
+  "victim": [
+   "if any invalid then clear pending pair, return first invalid",
+   "if demand then add all 16 cohort counts to O",
+   "for each way with R >= 8 in circular order from k do",
+   "  p <- (1024 * (W[C] + 1 + 2 * (C mod 2))) div (N[C] + 16)",
+   "  h <- H[g] + 1 + g, q <- (1024 * h) div (h + O[g] + 16 - 8 * g)",
+   "  score[way] <- p * (512 * q + 1)",
+   "v,r <- stable two minima or fallback 0 for v and (v + 1) mod 16 for r",
+   "k <- (v + 1) mod 16",
+   "if demand then stage set,v,addresses and classes of v,r else clear pending",
+   "return v"
+  ],
+  "update": [
+   "if way >= 16 then return",
+   "if demand then",
+   "  if exact active line and generation match for paddr div 64 then",
+   "    a,b <- matching and opposite audit classes",
+   "    if uint32(T - birth) <= 16384 and a != b then W[a]++, N[a]++, N[b]++",
+   "    deactivate audit and clear matching references",
+   "  if hit then H[g]++",
+   "  T <- uint32(T + 1)",
+   "  if uint32(T - D) >= 4096 then halve W,N,H,O rounding down, D <- T",
+   "  if not hit and pending matches set,way and lines differ then",
+   "    clear old refs, install pair born T, advance ring modulo 192",
+   "clear pending",
+   "if type == WRITEBACK then C <- 1 + 2 * g",
+   "else if demand and hit then C <- 3 - int(C == 1)",
+   "else if not hit then C <- 0",
+   "increment ranks below old R, then R <- 0"
+  ]
+ },
+ "storage_bits": 250640,
+ "storage_note": "Uses 58-bit line numbers, nine-bit index and role with spare invalid code, 16-bit generations and 32-bit clocks and counters.",
+ "inert": [
+  "Generation checks are redundant: overwriting an active audit clears its matching references before incrementing generation modulo 65536 and skipping zero."
+ ],
+ "bugs": [
+  "Writeback fills use displaced state: evicting class 2 or 3 installs class 3 despite no demand hit on the incoming line.",
+  "Initial ranks for ways 2i and 2i+1 are 2i+1 and i, creating duplicates. Touching every way restores distinct ranks."
+ ],
+ "confidence": "high"
+}

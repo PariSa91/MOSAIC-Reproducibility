@@ -1,0 +1,95 @@
+{
+ "id": "P016",
+ "title": "PC outcome RRIP with periodic admission",
+ "family": "PC-indexed RRIP",
+ "summary": "Demand hits raise the accessing PC counter and misses lower it. Its prior value sets insertion RRPV and gates admission through a shared probe counter. Admitted misses in full sets evict the first way aged to 3.",
+ "novel_element": "A single probe counter admits every sixteenth zero-score demand miss across full sets; training uses the current PC rather than the insertion PC.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "PC outcomes",
+   "kind": "table",
+   "size": "4096 entries x 2 bits",
+   "index": "low 12 bits of mixed PC",
+   "fields": [
+    "score (2b)"
+   ],
+   "update": [
+    "demand hit: increment up to 3",
+    "demand miss: decrement to minimum 0 before checking way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Probe counter",
+   "kind": "global",
+   "size": "32-bit counter",
+   "index": null,
+   "fields": [
+    "count"
+   ],
+   "update": [
+    "demand miss: increment for zero score in full sets"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line age",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)"
+   ],
+   "update": [
+    "demand hit: reset to zero, also on writeback hits",
+    "demand miss: insert at 1, 2 or 3 using prior score",
+    "writeback fill: insert at 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "apply the shared probe test before aging",
+  "age all ways equally until some RRPV reaches 3",
+  "return the first way at 3"
+ ],
+ "bypass": "Full-set demand, zero PC score, except every sixteenth qualifying miss.",
+ "pseudocode": {
+  "state": "C[4096] initial 1, probe initial 0, per line R initial 3",
+  "victim": [
+   "if any invalid then return first invalid",
+   "if demand and C[mix64(PC) mod 4096] == 0 then",
+   "  probe <- uint32(probe + 1)",
+   "  if probe mod 16 != 0 then return 16",
+   "R[all] <- R[all] + 3 - max(R)",
+   "return first way with R == 3"
+  ],
+  "update": [
+   "if demand then",
+   "  i <- mix64(PC) mod 4096, old <- C[i]",
+   "  C[i] <- clamp(old + 2 * hit - 1,0,3)",
+   "if set >= 2048 or way >= 16 then return",
+   "if hit then R <- 0",
+   "else if demand then R <- max(1,3 - old)",
+   "else R <- 3"
+  ]
+ },
+ "storage_bits": 73760,
+ "storage_note": "Two packed bits per line and per PC entry, plus the declared 32-bit probe counter.",
+ "inert": [
+  "Only the low four probe bits affect bypass."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

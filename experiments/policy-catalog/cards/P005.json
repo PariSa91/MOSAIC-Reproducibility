@@ -1,0 +1,104 @@
+{
+ "id": "P005",
+ "title": "Set-Dueling BRRIP and Tiny SHiP",
+ "family": "set-dueling RRIP",
+ "summary": "Keeps 2-bit RRPV, 4-bit PC signature, and 1-bit reuse flag per line, plus 15 2-bit signature counters and a 10-bit set-dueling selector. Signature counters train on eviction from the victim's reuse bit; the selector duels 64 BRRIP and 64 SHiP leader sets. Eviction scans for RRPV 3, aging all ways until one matches.",
+ "novel_element": "Set-duels BRRIP against a 15-entry 2-bit PC-signature SHiP table via a 10-bit selector, training signature counters only upon eviction rather than incrementing on hits.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Signature counter table",
+   "kind": "table",
+   "size": "16 entries x 2 bits (slot 0 unused)",
+   "index": "hash(PC) mod 15 + 1",
+   "fields": [
+    "reuse counter (2b)"
+   ],
+   "update": [
+    "eviction: if victim sig in 1..15, ++ if reused else --"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Dueling selector",
+   "kind": "global",
+   "size": "10-bit selector, 32-bit PRNG",
+   "index": null,
+   "fields": [
+    "psel (10b)",
+    "random_state (32b)"
+   ],
+   "update": [
+    "eviction: BRRIP leader ++psel; SHiP leader --psel (0..1023)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-line RRPV metadata",
+   "kind": "line",
+   "size": "7 bits per line (2b RRPV, 4b sig, 1b reuse)",
+   "index": null,
+   "fields": [
+    "rrpv (2b)",
+    "sig (4b)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand hit: rrpv <- 0, set reused if sig != 0",
+    "writeback hit: rrpv <- 0",
+    "demand miss: sig <- hash(PC), rrpv from BRRIP or counter"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way if any exists.",
+  "Update psel if set is a BRRIP or SHiP leader.",
+  "Return the first way with RRPV 3 and train its signature counter.",
+  "If none has RRPV 3, increment all RRPVs below 3 and repeat."
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "u2 cnt[16]; u10 psel; u32 rng; per line: rrpv (2b), sig (4b), reused (1b)",
+  "victim": [
+   "if any way invalid then return first invalid way",
+   "if set mod 128 < 4 then psel <- min(1023, psel + 1)",
+   "else if set mod 128 < 8 then psel <- max(0, psel - 1)",
+   "for ever do",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] == 3 then",
+   "      if sig[set][w] != 0 then cnt[sig] <- clamp(cnt[sig] + (reused ? 1 : -1), 0, 3)",
+   "      return w",
+   "  for w in 0..15 do rrpv[set][w] <- min(3, rrpv[set][w] + 1)"
+  ],
+  "update": [
+   "if hit then",
+   "  rrpv[set][way] <- 0",
+   "  if (type == LOAD or type == RFO) and sig[set][way] != 0 then reused[set][way] <- 1",
+   "  return",
+   "pol <- leader_kind(set) // 1=BRRIP, 2=SHiP, 0=follower",
+   "if pol == 0 then pol <- (psel >= 512) ? 2 : 1",
+   "s <- (type == LOAD or type == RFO) ? (hash(PC) mod 15 + 1) : 0",
+   "sig[set][way] <- s; reused[set][way] <- 0",
+   "if type == WRITEBACK or type == PREFETCH then rrpv[set][way] <- 3",
+   "else if pol == 1 then rrpv[set][way] <- ((xorshift(rng) and 31) == 0) ? 2 : 3",
+   "else",
+   "  c <- cnt[s]",
+   "  rrpv[set][way] <- (c >= 3) ? 1 : ((c == 2) ? 2 : 3)"
+  ]
+ },
+ "storage_bits": 229450,
+ "storage_note": "32768*(2+5) line bits + 16*2 counter bits + 10 psel + 32 PRNG bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

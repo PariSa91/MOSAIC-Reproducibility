@@ -1,0 +1,106 @@
+{
+ "id": "P046",
+ "title": "Round-robin skipping alternation-linked ways",
+ "family": "line-relation graph",
+ "summary": "Each set keeps up to 4 links between pairs of ways, created and strengthened when accesses alternate between two ways within 16 set accesses. A filled way loses its links. The victim is the first way, from a rotating pointer, with the lowest summed link weight; since at least 8 ways are always unlinked, this is the first unlinked way.",
+ "novel_element": "Links come from an online A-B-A alternation detector over way IDs; a round-robin pointer skips any way that is an endpoint of a link.",
+ "inputs": [
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Alternation detector",
+   "kind": "set",
+   "size": "27 bits per set",
+   "index": null,
+   "fields": [
+    "seed way (4b) + valid",
+    "candidate pair a, b (4b each) + valid",
+    "last endpoint (4b), age (5b)"
+   ],
+   "update": [
+    "any access: age++, drop candidate and seed after 16 accesses",
+    "endpoint opposite to last: strengthen link(a, b), age 0",
+    "same endpoint twice: drop candidate, seed <- way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Way links",
+   "kind": "set",
+   "size": "4 links x 12 bits per set",
+   "index": null,
+   "fields": [
+    "way a, way b (4b each)",
+    "weight (3b, max 7)",
+    "valid (1b)"
+   ],
+   "update": [
+    "alternation seen: weight +1, or new link at weight 1",
+    "new link replaces first invalid, else lowest weight",
+    "miss fill: invalidate links touching the filled way"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Rotating pointer",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "pointer (4b)"
+   ],
+   "update": [
+    "eviction: pointer <- victim + 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "degree(w): sum of weights of valid links touching w",
+  "from pointer, first way with lowest degree (always a degree-0 way)",
+  "pointer <- victim + 1"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: link L[4] (a, b, wt, v), seed, ca, cb, last, age, flags, ptr",
+  "victim": [
+   "if some way w invalid then return first such w",
+   "deg[0..15] <- 0",
+   "for each valid link l do deg[l.a] += l.wt; deg[l.b] += l.wt",
+   "v <- first w in order ptr, ptr+1, ... (mod 16) with min deg",
+   "ptr <- (v + 1) mod 16",
+   "return v"
+  ],
+  "update": [
+   "if miss then",
+   "  invalidate links with a == way or b == way",
+   "  if cand valid and way in (ca, cb) then drop cand",
+   "  if seed valid and seed == way then drop seed",
+   "if cand valid then",
+   "  if age >= 16 then drop cand; drop seed",
+   "  else age++",
+   "if cand valid then",
+   "  if way == last then drop cand; seed <- way",
+   "  else if way in (ca, cb) then strengthen(ca, cb); last <- way; age <- 0",
+   "  return",
+   "if not seed valid then seed <- way",
+   "else if seed != way then",
+   "  ca <- seed; cb <- way; last <- way; age <- 0",
+   "  cand valid; drop seed"
+  ]
+ },
+ "storage_bits": 153600,
+ "storage_note": "Per set: 4 x 12-bit links, 27 bits detector, 4-bit pointer; times 2048 sets.",
+ "inert": [
+  "At most 8 ways are linked, so the minimum degree is always 0; link weight values only matter for choosing which link to replace."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

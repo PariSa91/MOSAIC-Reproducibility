@@ -1,0 +1,91 @@
+{
+ "id": "P049",
+ "title": "Per-line hit type-transition coverage count",
+ "family": "other:type-transition coverage",
+ "summary": "Each line keeps a 6-bit mask of access-type transition buckets (previous access type in the set, current type) under which it hit. A per-set active mask enables a bucket when two consecutive set hits fall in it. The victim has the fewest active buckets covered; ties go to the first way after the last filled way.",
+ "novel_element": "Per-line record of which previous-type to current-type transitions produced hits, filtered by a per-set mask of recurring transitions; no recency or PC state.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Set transition state",
+   "kind": "set",
+   "size": "21 bits per set",
+   "index": null,
+   "fields": [
+    "active mask (6b), last bucket (3b)",
+    "previous type (2b), tie start (4b)",
+    "access count (4b), decay bucket (3b)"
+   ],
+   "update": [
+    "demand hit: bucket from (prev type, type); activate if equals last bucket",
+    "demand miss: tie start <- filled way + 1",
+    "every 16 updates to the set: clear one bucket bit, rotating 0-5"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line coverage sketch",
+   "kind": "line",
+   "size": "6 bits per line",
+   "index": null,
+   "fields": [
+    "hit-bucket mask (6b)"
+   ],
+   "update": [
+    "demand hit: set bit of current transition bucket",
+    "writeback hit: same as demand hit",
+    "demand miss: clear to 0 on fill"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "lowest popcount of line sketch AND set active mask",
+  "ties: first way scanned circularly from tie start (way after last fill)"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: act (6b), prevT, lastB, cnt, tie, dB; per line: sk (6b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "best <- tie[set]; low <- 7",
+   "for i in 0..15 do",
+   "  w <- (tie[set] + i) mod 16",
+   "  c <- popcount(sk[w] and act[set])",
+   "  if c < low then low <- c; best <- w",
+   "return best"
+  ],
+  "update": [
+   "if w == 16 then return",
+   "if hit then",
+   "  b <- (5 prevT + 3 type + (prevT xor type)) mod 6 // always even",
+   "  sk[w] <- sk[w] or bit(b)",
+   "  if lastB == b then act <- act or bit(b)",
+   "  lastB <- b",
+   "else",
+   "  sk[w] <- 0; tie <- (w + 1) mod 16",
+   "prevT <- type; cnt <- (cnt + 1) mod 16",
+   "if cnt == 0 then",
+   "  clear bit(dB) in act and in sk of all 16 ways",
+   "  dB <- (dB + 1) mod 6"
+  ]
+ },
+ "storage_bits": 239616,
+ "storage_note": "6b x 32768 lines plus 21 used bits of the 32-bit per-set word x 2048",
+ "inert": [
+  "Bucket bits 1, 3 and 5 are never set; the decay steps that target them clear nothing."
+ ],
+ "bugs": [
+  "Transition fold 5p + 3t + (p xor t) is always even, so 16 transitions map to only buckets 0, 2, 4."
+ ],
+ "confidence": "high"
+}

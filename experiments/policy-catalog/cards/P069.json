@@ -1,0 +1,131 @@
+{
+ "id": "P069",
+ "title": "First-return contests with writeback guard",
+ "family": "evicted-line feedback",
+ "summary": "Each full-set selection records the victim and runner-up in one of two rotating slots. The first fingerprint match credits the matching demand-hit class against its opponent. Eviction minimizes net credits with a penalty for the last writeback way.",
+ "novel_element": "Two candidate fingerprints compete for the first subsequent match, with both writeback and other returns contributing to the class difference.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Class and guard",
+   "kind": "set",
+   "size": "26 bits per set",
+   "index": null,
+   "fields": [
+    "demand-hit mask (16b)",
+    "guard (5b)",
+    "tie and slot (5b)"
+   ],
+   "update": [
+    "demand hit: set way bit",
+    "writeback fill: clear way bit and guard way",
+    "eviction: consume guard and advance both cursors"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Contest slots",
+   "kind": "set",
+   "size": "2 slots x 43 bits per set",
+   "index": null,
+   "fields": [
+    "two hashes (40b)",
+    "classes (2b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "eviction: overwrite alternating slot with top two candidates",
+    "demand hit: resolve matching slots",
+    "writeback hit: resolve matching slots"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Return counts",
+   "kind": "table",
+   "size": "8 entries x 4 bits",
+   "index": "writeback flag, matching class, opposing class",
+   "fields": [
+    "count (4b)"
+   ],
+   "update": [
+    "demand miss: on match halve all if saturated, then increment",
+    "writeback hit: same match rule"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Pending check",
+   "kind": "global",
+   "size": "13 bits",
+   "index": null,
+   "fields": [
+    "set (11b)",
+    "slot (1b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "eviction: skip fresh slot only if neither fingerprint matches"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "scan cyclically from the set cursor, adding 512 to the guarded way",
+  "take the lowest score and record it with the second lowest",
+  "alternate slots, advance scan origin by one and consume guard"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Initially zero. F is nonzero 20-bit block hash. T[f,g] sums C over types.",
+  "victim": [
+   "pending <- none",
+   "if any invalid then",
+   "  return first invalid",
+   "for w in cyclic(start) do",
+   "  f,g <- D[w],1 - D[w]",
+   "  score[w] <- 4 * (T[f,g] - T[g,f]) + 512 * int(guard == w + 1)",
+   "v,r <- firstTwoMin(score,start)",
+   "slot[i] <- pair(F(full_addr[v] >> 6),F(full_addr[r] >> 6),D[v],D[r])",
+   "i,start,guard <- 1 - i,(start + 1) mod 16,0",
+   "return v"
+  ],
+  "update": [
+   "b <- F(paddr >> 6)",
+   "for each valid slot in set order do",
+   "  if b matches either hash then",
+   "    f,g <- matchedAndOtherClass(slot,b) // victim wins collisions",
+   "    k <- int(writeback)",
+   "    if C[k,f,g] == 15 then",
+   "      C[all] <- floor(C[all] / 2)",
+   "    C[k,f,g]++",
+   "    invalidate(slot)",
+   "if not hit then",
+   "  D[way] <- 0",
+   "else if demand then",
+   "  D[way] <- 1",
+   "if writeback then",
+   "  guard <- way + 1"
+  ]
+ },
+ "storage_bits": 229421,
+ "storage_note": "Two 43-bit records plus 26 bits per set, 32 count bits and 13 pending bits.",
+ "inert": [
+  "Pending set, slot and validity suppress only nonmatching entries. Same-class counts still affect global decay."
+ ],
+ "bugs": [
+  "The alias check disables skipping exactly when a new fingerprint matches the miss, allowing immediate false training."
+ ],
+ "confidence": "high"
+}

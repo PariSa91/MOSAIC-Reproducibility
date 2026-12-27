@@ -1,0 +1,102 @@
+{
+ "id": "P048",
+ "title": "Writeback edge weights within LRU candidates",
+ "family": "line-relation graph",
+ "summary": "Each set tracks LRU ranks, writeback-hit flags and two weighted transitions between writeback-hit fingerprints. Among the ten oldest ways, eviction minimizes incident weight plus four times incoming weight from the latest fingerprint. Ties prefer lines without writeback hits, then older lines.",
+ "novel_element": "Directed transitions between successive writeback hits add a successor term beyond the weight of incident edges, inside an LRU candidate window.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Line history",
+   "kind": "line",
+   "size": "5 bits per line",
+   "index": null,
+   "fields": [
+    "rank (4b)",
+    "writeback hit (1b)"
+   ],
+   "update": [
+    "demand hit: move to front",
+    "writeback hit: move to front and set flag",
+    "demand miss: move to front and clear flag, including writeback fills"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Last fingerprint",
+   "kind": "set",
+   "size": "8 bits per set",
+   "index": null,
+   "fields": [
+    "last tag hash"
+   ],
+   "update": [
+    "writeback hit: replace after training; map zero hash to one"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Transition edges",
+   "kind": "set",
+   "size": "2 edges x 20 bits per set",
+   "index": null,
+   "fields": [
+    "source (8b)",
+    "destination (8b)",
+    "weight (4b)"
+   ],
+   "update": [
+    "writeback hit: increment matching edge to 15",
+    "writeback hit: on new transition decay both; replace first weakest"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "restrict candidates to ranks 6 through 15",
+  "minimize incident weight plus four times weight from last fingerprint to candidate",
+  "prefer no writeback hit, then highest rank"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "R initially way index, W and last L zero, two edges (a,b,w) zero per set",
+  "victim": [
+   "if any invalid then return first invalid",
+   "for each way with R >= 6 do",
+   "  x <- max(1,hash8(tag))",
+   "  base <- sum(w where a == x or b == x)",
+   "  extra <- 4 * sum(w where a == L and b == x)",
+   "  key[way] <- tuple(base + extra,W,15 - R)",
+   "return argmin(key)"
+  ],
+  "update": [
+   "if way >= 16 then return",
+   "for each rank below R[way] do increment rank",
+   "R[way] <- 0",
+   "if not hit then W <- 0",
+   "if not hit or type != WRITEBACK then return",
+   "W <- 1, x <- max(1,hash8(paddr div 131072))",
+   "if L != 0 then",
+   "  if edge (L,x) exists with w > 0 then w <- min(15,w + 1)",
+   "  else",
+   "    for each edge do w <- max(0,w - 1)",
+   "    replace first minimum weight edge with (L,x,1)",
+   "L <- x"
+  ]
+ },
+ "storage_bits": 262144,
+ "storage_note": "Per set: 64 rank bits, 16 flags, 8 context bits and two 20-bit edges.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,104 @@
+{
+ "id": "P028",
+ "title": "Sampled-Bypass 15-Entry SHiP with Cursor",
+ "family": "PC-indexed RRIP",
+ "summary": "Stores 4-bit PC signature, 1-bit reuse flag, and 2-bit RRPV per line, a 15-entry 2-bit SHCT, and a 4-bit per-set victim cursor. First hits increment and unhit evictions decrement the line signature counter. Zero-counter loads and prefetches bypass probabilistically via address-PC hash; evicts the first RRPV-3 way from the rotating cursor.",
+ "novel_element": "Combines a 15-entry 2-bit SHCT with hash-sampled bypass (3/4 of loads, 7/8 of prefetches, never RFOs) at counter 0, a rotating per-set victim cursor, and writeback insertion at RRPV 2.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss"
+ ],
+ "structures": [
+  {
+   "name": "Signature counter",
+   "kind": "table",
+   "size": "16 entries x 2 bits (15 active)",
+   "index": "hash(PC) mod 15",
+   "fields": [
+    "reuse count (2b)"
+   ],
+   "update": [
+    "demand hit: inc on first hit if sig != 15 (max 3)",
+    "eviction: dec if unhit and sig != 15 (min 0)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Victim cursor",
+   "kind": "set",
+   "size": "2,048 sets x 4 bits",
+   "index": null,
+   "fields": [
+    "cursor (4b)"
+   ],
+   "update": [
+    "eviction: cursor <- (victim_way + 1) & 15"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)",
+    "sig (4b)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand hit: rrpv <- 0, reused <- 1",
+    "demand miss: sig <- hash(PC)%15, reused <- 0, rrpv <- 0 or 3",
+    "writeback fill: sig <- 15, reused <- 0, rrpv <- 2"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Take the first invalid way",
+  "When shct[sig]==0, bypass 3/4 of LOADs and 7/8 of PREFETCHes by hash(PC, line)",
+  "Scan ways cyclically from victim_cursor[set] for rrpv == 3 and advance cursor",
+  "If none, increment all rrpv < 3 by 1 and repeat"
+ ],
+ "bypass": "Full set, shct[sig]==0, and LOAD (hash&3!=0) or PREFETCH (hash&7!=0)",
+ "pseudocode": {
+  "state": "u2 shct[16]=1; u4 cur[2048]=0; line: rrpv(2b)=0, sig(4b)=0, reused(1b)=0",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "if type != WRITEBACK and shct[pc_sig(PC)] == 0 then",
+   "  h <- admit_hash(PC, paddr)",
+   "  if (type==PREFETCH and (h&7)!=0) or (type==LOAD and (h&3)!=0) then return 16",
+   "for ever do",
+   "  for off in 0..15 do",
+   "    w <- (cur[set] + off) & 15",
+   "    if rrpv[set][w] == 3 then cur[set] <- (w + 1) & 15; return w",
+   "  for w in 0..15 do if rrpv[set][w] < 3 then rrpv[set][w]++"
+  ],
+  "update": [
+   "if w >= 16 then return",
+   "if hit then",
+   "  if reused[set][w] == 0 and sig[set][w] != 15 then",
+   "    shct[sig[set][w]] <- min(3, shct[sig[set][w]] + 1)",
+   "  reused[set][w] <- 1; rrpv[set][w] <- 0; return",
+   "if victim_addr != 0 and reused[set][w] == 0 and sig[set][w] != 15 then",
+   "  shct[sig[set][w]] <- max(0, shct[sig[set][w]] - 1)",
+   "if type == WRITEBACK then",
+   "  sig[set][w] <- 15; rrpv[set][w] <- 2",
+   "else",
+   "  s <- pc_sig(PC); sig[set][w] <- s",
+   "  rrpv[set][w] <- (shct[s] >= 2 ? 0 : 3)",
+   "reused[set][w] <- 0"
+  ]
+ },
+ "storage_bits": 237600,
+ "storage_note": "32768 lines x 7b (229376b) + 16 x 2b shct (32b) + 2048 x 4b cursor (8192b).",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

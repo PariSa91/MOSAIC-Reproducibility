@@ -1,0 +1,107 @@
+{
+ "id": "P015",
+ "title": "DRRIP with PC Counter Bypass",
+ "family": "set-dueling RRIP",
+ "summary": "Keeps 2-bit RRPV per line, 4,096 2-bit PC reuse counters, a 10-bit DRRIP selector, and a 5-bit BRRIP counter. Demand hits increment the PC counter and demand misses decrement it; leader misses update the selector. Follower demand misses bypass when the PC counter is 0; otherwise eviction selects the first way at RRPV 3.",
+ "novel_element": "Trains PC counters directly on demand hits and misses without per-line signatures, and bypasses follower demand misses when the PC counter is 0 while falling back to DRRIP.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "PC reuse table",
+   "kind": "table",
+   "size": "4,096 entries x 2 bits",
+   "index": "hash(PC >> 2) mod 4096",
+   "fields": [
+    "confidence (2b)"
+   ],
+   "update": [
+    "demand hit: increment counter (max 3)",
+    "demand miss: decrement counter (min 0)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "DRRIP selector",
+   "kind": "global",
+   "size": "10-bit selector, 5-bit BRRIP counter",
+   "index": null,
+   "fields": [
+    "policy_selector (10b)",
+    "brrip_counter (5b)"
+   ],
+   "update": [
+    "eviction: SRRIP leader ++selector; BRRIP leader --selector",
+    "demand miss: increment brrip_counter on BRRIP insert"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-line RRPV",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)"
+   ],
+   "update": [
+    "demand hit: rrpv <- 0",
+    "writeback hit: rrpv <- 0",
+    "demand miss: rrpv <- 2 or BRRIP (2/3); writeback fill: 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way if any exists.",
+  "In follower sets, return 16 (bypass) on demand access if PC counter is 0.",
+  "Update policy_selector on leader-set misses.",
+  "Return the first valid way with RRPV 3, incrementing RRPVs below 3 until one matches."
+ ],
+ "bypass": "Follower set, LOAD or RFO access, and PC reuse counter equals 0.",
+ "pseudocode": {
+  "state": "u2 pc_cnt[4096]; u10 psel; u5 brrip_cnt; per line: rrpv (2b)",
+  "victim": [
+   "if any way invalid then return first invalid way",
+   "sr <- (set mod 64 == 0); br <- (set mod 64 == 1)",
+   "if not sr and not br and is_demand(type) and pc_cnt[hash(PC)] == 0 then return 16",
+   "if sr then psel <- min(1023, psel + 1)",
+   "else if br then psel <- max(0, psel - 1)",
+   "for ever do",
+   "  for w in 0..15 do",
+   "    if valid[w] and rrpv[set][w] == 3 then return w",
+   "  for w in 0..15 do if valid[w] then rrpv[set][w] <- min(3, rrpv[set][w] + 1)"
+  ],
+  "update": [
+   "idx <- hash(PC); c <- pc_cnt[idx]",
+   "if hit then",
+   "  if way < 16 then rrpv[set][way] <- 0",
+   "  if is_demand(type) and c < 3 then pc_cnt[idx] <- c + 1",
+   "  return",
+   "if is_demand(type) and c > 0 then c <- c - 1; pc_cnt[idx] <- c",
+   "if way >= 16 then return",
+   "if type == WRITEBACK or type == PREFETCH then rrpv[set][way] <- 3",
+   "else if set mod 64 == 0 then rrpv[set][way] <- 2",
+   "else if set mod 64 == 1 then rrpv[set][way] <- ((brrip_cnt++ and 31) == 0) ? 2 : 3",
+   "else if c >= 3 then rrpv[set][way] <- 1 // unreachable after decrement",
+   "else if c == 2 then rrpv[set][way] <- 2",
+   "else if psel < 512 then rrpv[set][way] <- 2",
+   "else rrpv[set][way] <- ((brrip_cnt++ and 31) == 0) ? 2 : 3"
+  ]
+ },
+ "storage_bits": 73743,
+ "storage_note": "32768*2 RRPV bits + 4096*2 PC counter bits + 10 selector + 5 BRRIP counter bits.",
+ "inert": [],
+ "bugs": [
+  "Demand misses decrement 2-bit confidence before checking confidence >= 3, making the RRPV-1 insertion branch unreachable."
+ ],
+ "confidence": "high"
+}

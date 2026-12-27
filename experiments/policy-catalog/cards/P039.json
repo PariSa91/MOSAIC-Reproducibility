@@ -1,0 +1,102 @@
+{
+ "id": "P039",
+ "title": "Ghost-return override for signature RRIP",
+ "family": "evicted-line feedback",
+ "summary": "Evictions train 14 PC counters from reuse and record the outgoing block. A demand fill takes RRPV 0 on a ghost match, otherwise 2 or 3 from its counter. Hits reset RRPV, and eviction takes the first way aged to 3.",
+ "novel_element": "A demand return consumes its matching ghost and overrides signature prediction after the outgoing block has been recorded.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Ghost directory",
+   "kind": "table",
+   "size": "256 entries x 59 bits",
+   "index": "high byte of mixed block hash",
+   "fields": [
+    "block (58b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "eviction: overwrite hashed slot with outgoing block",
+    "demand miss: consume matching ghost after recording victim"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Reuse counters",
+   "kind": "table",
+   "size": "14 entries x 2 bits",
+   "index": "hash(PC) mod 14",
+   "fields": [
+    "C (2b)"
+   ],
+   "update": [
+    "eviction: increment reused or decrement unused tracked signature"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Resident state",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "signature (4b)",
+    "reuse (1b)"
+   ],
+   "update": [
+    "demand miss: store signature and insertion RRPV, clear reuse",
+    "demand hit: mark reuse and reset RRPV",
+    "writeback fill: install untracked at 3, clear reuse"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "age all ways equally until some RRPV reaches 3",
+  "return the first way at 3"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "C = 1, G invalid, per line R = 3, S = 15, U = 0",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "R[all] <- R[all] + (3 - max(R))",
+   "return first way with R == 3"
+  ],
+  "update": [
+   "if hit then",
+   "  if S == 14 and demand then",
+   "    S <- hash(PC) mod 14",
+   "  U,R <- 1,0",
+   "  return",
+   "if S < 14 then",
+   "  C[S] <- clamp(C[S] + 2 * U - 1,0,3)",
+   "if S != 15 then",
+   "  G[index(victim_addr >> 6)] <- validBlock(victim_addr >> 6)",
+   "R,S,U <- 3,14,0",
+   "if demand then",
+   "  b,S <- paddr >> 6,hash(PC) mod 14",
+   "  R <- 3 - int(C[S] >= 2)",
+   "  if G[index(b)] == validBlock(b) then",
+   "    R,G[index(b)] <- 0,invalid"
+  ]
+ },
+ "storage_bits": 244508,
+ "storage_note": "Seven bits per line, 14 two-bit counters and 256 valid bits with 58-bit shifted addresses.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

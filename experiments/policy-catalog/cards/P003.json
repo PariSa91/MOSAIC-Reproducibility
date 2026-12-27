@@ -1,0 +1,116 @@
+{
+ "id": "P003",
+ "title": "Signature versus bimodal RRIP",
+ "family": "set-dueling RRIP",
+ "summary": "Every fill records a PC and type signature, and any hit marks reuse for replacement training. Leader replacements select between prediction and bimodal insertion for followers; writebacks always enter at 3. Full sets evict the first way aged to 3.",
+ "novel_element": "Leader replacements select between signature prediction and an LCG that grants one in 32 bimodal fills a potential promotion.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Reuse counters",
+   "kind": "table",
+   "size": "16 entries x 2 bits",
+   "index": "hash(PC, type) in 1..15",
+   "fields": [
+    "prediction (2b)"
+   ],
+   "update": [
+    "eviction: increment on recorded reuse, decrement otherwise; saturate at 0 and 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Duel selector",
+   "kind": "global",
+   "size": "10 bits",
+   "index": null,
+   "fields": [
+    "P (10b)"
+   ],
+   "update": [
+    "eviction: decrease on signature leaders, increase on bimodal leaders"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Bimodal generator",
+   "kind": "global",
+   "size": "32 bits",
+   "index": null,
+   "fields": [
+    "LCG state (32b)"
+   ],
+   "update": [
+    "demand miss: advance on bimodal fills",
+    "writeback fill: advance on bimodal fills"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "signature (4b)",
+    "reuse (1b)"
+   ],
+   "update": [
+    "demand hit: promote to zero and mark tracked lines reused",
+    "writeback hit: promote to zero and mark reused",
+    "demand miss: insert at 2 or 3, save signature, clear reuse"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "raise all RRPVs together until one reaches 3",
+  "take the lowest numbered way at 3"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "R,S,U initially 0 per line; C[16] initially 1; P 512; X 0x9E3779B9",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "R[all] <- R[all] + (3 - max(R))",
+   "return first way with R == 3"
+  ],
+  "update": [
+   "if hit then",
+   "  R <- 0, U <- 1, return",
+   "j <- set mod 128",
+   "if S != 0 then",
+   "  C[S] <- clamp(C[S] + 2 * U - 1, 0, 3)",
+   "  P <- clamp(P + (4 <= j and j < 8) - (j < 4), 0, 1023)",
+   "x <- PC xor (PC >> 9) xor (PC >> 19) xor (PC >> 30)",
+   "x <- x xor low64((type + 1) * 0x9E3779B97F4A7C15)",
+   "S <- 1 + low32(x xor (x >> 27)) mod 15, U <- 0",
+   "if j < 4 or (j >= 8 and P >= 512) then",
+   "  R <- 3 - (demand and C[S] >= 2)",
+   "else",
+   "  X <- low32(X * 1664525 + 1013904223)",
+   "  R <- 3 - (demand and X mod 32 == 0)"
+  ]
+ },
+ "storage_bits": 229450,
+ "storage_note": "32768 seven-bit records, 16 two-bit counters, ten useful selector bits, 32-bit LCG.",
+ "inert": [
+  "Counter zero is initialized but no active signature addresses it.",
+  "Only the low five LCG bits affect admission priority; higher bits never feed back into those bits."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

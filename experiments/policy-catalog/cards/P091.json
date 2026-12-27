@@ -1,0 +1,133 @@
+{
+ "id": "P091",
+ "title": "Pairwise class regret eviction matrices",
+ "family": "evicted-line feedback",
+ "summary": "Lines are hashed into 16 address classes. A 32-entry ledger records each eviction's class, survivor classes and a context hash of the 4 most recent demand sets. When an evicted class returns on a demand miss, global and context 16x16 preference matrices are trained against reused, still-resident survivor classes. Victim: highest summed preference.",
+ "novel_element": "Pairwise class-versus-class preference matrices, global and per 3-bit recent-set context, trained when an evicted address class returns within 128 demand accesses.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "eviction ledger",
+   "kind": "global",
+   "size": "32 entries x 131 bits",
+   "index": null,
+   "fields": [
+    "set, stamp, cls, ctx",
+    "survivors[16] (5b)",
+    "reused (16b class mask)"
+   ],
+   "update": [
+    "eviction: append record at ring cursor",
+    "demand hit: mark class reused in recent same-set records",
+    "demand miss: train from youngest matching record, invalidate it"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "preference matrices",
+   "kind": "table",
+   "size": "16x16 x 4b global plus 8x16x16 x 4b context",
+   "index": "(context, alternative class, candidate class)",
+   "fields": [
+    "G (-7..7)",
+    "C (-5..5)"
+   ],
+   "update": [
+    "demand miss: G[k][a]+1, G[a][k]-1; C likewise for record context"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "context and cursor",
+   "kind": "global",
+   "size": "4 x 11b recent sets, 3b count; 4b cursor per set",
+   "index": null,
+   "fields": [
+    "recent sets (MRU, distinct)",
+    "cur (4b per set)"
+   ],
+   "update": [
+    "demand hit: push set to recent list",
+    "demand miss: push set to recent list",
+    "eviction: cur <- victim + 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "resident classes",
+   "kind": "line",
+   "size": "5 bits per line",
+   "index": null,
+   "fields": [
+    "cls (4b)",
+    "rv (1b)"
+   ],
+   "update": [
+    "demand miss: cls <- class of fill, rv 1",
+    "writeback fill: same",
+    "demand hit: same"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "score each way c: sum over other ways o of G plus 2 x C",
+  "choose highest score; ties: first from per-set cursor",
+  "cursor <- victim + 1; append eviction record to ledger"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per line: cls (4b), rv (1b); per set: cur (4b); G[16][16], C[8][16][16]; ledger[32]; recent[4]; clock (16b)",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "x <- ctx()  // hash of 4 recent sets",
+   "for each way c do",
+   "  score[c] <- sum o != c of G[cl(o)][cl(c)] + 2 * C[x][cl(o)][cl(c)]",
+   "v <- first way from cur[set] in rotation with max score",
+   "cur[set] <- (v + 1) mod 16",
+   "ledger.push(set, clock, cl(v), x, survivor classes, reused <- 0)",
+   "return v"
+  ],
+  "update": [
+   "k <- hash(paddr div 64) mod 16",
+   "if demand then",
+   "  clock++",
+   "  if hit then",
+   "    for each record e of set, age <= 128, k in e.survivors do",
+   "      e.reused <- e.reused or bit(k)",
+   "  else",
+   "    e <- youngest record of set, age <= 128, with e.cls == k",
+   "    if e exists then",
+   "      for each distinct class a in e.survivors do",
+   "        if a != k and a in e.reused and a resident in other ways then",
+   "          G[k][a] <- min(G[k][a] + 1, 7), G[a][k] <- max(G[a][k] - 1, -7)",
+   "          C[e.ctx][k][a] <- min(+1, 5), C[e.ctx][a][k] <- max(-1, -5)",
+   "      e.valid <- 0",
+   "  push set to recent (MRU, 4 distinct)",
+   "cls[w], rv[w] <- k, 1"
+  ]
+ },
+ "storage_bits": 185508,
+ "storage_note": "Line 5b x 32768; cursor 4b x 2048; matrices 9216b; ledger 4192b; recent list, counters 68b.",
+ "inert": [
+  "rv (resident valid) is never cleared; after each way's first fill it is always 1 and only excludes cold ways from training."
+ ],
+ "bugs": [
+  "A demand miss whose victim has the incoming class matches its own new ledger record, trains nothing, and invalidates it, hiding older matching records.",
+  "Returns are matched by 4-bit address class and set only, so any same-class fill counts as the evicted line returning."
+ ],
+ "confidence": "medium"
+}

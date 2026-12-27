@@ -1,0 +1,110 @@
+{
+ "id": "P078",
+ "title": "Stride-Cohort Eviction-Contest Tournament",
+ "family": "evicted-line feedback",
+ "summary": "Tags lines with a 2-bit demand-stride cohort, reuse and writeback flags, and 2-bit recency rank, plus a 28-bit per-set contest recording the evicted victim and runner-up fingerprints. Returning fingerprints train a 4x4 pairwise tournament table and evictions train cohort reuse rates. Evicts the lowest-scoring way using cohort yield, pairwise score, recency, and writeback bonuses.",
+ "novel_element": "Uses 4 demand-stride cohorts and a per-set 28-bit delayed victim-vs-runner-up fingerprint contest to train a 4x4 pairwise tournament matrix, combined with 2-bit recency and one-eviction writeback grace.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss"
+ ],
+ "structures": [
+  {
+   "name": "Cohort & pair tables",
+   "kind": "global",
+   "size": "4 x 12b cohort + 64 x 10b pair + 83b regs",
+   "index": null,
+   "fields": [
+    "cohort_ok/trials (6b)",
+    "pair_bad/good[2][4][4] (5b)",
+    "prev_line/ctx"
+   ],
+   "update": [
+    "eviction: update cohort trials/success if reused or rank >= 2",
+    "demand miss: resolve contest on fingerprint match, inc pair_bad/good",
+    "demand hit: resolve contest on fingerprint match, update stride ctx"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-set contest",
+   "kind": "set",
+   "size": "2,048 sets x 28 bits",
+   "index": null,
+   "fields": [
+    "sel_fp/ctx (14b)",
+    "run_fp/ctx (14b)"
+   ],
+   "update": [
+    "eviction: store victim and runner-up 12b fingerprints and 2b contexts",
+    "demand hit: clear to 0 when either fingerprint matches"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "6 bits per line",
+   "index": null,
+   "fields": [
+    "ctx (2b)",
+    "reused/W (2b)",
+    "rank (2b)"
+   ],
+   "update": [
+    "demand hit: set reused=1, move rank to 0",
+    "eviction: clear fresh-WB bit on unhit WB lines in set",
+    "writeback fill: set ctx, W=1, reused=0, move rank to 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Resolve any pending per-set contest on requested line fingerprint; take first invalid way",
+  "Score each way: 2*cohort_yield + 2*pair_score + 2*(3-rank) + WB bonus (12 fresh, 5 converted)",
+  "Pick lowest-scoring way from global tie_cursor; record victim and runner-up in per-set contest",
+  "Clear fresh-writeback grace on unhit WB lines in set and increment tie_cursor"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "u6 coh_ok/tr[4]; u5 p_bad/good[2][4][4]; u28 cont[2048]; line: ctx(2b), rw(2b), rank(2b)=3",
+  "victim": [
+   "resolve_contest(set, fp12(paddr >> 6), type)",
+   "for w in 0..15 do",
+   "  if not valid[w] then pend <- (1, 1, set, w); return w",
+   "st <- tie_cur & 15; best <- st; run <- (st + 1) & 15; b_sc <- INF; r_sc <- INF",
+   "for off in 0..15 do",
+   "  w <- (st + off) & 15; c <- meta[set][w] & 3; wb <- meta[set][w] & 12",
+   "  sc <- 2*coh_score(c) + 2*pair_score(c) + 2*(3 - rank[set][w])",
+   "  if wb == 8 then sc <- sc + 12 else if wb == 12 then sc <- sc + 5",
+   "  update_top2(w, c, sc, best, run, b_sc, r_sc)",
+   "store_contest(set, best, run); clear_fresh_wb(set); tie_cur++; return best"
+  ],
+  "update": [
+   "if demand then update_stride_ctx(paddr >> 6) // 0:0, 1:1..4, 2:5..32, 3:>32",
+   "if w >= 16 then pend_v <- 0; return",
+   "if hit or not pend_v or pend_set != set then",
+   "  resolve_contest(set, fp12(paddr >> 6), type)",
+   "if not hit then",
+   "  if not (pend_v and pend_set==set and pend_way==w and pend_empty) then",
+   "    old_c <- meta[set][w] & 3; reused <- (meta[set][w] & 4) != 0",
+   "    if reused then rec_cohort(old_c, 1)",
+   "    else if rank[set][w] >= 2 then rec_cohort(old_c, 0)",
+   "  meta[set][w] <- cur_ctx | (type == WRITEBACK ? 8 : 0)",
+   "else",
+   "  if demand then meta[set][w] <- meta[set][w] | 4",
+   "  if type == WRITEBACK then meta[set][w] <- meta[set][w] | 8",
+   "update_rank_mru(set, w) // inc ranks < old_rank (cap 3), set w to 0",
+   "pend_v <- 0"
+  ]
+ },
+ "storage_bits": 254402,
+ "storage_note": "32768 x 6b line + 2048 x 28b contest + 48b cohort + 320b pair + 82b globals.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

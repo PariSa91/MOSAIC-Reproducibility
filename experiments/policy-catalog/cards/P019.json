@@ -1,0 +1,81 @@
+{
+ "id": "P019",
+ "title": "Current-PC hit and miss RRIP",
+ "family": "PC-indexed RRIP",
+ "summary": "Each hit raises the accessing PC counter and resets line RRPV. Non-writeback fills insert at 2 or 3 before decrementing that counter. Writeback fills insert at 3, and eviction takes the first way aged to 3.",
+ "novel_element": "Training uses the accessing PC on each hit or non-writeback miss, without storing the insertion PC.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Access counters",
+   "kind": "table",
+   "size": "4096 entries x 2 bits",
+   "index": "hash(PC) mod 4096",
+   "fields": [
+    "C (2b)"
+   ],
+   "update": [
+    "demand hit: increment to 3",
+    "writeback hit: increment to 3",
+    "demand miss: decrement to 0 after insertion"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line priority",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)"
+   ],
+   "update": [
+    "demand hit: reset to 0",
+    "demand miss: insert at 2 if counter >= 2, otherwise 3",
+    "writeback fill: insert at 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "age all ways equally until some RRPV reaches 3",
+  "return the first way at 3"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "C = 2, per line R = 0, hash arithmetic wraps at 64 bits",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "R[all] <- R[all] + (3 - max(R))",
+   "return first way with R == 3"
+  ],
+  "update": [
+   "x <- PC >> 2",
+   "x <- (x xor (x >> 17)) * 0x9E3779B97F4A7C15",
+   "i <- (x xor (x >> 29)) mod 4096",
+   "if hit then",
+   "  C[i] <- min(3,C[i] + 1)",
+   "  R <- 0",
+   "else if writeback then",
+   "  R <- 3",
+   "else",
+   "  R <- 3 - int(C[i] >= 2)",
+   "  C[i] <- max(0,C[i] - 1)"
+  ]
+ },
+ "storage_bits": 73728,
+ "storage_note": "Two packed bits each for 32768 lines and 4096 counters.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

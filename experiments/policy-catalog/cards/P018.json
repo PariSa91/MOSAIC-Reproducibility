@@ -1,0 +1,107 @@
+{
+ "id": "P018",
+ "title": "PC-Confidence DRRIP with Follower Bypass",
+ "family": "PC-indexed RRIP",
+ "summary": "Keeps 2-bit RRPV per line, a 4096-entry 3-bit PC confidence table, and a 10-bit SRRIP/BRRIP selector. Demand hits add 2 to the accessing PC confidence and demand misses subtract 1; leader misses update the selector. Follower demand misses with confidence 0 bypass; otherwise evicts the first invalid way or lowest-way RRPV 3 after aging.",
+ "novel_element": "Trains PC confidence directly on the accessing PC (+2 hit, -1 miss) without per-line signatures, and bypasses follower demand misses at confidence 0 while leader sets remain unbypassed.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index"
+ ],
+ "structures": [
+  {
+   "name": "PC confidence table",
+   "kind": "table",
+   "size": "4,096 entries x 3 bits",
+   "index": "splitmix64(PC >> 2) & 4095",
+   "fields": [
+    "confidence (3b)"
+   ],
+   "update": [
+    "demand hit: saturating add 2 (max 7)",
+    "demand miss: saturating sub 1 (min 0, including bypass)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "DRRIP selector",
+   "kind": "global",
+   "size": "10-bit psel + 5-bit brrip_counter",
+   "index": null,
+   "fields": [
+    "policy_selector (10b)",
+    "brrip_counter (5b)"
+   ],
+   "update": [
+    "eviction: inc psel on set%64==0, dec on set%64==1",
+    "demand miss: inc brrip_counter on BRRIP insert"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line RRPV",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)"
+   ],
+   "update": [
+    "demand hit: rrpv <- 0",
+    "demand miss: rrpv by PC confidence or DRRIP (0/1/2/3)",
+    "writeback fill: rrpv <- 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Take the first invalid way",
+  "Bypass follower demand misses when pc_confidence[hash(PC)] == 0",
+  "Return the lowest-indexed valid way with rrpv == 3",
+  "If none, increment all valid rrpv < 3 by 1 and repeat"
+ ],
+ "bypass": "Follower set (set % 64 > 1), demand access, full set, and pc_confidence == 0",
+ "pseudocode": {
+  "state": "u3 conf[4096]=3; u10 psel=512; u5 brrip=0; line: rrpv(2b)=3",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "ld <- set & 63",
+   "if ld > 1 and demand and conf[hash(PC)] == 0 then return 16 // bypass",
+   "if ld == 0 then psel <- min(1023, psel + 1)",
+   "else if ld == 1 then psel <- max(0, psel - 1)",
+   "for ever do",
+   "  for w in 0..15 do",
+   "    if valid[w] and rrpv[set][w] == 3 then return w",
+   "  for w in 0..15 do if valid[w] and rrpv[set][w] < 3 then rrpv[set][w]++"
+  ],
+  "update": [
+   "s <- hash(PC); c <- conf[s]",
+   "if hit then",
+   "  if w < 16 then rrpv[set][w] <- 0",
+   "  if demand then conf[s] <- min(7, c + 2)",
+   "  return",
+   "if demand and c > 0 then c--; conf[s] <- c",
+   "if w >= 16 then return",
+   "ld <- set & 63",
+   "if type == WRITEBACK then r <- 3",
+   "else if type == PREFETCH then r <- 2",
+   "else if demand and ld > 1 and c >= 6 then r <- 0",
+   "else if demand and ld > 1 and c >= 4 then r <- 1",
+   "else if demand and ld > 1 and c >= 2 then r <- 2",
+   "else if ld == 0 or (ld > 1 and psel < 512) then r <- 2",
+   "else r <- ((brrip++ & 31) == 0 ? 2 : 3)",
+   "rrpv[set][w] <- r"
+  ]
+ },
+ "storage_bits": 77839,
+ "storage_note": "32768 lines x 2b rrpv (65536b) + 4096 x 3b conf (12288b) + 10b psel + 5b brrip.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

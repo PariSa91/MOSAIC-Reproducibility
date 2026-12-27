@@ -1,0 +1,90 @@
+{
+ "id": "P047",
+ "title": "Windowed Transition Bucket Coverage",
+ "family": "other:transition bucket coverage",
+ "summary": "Keeps a 6-bit transition-bucket bitmask per line and 24 bits of per-set state tracking seen and recurrent buckets, previous access type, a 32-access window counter, and a rotating victim cursor. Hits hash (prev_type, type) into 6 buckets and reset every 32 accesses. Eviction picks the first way from the cursor losing the fewest sole-covered recurrent buckets.",
+ "novel_element": "Protects resident lines that are the sole carrier of a recurrent (prev_type, type) transition bucket within a 32-access per-set window, rotating ties with a per-set cursor.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Per-set window state",
+   "kind": "set",
+   "size": "24 bits per set",
+   "index": null,
+   "fields": [
+    "recurrent/seen (12b)",
+    "prev_type/valid (3b)",
+    "win_cnt (5b), tie_start (4b)"
+   ],
+   "update": [
+    "demand hit: hash (prev_type,type) to bucket; update seen/recurrent",
+    "every 32 accesses: clear seen, recurrent, and all 16 line sketches",
+    "eviction: tie_start <- (victim + 1) mod 16"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-line transition sketch",
+   "kind": "line",
+   "size": "6 bits per line",
+   "index": null,
+   "fields": [
+    "sketch (6b)"
+   ],
+   "update": [
+    "demand hit: set bucket bit in line sketch",
+    "demand miss: clear line sketch to 0",
+    "every 32 accesses: clear all 16 line sketches in set"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way if any exists.",
+  "Count how many ways in the set cover each bucket marked in recurrent.",
+  "Scan ways circularly from tie_start; for each way, count recurrent buckets it solely covers.",
+  "Return the first way with minimum sole-coverage loss and set tie_start to (victim + 1) mod 16."
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: rec (6b), seen (6b), ptype (2b), pval (1b), wcnt (5b), tie (4b); per line: sk (6b)",
+  "victim": [
+   "if any way invalid then return first invalid way",
+   "for b in 0..5 do cov[b] <- count of w with (rec[set] and sk[set][w] and (1 << b))",
+   "vic <- tie[set]; best <- 7",
+   "for off in 0..15 do",
+   "  w <- (tie[set] + off) mod 16; loss <- 0",
+   "  for b in 0..5 do",
+   "    if (rec[set] and sk[set][w] and (1 << b)) and cov[b] == 1 then loss++",
+   "  if loss < best then best <- loss; vic <- w",
+   "tie[set] <- (vic + 1) mod 16; return vic"
+  ],
+  "update": [
+   "if way >= 16 then return",
+   "if type > 3 then type <- 0",
+   "if wcnt[set] == 31 then",
+   "  rec[set] <- 0; seen[set] <- 0; wcnt[set] <- 0",
+   "  for w in 0..15 do sk[set][w] <- 0",
+   "else wcnt[set]++",
+   "if hit and pval[set] then",
+   "  b <- (ptype[set] * 5 + type * 3 + (ptype[set] xor type)) mod 6",
+   "  bit <- 1 << b",
+   "  if seen[set] and bit then rec[set] <- rec[set] or bit",
+   "  seen[set] <- seen[set] or bit; sk[set][way] <- sk[set][way] or bit",
+   "else if not hit then sk[set][way] <- 0",
+   "ptype[set] <- type; pval[set] <- 1"
+  ]
+ },
+ "storage_bits": 245760,
+ "storage_note": "32768*6 packed line sketch bits + 2048*24 active set_state bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

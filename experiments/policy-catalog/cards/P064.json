@@ -1,0 +1,134 @@
+{
+ "id": "P064",
+ "title": "Minimum pair-affinity victim, rotating ties",
+ "family": "line-relation graph",
+ "summary": "A 1024-entry table holds decaying affinity scores for address pairs in a set, strengthened when a demand hit occurs while two recently demand-hit lines are sampled. The victim is the unprotected way whose summed affinity to the other 15 residents is lowest, scanning from a per-set rotating cursor. Writeback hits briefly protect a way.",
+ "novel_element": "Victim cost is the sum of learned pairwise co-hit affinities between a candidate line and every other resident of the set.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Hit sample",
+   "kind": "set",
+   "size": "2 x 24-bit fingerprints, 4-bit sample and tie cursors, 8-bit clock per set",
+   "index": null,
+   "fields": [
+    "slot0, slot1 fingerprints (24b each)",
+    "sample cursor, tie cursor (4b each)",
+    "demand clock epoch (8b)"
+   ],
+   "update": [
+    "demand access: epoch++ (wraps at 256)",
+    "demand hit on unsampled line: write fp into slot (cursor mod 2)",
+    "miss fill: clear slot holding the victim fp"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Pair affinity table",
+   "kind": "table",
+   "size": "1024 entries (256 x 4-way) x (32b key, 8b score, 8b epoch, 1b valid)",
+   "index": "hash(set, fp a, fp b), unordered pair",
+   "fields": [
+    "key (32b)",
+    "score (8b)",
+    "epoch stamp (8b)"
+   ],
+   "update": [
+    "demand hit: for each sampled peer, score <- decayed score + 1, stamp epoch",
+    "new pair replaces bucket entry with lowest decayed score, ties oldest"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Writeback protection",
+   "kind": "set",
+   "size": "16-bit mask, 4-bit remaining, 4-bit duration per set",
+   "index": null,
+   "fields": [
+    "protected mask (16b)",
+    "remaining (4b)",
+    "duration (4b), init 3"
+   ],
+   "update": [
+    "writeback hit: protect way, remaining <- duration",
+    "non-writeback access: remaining--; at 0 clear mask; miss fill unprotects way",
+    "writeback miss: duration-- (min 0), clip remaining, maybe clear mask"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Coalition price",
+   "kind": "set",
+   "size": "4 bits per set (0..15), init 2",
+   "index": null,
+   "fields": [
+    "price (4b)"
+   ],
+   "update": [
+    "demand miss whose victim has affinity to sampled lines: price++",
+    "demand hit when epoch mod 32 == 0: price--"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "candidates: unprotected ways (all ways if every way is protected)",
+  "cost: sum of decayed pair scores between candidate and each other resident",
+  "lowest cost, scanning from tie cursor; tie cursor++"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "pair T[256][4]; per set: fp slot[2], cur, tie, epoch, mask, rem, dur, price",
+  "victim": [
+   "if some way w invalid then return first such w",
+   "best <- inf",
+   "for o <- 0 to 15 do",
+   "  w <- (tie + o) mod 16",
+   "  if w in mask and some way not in mask then skip w",
+   "  v <- sum over p != w of score(fp(w), fp(p)) // decayed",
+   "  if v != 0 then v <- v + price // never changes order",
+   "  if v < best then best <- v; bw <- w",
+   "tie <- (tie + 1) mod 16",
+   "return bw"
+  ],
+  "update": [
+   "if type != WB and rem != 0 then rem--; if rem == 0 then mask <- 0",
+   "if demand then epoch++ (mod 256)",
+   "if demand and hit and epoch mod 32 == 0 then price <- max(price - 1, 0)",
+   "if demand and miss and victim affine to slot then price <- min(price + 1, 15)",
+   "if miss then clear slot equal to fp(victim); remove way from mask",
+   "if type == WB and hit and dur != 0 then add way to mask; rem <- dur",
+   "if type == WB and miss then",
+   "  dur <- max(dur - 1, 0); rem <- min(rem, dur)",
+   "  if dur == 0 or rem == 0 then mask <- 0",
+   "if demand and hit then",
+   "  a <- fp(paddr)",
+   "  for each slot s with s != 0 and s != a do strengthen(a, s)",
+   "  if a not in slot then slot[cur mod 2] <- a; cur++",
+   "// score(x,y) = T.score shr ((epoch - T.epoch) / 16), 0 if age >= 128",
+   "// strengthen: score <- min(score(x,y) + 1, 255), stamp epoch"
+  ]
+ },
+ "storage_bits": 238592,
+ "storage_note": "1024 x 49-bit pair entries (pad excluded) plus 2048 sets x (60-bit history + 32-bit state).",
+ "inert": [
+  "Price is added to every nonzero cost and never to zero costs, so it cannot change which way has the minimum; its training is inert.",
+  "Writeback protection duration only decreases; after three writeback misses in a set, protection is disabled there permanently.",
+  "Sample cursor is 4 bits but only its low bit selects the slot."
+ ],
+ "bugs": [
+  "Pair age is an 8-bit wrapped difference, so pairs not refreshed for 256 to 383 demand events reappear with nonzero decayed scores."
+ ],
+ "confidence": "medium"
+}

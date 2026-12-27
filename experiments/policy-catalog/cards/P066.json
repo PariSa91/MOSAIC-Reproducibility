@@ -1,0 +1,124 @@
+{
+ "id": "P066",
+ "title": "Miss-trained pairwise class preferences",
+ "family": "class preference",
+ "summary": "Two bits track whether each line has seen demand or writeback. Misses matching pending victim or retained fingerprints train class preferences separately by access channel. The lowest summed preference loses, with a bonus for classes with writeback returns and little evidence.",
+ "novel_element": "Each eviction can pair the victim with the highest-scoring different class. Both fingerprints can independently train the same class pair on subsequent or current misses.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Line class",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "demand seen",
+    "writeback seen"
+   ],
+   "update": [
+    "demand hit: set demand bit",
+    "writeback hit: set writeback bit",
+    "demand miss: initialize only incoming bit, likewise for writeback fills"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Pending pairs",
+   "kind": "set",
+   "size": "2 records x 31 bits per set",
+   "index": null,
+   "fields": [
+    "two 12-bit fingerprints",
+    "two 2-bit classes",
+    "valid and two matches"
+   ],
+   "update": [
+    "eviction: overwrite cursor-parity slot if alternative exists and fingerprints differ",
+    "demand miss: resolve unmatched fingerprints, also on writeback fills"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Class preferences",
+   "kind": "set",
+   "size": "6 pairs x 2 channels x 2 bits per set",
+   "index": null,
+   "fields": [
+    "demand counters",
+    "writeback counters"
+   ],
+   "update": [
+    "demand miss: train matched class in demand channel",
+    "writeback fill: train matched class in writeback channel"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Set controls",
+   "kind": "set",
+   "size": "8 bits per set",
+   "index": null,
+   "fields": [
+    "cursor (4b)",
+    "writeback mask (4b)"
+   ],
+   "update": [
+    "eviction: advance cursor modulo 16",
+    "writeback fill: set mask bits for matched classes permanently"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take first invalid way",
+  "sum signed counter deviations from 1 against every different-class resident, positive orientation for lower class",
+  "add 2 for writeback-return classes if absolute deviations sum below 2",
+  "choose minimum in cursor order; pair with maximum different class, then advance cursor"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Class S, pairs Q[2], counters C initially 1, mask W and cursor k zero",
+  "victim": [
+   "if any invalid then return first invalid",
+   "for each class a do D <- empty list",
+   "  for each resident b != a and channel t do",
+   "    append sign(b - a) * (C[sorted(a,b),t] - 1) to D",
+   "  score[a] <- sum(D) + 2 * int(W[a] and sum(abs(D)) < 2)",
+   "v <- first_min_from(k,score[S]), u <- first_max_from(k,score[S],S != S[v])",
+   "if exists(u) and fp(v) != fp(u) then",
+   "  Q[k mod 2] <- fresh_pair(fp(v),fp(u),S[v],S[u])",
+   "k <- (k + 1) mod 16",
+   "return v"
+  ],
+  "update": [
+   "if not hit and (demand or type == WRITEBACK) then",
+   "  t <- int(type == WRITEBACK), f <- hash12(paddr div 131072)",
+   "  for each valid q in Q do",
+   "    if f matches an unseen side of q then",
+   "      a <- matched class, b <- opposite class, i <- sorted(a,b)",
+   "      C[i,t] <- clamp(C[i,t] + sign(b - a),0,3)",
+   "      if t == 1 then W[a] <- 1",
+   "      mark matched side seen",
+   "      if both seen then clear q",
+   "if way >= 16 then return",
+   "if not hit then S <- 0",
+   "if demand then set bit 0 of S",
+   "if type == WRITEBACK then set bit 1 of S"
+  ]
+ },
+ "storage_bits": 258048,
+ "storage_note": "126 bits per set: 32 class, 62 pending, 24 counter and 8 control bits; excludes two unused bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,132 @@
+{
+ "id": "P073",
+ "title": "Ghost returns and residual writeback risk",
+ "family": "evicted-line feedback",
+ "summary": "Each set tracks two evicted fingerprints and return counts by prior writeback exposure. Demand accesses age exposed lines; writeback hits train delay bins. Eviction minimizes class return value plus twice the conditional writeback risk, then favors older exposure and rotates ties.",
+ "novel_element": "The risk estimate conditions delay-bin mass on delays longer than the resident age and counts only the next three demand opportunities.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Exposure",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "age (3b)",
+    "ever WB (1b)"
+   ],
+   "update": [
+    "demand hit: advance positive ages below six, reset accessed age to one",
+    "demand miss: age likewise, install at one with class zero",
+    "writeback hit: set class one and age zero, also on fill"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Delay bins",
+   "kind": "set",
+   "size": "8 bits per set",
+   "index": null,
+   "fields": [
+    "four counts (2b)"
+   ],
+   "update": [
+    "writeback hit: count positive exposure in bins 1, 2, 3-4, 5-6",
+    "every 64 accesses: halve counts, counting only full-set replacements"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Ghosts and cursor",
+   "kind": "set",
+   "size": "38 bits per set",
+   "index": null,
+   "fields": [
+    "2 fingerprints (12b)",
+    "class/age/valid (4b each)",
+    "cursor (6b)"
+   ],
+   "update": [
+    "eviction: advance cursor, then insert by cursor bit four on fill",
+    "demand hit: age ghosts to three, also on demand misses",
+    "demand miss: consume first matching ghost, also on writeback fills"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Class outcomes",
+   "kind": "set",
+   "size": "12 bits per set",
+   "index": null,
+   "fields": [
+    "WB returns (2b/class)",
+    "demand returns (2b/class)",
+    "overwrites (2b/class)"
+   ],
+   "update": [
+    "eviction: count displaced valid ghost on fill",
+    "demand miss: count matches twice at age one, otherwise once",
+    "writeback fill: count matches once"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "compute class return fraction and residual delay risk per way",
+  "minimize 32 times their weighted sum minus twice exposure age",
+  "ties: first cyclically from set cursor; advance cursor, halve counts every 64 replacements"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "A initially 7, L zero; ghosts G[2], bins B[1,2,4,6], O[2][3], c zero",
+  "victim": [
+   "if any invalid then return first invalid",
+   "for w in cyclic order from c mod 16 do",
+   "  a <- A[w], (b,d,n) <- O[L[w]], V <- floor(256 * (b+d) / (b+d+n+3))",
+   "  T <- sum(B[t]+1 for t > a), F <- sum(B[t]+1 for a < t <= a+3)",
+   "  H <- round(256 * F / T) if a > 0 and T > 0 else 0",
+   "  rank[w] <- 32 * (V + 2 * H) - 2 * (a mod 7)",
+   "v <- first minimum rank, c <- (c + 1) mod 64",
+   "if c == 0 then",
+   "  O <- floor(O / 2), B <- floor(B / 2)",
+   "return v"
+  ],
+  "update": [
+   "if demand then",
+   "  age valid ghosts by one to 3",
+   "if miss and (demand or WB) and first match g of hash12(tag) then",
+   "  add 1 + (demand and g.age <= 1) to O[g.life,demand] up to 3, clear g",
+   "if demand then",
+   "  increment all A in 1..5",
+   "if miss then",
+   "  g <- slot G[floor(c / 16) mod 2]",
+   "  if A != 7 and g.valid then",
+   "    O[g.life,2] <- min(3, O[g.life,2] + 1)",
+   "  if A != 7 then",
+   "    store valid ghost (hash12(victim_tag), L, 0) in g",
+   "  L <- 0, A <- 0",
+   "if WB and hit and 1 <= A and A <= 6 then",
+   "  increment B[first delay >= A] up to 3",
+   "A <- demand + A * (not demand and not WB), L <- L or WB"
+  ]
+ },
+ "storage_bits": 249856,
+ "storage_note": "122 bits per set: 64 resident, 32 ghost, 8 delay, 12 outcome, 6 effective cursor.",
+ "inert": [
+  "Delay one never exceeds a positive age and age zero skips risk. The first bin never affects any score.",
+  "Cursor bits above bit five have no effect."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

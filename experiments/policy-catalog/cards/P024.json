@@ -1,0 +1,99 @@
+{
+ "id": "P024",
+ "title": "Set-dueling SHiP versus BIP on RRIP",
+ "family": "set-dueling RRIP",
+ "summary": "Each line keeps a 2-bit RRPV, a 4-bit PC signature and a reuse bit. A 16-entry 2-bit counter table is trained when a line is replaced, from its reuse bit. A 10-bit selector, moved by hits and misses in two leader groups, picks SHiP-style or bimodal insertion; the victim is the first RRPV-3 way.",
+ "novel_element": "The selector counts hits as well as misses in both leader groups, and the SHiP arm inserts only at RRPV 0 or 3.",
+ "inputs": [
+  "PC",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Policy selector",
+   "kind": "global",
+   "size": "10-bit selector (0..1023), init 512",
+   "index": null,
+   "fields": [
+    "psel (10b)"
+   ],
+   "update": [
+    "any access in set mod 16 == 0: hit ++, miss --",
+    "any access in set mod 16 == 1: hit --, miss ++"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Signature counters",
+   "kind": "table",
+   "size": "16 entries x 2 bits (0..3), init 0",
+   "index": "4-bit multiplicative hash of PC",
+   "fields": [
+    "counter (2b)"
+   ],
+   "update": [
+    "miss replacing a line (victim_addr != 0): +1 if old reuse bit set, else -1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "sig (4b)",
+    "reuse (1b)",
+    "rrpv (2b)"
+   ],
+   "update": [
+    "any hit: reuse <- 1, rrpv <- 0",
+    "any miss fill: sig <- hash(PC), reuse <- 0, rrpv per insertion arm",
+    "victim search: age all rrpv +1 until one reaches 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "first way with RRPV 3",
+  "else age all ways +1 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "int ctr[16] (2b), psel (10b), bipc; per line: sig (4b), reuse, rrpv (2b)",
+  "victim": [
+   "if some way w invalid then return first such w",
+   "for ever do",
+   "  if some w has rrpv[w] == 3 then return first such w",
+   "  for each w with rrpv[w] < 3 do rrpv[w]++"
+  ],
+  "update": [
+   "if set mod 16 == 0 then psel <- psel + 1 if hit else psel - 1",
+   "else if set mod 16 == 1 then psel <- psel - 1 if hit else psel + 1",
+   "// psel saturates at 0 and 1023",
+   "if hit then",
+   "  reuse[way] <- 1; rrpv[way] <- 0",
+   "  return",
+   "if victim_addr != 0 then ctr[sig[way]] +- 1 by reuse[way] // sat 0..3",
+   "s <- hash4(PC); r <- 3",
+   "ship <- set mod 16 == 0 or (set mod 16 != 1 and psel >= 512)",
+   "if ship then",
+   "  if ctr[s] >= 2 then r <- 0",
+   "else",
+   "  bipc++",
+   "  if bipc mod 32 == 0 then r <- 0",
+   "sig[way] <- s; reuse[way] <- 0; rrpv[way] <- r"
+  ]
+ },
+ "storage_bits": 229423,
+ "storage_note": "32768 lines x 7 bits; 16 x 2-bit counters; 10-bit selector; 5 effective bits of BIP counter.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

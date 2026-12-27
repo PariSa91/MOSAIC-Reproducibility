@@ -1,0 +1,80 @@
+{
+ "id": "P030",
+ "title": "PC-signature NRU insertion",
+ "family": "PC-indexed RRIP",
+ "summary": "Keeps a 5-bit PC signature, a reuse bit and a 1-bit age per line, plus 31 2-bit reuse counters. Counters train when a line is displaced, from its reuse bit. Fills from counter >= 2 PCs insert young, others old; victim is the first old way, NRU style.",
+ "novel_element": "Nothing differs from SHiP beyond parameters: SHiP training with a 1-bit NRU age replacing the RRPV, and no access-type distinction.",
+ "inputs": [
+  "PC",
+  "hit/miss",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Reuse counters",
+   "kind": "table",
+   "size": "31 entries x 2 bits",
+   "index": "fold(PC) mod 31",
+   "fields": [
+    "counter (0..3, init 1)"
+   ],
+   "update": [
+    "eviction: ++ (max 3) if victim reused, else -- (min 0)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "sig (5b)",
+    "reused (1b)",
+    "old (1b)"
+   ],
+   "update": [
+    "any hit: reused <- 1, old <- 0",
+    "any fill: sig <- fold(PC) mod 31, reused <- 0",
+    "any fill: old <- 0 if counter >= 2, else 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else first way whose old bit is 1",
+  "else set every old bit to 1 and return way 0"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "ctr[31] (2b, init 1); per line: sig (5b), reused (1b), old (1b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "for w in 0..15 do",
+   "  if old[w] == 1 then return w",
+   "for w in 0..15 do",
+   "  old[w] <- 1",
+   "return 0"
+  ],
+  "update": [
+   "if hit then",
+   "  reused[w] <- 1; old[w] <- 0",
+   "  return",
+   "if line w had metadata then // not initial state",
+   "  if reused[w] then ctr[sig[w]] <- min(3, ctr[sig[w]] + 1)",
+   "  else ctr[sig[w]] <- max(0, ctr[sig[w]] - 1)",
+   "s <- fold(PC) mod 31",
+   "sig[w] <- s; reused[w] <- 0",
+   "old[w] <- (ctr[s] >= 2) ? 0 : 1"
+  ]
+ },
+ "storage_bits": 229438,
+ "storage_note": "32768 lines x 7 bits plus 31 counters x 2 bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

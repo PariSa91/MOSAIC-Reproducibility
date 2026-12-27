@@ -1,0 +1,97 @@
+{
+ "id": "P029",
+ "title": "Dueling frequency-filtered and plain RRIP",
+ "family": "set-dueling RRIP",
+ "summary": "Hits raise frequency and clear RRPV. Every 32 full-set selections in a set lower its frequencies. Leader misses steer followers toward the policy with more misses, choosing between aging all ways and aging only minimum-frequency ways to find the first RRPV 3.",
+ "novel_element": "The frequency mode restricts both RRIP aging and eligibility to ways at the current minimum count.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Mode selector",
+   "kind": "global",
+   "size": "10 bits",
+   "index": null,
+   "fields": [
+    "P (10b)"
+   ],
+   "update": [
+    "eviction: leader 0 decrements, leader 1 increments"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Decay phase",
+   "kind": "set",
+   "size": "5 bits per set",
+   "index": null,
+   "fields": [
+    "A (5b)"
+   ],
+   "update": [
+    "eviction: advance modulo 32 on full sets"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Frequency and priority",
+   "kind": "line",
+   "size": "5 bits per line",
+   "index": null,
+   "fields": [
+    "frequency (3b)",
+    "RRPV (2b)"
+   ],
+   "update": [
+    "demand hit: increment frequency to 7, clear RRPV",
+    "eviction: decrement frequencies on phase wrap, age eligible ways",
+    "demand miss: install frequency 1 and RRPV 2"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "update selector and decay frequencies every 32 full-set selections in this set",
+  "consider all ways or only minimum-frequency ways according to mode",
+  "age only candidates until one reaches 3, then take the first at 3"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "P = 512, per set A = 0, per line F = 0, R = 3",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "L <- set mod 64",
+   "P <- clamp(P + int(L == 1) - int(L == 0),0,1023)",
+   "A <- (A + 1) mod 32",
+   "if A == 0 then",
+   "  F[all] <- saturatingSubtract(F[all],1,0)",
+   "W <- choose(L == 1 or (L > 1 and P >= 512),argmin(F),allWays)",
+   "R[W] <- R[W] + (3 - max(R[W]))",
+   "return first in W with R == 3"
+  ],
+  "update": [
+   "if hit then",
+   "  F,R <- min(7,F + 1),0",
+   "else if demand then",
+   "  F,R <- 1,2",
+   "else",
+   "  F,R <- 0,3"
+  ]
+ },
+ "storage_bits": 174090,
+ "storage_note": "Count five bits per line, five persistent phase bits per set and ten selector bits.",
+ "inert": [],
+ "bugs": [
+  "Selector polarity favors the policy accumulating more full-set leader misses rather than fewer."
+ ],
+ "confidence": "high"
+}

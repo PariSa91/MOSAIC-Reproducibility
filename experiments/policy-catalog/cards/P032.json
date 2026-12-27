@@ -1,0 +1,107 @@
+{
+ "id": "P032",
+ "title": "Inverted Set-Dueling SHiP-SRRIP",
+ "family": "set-dueling RRIP",
+ "summary": "Stores a 5-bit PC signature and 2-bit RRPV per line, 31 active 2-bit reuse counters, and a 10-bit set-dueling selector. Hits add 2 to the line's signature counter without a reuse bit, and every eviction decrements it by 1. Victim selection uses 2-bit RRIP, but inverted selector polarity makes followers pick the higher-miss policy.",
+ "novel_element": "Eliminates the per-line reuse bit by adding +2 on every hit and -1 on every eviction to 31 2-bit PC counters, while dueling SHiP against SRRIP (with inverted selector polarity).",
+ "inputs": [
+  "PC",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "PC reuse table",
+   "kind": "table",
+   "size": "32 entries x 2 bits (slot 31 unused)",
+   "index": "5-bit XOR fold of PC (31 mapped to 30)",
+   "fields": [
+    "reuse_counter (2b)"
+   ],
+   "update": [
+    "demand hit: if sig < 31, counter <- min(3, counter + 2)",
+    "writeback hit: if sig < 31, counter <- min(3, counter + 2)",
+    "eviction: if old_sig < 31, counter <- max(0, counter - 1)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Set-dueling selector",
+   "kind": "global",
+   "size": "10-bit selector",
+   "index": null,
+   "fields": [
+    "selector (10b)"
+   ],
+   "update": [
+    "demand miss: SHiP leader ++, SRRIP leader -- (0..1023)",
+    "writeback fill: SHiP leader ++, SRRIP leader -- (0..1023)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line (2048 x 16)",
+   "index": null,
+   "fields": [
+    "sig (5b)",
+    "rrpv (2b)"
+   ],
+   "update": [
+    "demand hit: rrpv <- 0",
+    "demand miss: sig <- hash(PC), rrpv <- 0, 2, or 3",
+    "writeback fill: sig <- hash(PC), rrpv <- 0, 2, or 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way",
+  "Scan ways 0..15 and return the first way with rrpv == 3",
+  "If none has rrpv == 3, increment all rrpv < 3 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "uint2 reuse[32]; uint10 selector; per line: sig(5b), rrpv(2b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "for ever do",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] == 3 then return w",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] < 3 then rrpv[set][w]++"
+  ],
+  "update": [
+   "if hit then",
+   "  s <- sig[set][way]",
+   "  if s < 31 then reuse[s] <- min(3, reuse[s] + 2)",
+   "  rrpv[set][way] <- 0; return",
+   "if (set & 63) == 0 then selector <- min(1023, selector + 1) // inverted",
+   "else if (set & 63) == 1 then selector <- max(0, selector - 1)",
+   "old_s <- sig[set][way]",
+   "if old_s < 31 and reuse[old_s] > 0 then reuse[old_s]--",
+   "s <- hash_pc_0_to_30(PC)",
+   "if (set & 63) == 0 then use_ship <- true",
+   "else if (set & 63) == 1 then use_ship <- false",
+   "else use_ship <- (selector > 512)",
+   "if not use_ship then ins <- 2",
+   "else ins <- (reuse[s] >= 2) ? 0 : 3",
+   "sig[set][way] <- s; rrpv[set][way] <- ins"
+  ]
+ },
+ "storage_bits": 229450,
+ "storage_note": "32768*7b line_meta + 32*2b reuse_counter + 10b selector.",
+ "inert": [
+  "reuse_counter[31] is never written or read because Signature maps 31 to 30 and reserves 31 as the invalid sentinel."
+ ],
+ "bugs": [
+  "Set-dueling polarity is inverted: SHiP leader misses increment selector while followers choose SHiP when selector > 512, selecting the higher-miss policy."
+ ],
+ "confidence": "high"
+}

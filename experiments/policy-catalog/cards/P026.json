@@ -1,0 +1,113 @@
+{
+ "id": "P026",
+ "title": "Set pressure gates signature RRIP",
+ "family": "PC-indexed RRIP",
+ "summary": "First hits and unreused evictions of non-writeback fills train PC counters and set pressure in opposite directions. Pressure gates bypass for zero-confidence signatures. Among ways aged to 3, writeback fills precede other fills, then unused lines precede reused lines, with rotating ties.",
+ "novel_element": "Set pressure controls a deterministic PC and address hash threshold for bypass; the cursor rotates eviction ties.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Signature counters",
+   "kind": "table",
+   "size": "16 entries x 2 bits",
+   "index": "hash(PC shifted right 2) modulo 15",
+   "fields": [
+    "confidence (2b)"
+   ],
+   "update": [
+    "demand hit: first hit of non-writeback fill increments, including writeback hits",
+    "eviction: decrement unreused non-writeback signature for nonzero victim address"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Set control",
+   "kind": "set",
+   "size": "7 bits per set",
+   "index": null,
+   "fields": [
+    "pressure (3b)",
+    "cursor (4b)"
+   ],
+   "update": [
+    "demand hit: lower pressure on positive training, including writeback hits",
+    "eviction: raise pressure on negative training; advance cursor after full-set selection"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "signature (4b)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand hit: mark reused, clear RRPV, also for writeback hits",
+    "demand miss: clear reuse and install signature and type-dependent RRPV",
+    "writeback fill: clear reuse, set signature 15 and RRPV 2"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "test bypass before aging",
+  "age all ways equally until some RRPV reaches 3",
+  "at 3 minimize non-writeback flag, reuse flag, then circular offset from cursor"
+ ],
+ "bypass": "Full-set LOAD or PREFETCH, zero confidence, hash modulo 8 below adjusted pressure.",
+ "pseudocode": {
+  "state": "C[16] initial 1, per set P initial 6, cursor 0, per line R,S,H zero",
+  "victim": [
+   "if set >= 2048 then return 0",
+   "if any invalid then return first invalid",
+   "if type == LOAD or type == PREFETCH then",
+   "  t <- min(7,P + int(type == PREFETCH))",
+   "  if C[sig(PC)] == 0 and hash(PC,paddr div 64) mod 8 < t then return 16",
+   "R[all] <- R[all] + 3 - max(R)",
+   "v <- argmin(R == 3, tuple(S != 15,H,(way + 16 - cursor) mod 16))",
+   "cursor <- (v + 1) mod 16",
+   "return v"
+  ],
+  "update": [
+   "if set >= 2048 or way >= 16 then return",
+   "if hit then",
+   "  if H == 0 and S != 15 then",
+   "    C[S] <- min(3,C[S] + 1), P <- max(0,P - 1)",
+   "  H <- 1, R <- 0, return",
+   "if victim_addr != 0 and H == 0 and S != 15 then",
+   "  C[S] <- max(0,C[S] - 1), P <- min(7,P + 1)",
+   "H <- 0",
+   "if type == WRITEBACK then S <- 15, R <- 2, return",
+   "S <- sig(PC), c <- C[S]",
+   "if type == PREFETCH then R <- 3 - 2 * int(c >= 2)",
+   "else if c >= 2 then R <- 0",
+   "else if type == RFO or c == 1 then R <- 2",
+   "else R <- 3"
+  ]
+ },
+ "storage_bits": 243744,
+ "storage_note": "Seven bits per line and set, 16 two-bit counters; excludes padding and the extra byte for packed access.",
+ "inert": [
+  "Confidence tie-break is constant within each fill class. Counter 15 stays at 1.",
+  "Explicit smaller-offset tie test never succeeds because offsets increase; scan order still resolves ties."
+ ],
+ "bugs": [
+  "The inverted writeback indicator forces non-writeback confidence to zero and reads counter 15 only for writebacks, disabling confidence ranking."
+ ],
+ "confidence": "high"
+}

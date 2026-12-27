@@ -1,0 +1,107 @@
+{
+ "id": "P011",
+ "title": "Three-way SHiP SRRIP BIP miss dueling",
+ "family": "set-dueling RRIP",
+ "summary": "Per line a 2-bit RRPV, 4-bit PC signature and reuse bit; evicted demand lines train a 15-entry 2-bit counter table. Three leader groups (SHiP, SRRIP, BIP, 512 sets each) count demand misses, halved every 1024 demand misses; followers use the group with fewest. Victim is first RRPV-3 way.",
+ "novel_element": "Three-way selection among SHiP, SRRIP and BIP by decayed per-group miss counts, with 1536 of 2048 sets fixed as leaders.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "signature counters",
+   "kind": "table",
+   "size": "15 entries x 2 bits",
+   "index": "hash(PC) mod 15",
+   "fields": [
+    "ctr (2b), init 1"
+   ],
+   "update": [
+    "eviction: +1 if victim was reused, else -1, range 0..3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "group miss counters",
+   "kind": "global",
+   "size": "3 x 16 bits plus 10-bit clock and 5-bit BIP counter",
+   "index": null,
+   "fields": [
+    "miss[3] (16b)",
+    "clk (low 10b used)",
+    "bcnt (low 5b used)"
+   ],
+   "update": [
+    "demand miss: miss[g]++ for leader group g",
+    "every 1024 demand misses: halve all three counters"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)",
+    "sig (4b), 15 = untracked",
+    "R (1b)"
+   ],
+   "update": [
+    "demand hit: rrpv 0, R 1 if sig != 15",
+    "demand miss: rrpv by chosen policy, sig hash(PC), R 0",
+    "writeback fill: rrpv 3, sig 15, R 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else the lowest-numbered way with rrpv 3",
+  "if none, increment all rrpv below 3 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "shct[15] (2b), miss[3] (16b), clk, bcnt; per line: rrpv (2b), sig (4b), R (1b); ins(0,c) = 0 if c == 3, 2 if c == 2, else 3; ins(1) = 2; ins(2) = 0 on every 32nd BIP fill, else 3",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "for k <- 0 to 3 do  // at most 3 aging rounds",
+   "  for w <- 0 to 15 do",
+   "    if rrpv[w] == 3 then",
+   "      return w",
+   "  rrpv[x] <- min(rrpv[x] + 1, 3) for every way x"
+  ],
+  "update": [
+   "if hit then",
+   "  R[w] <- R[w] or (demand and sig[w] != 15)",
+   "  rrpv[w] <- 0",
+   "  return",
+   "if sig[w] != 15 then  // train on evicted line",
+   "  shct[sig[w]] <- clamp(shct[sig[w]] + 2 * R[w] - 1, 0, 3)",
+   "if not demand then",
+   "  rrpv[w], sig[w], R[w] <- 3, 15, 0",
+   "  return",
+   "g <- (set mod 128) div 32  // 3 means follower",
+   "if g < 3 then",
+   "  miss[g] <- min(miss[g] + 1, 65535)",
+   "if ++clk mod 1024 == 0 then",
+   "  miss[i] <- miss[i] div 2 for i in 0..2",
+   "p <- sel(g == 3, argmin(miss), g)  // ties: SRRIP, then SHiP",
+   "rrpv[w], sig[w], R[w] <- ins(p, shct[h(PC)]), h(PC), 0"
+  ]
+ },
+ "storage_bits": 229469,
+ "storage_note": "Line 7b x 32768, 15 x 2b counters, 3 x 16b miss counters, 10b clock, 5b BIP counter.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

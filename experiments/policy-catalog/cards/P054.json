@@ -1,0 +1,94 @@
+{
+ "id": "P054",
+ "title": "Access-Type Transition Split Debt",
+ "family": "other:transition-bucket debt",
+ "summary": "Stores a 4-bit transition-bucket mask per line and 45 bits per set holding 4 demand-debt and 4 writeback-debt 3-bit counters, an active mask, prior type, and tie/decay cursors. Consecutive access types index 4 buckets; misses raise debt, hits lower debt and mark lines, and recurring hit buckets activate. Eviction picks the lowest active-bucket score.",
+ "novel_element": "Scores lines solely by 4 per-set access-type transition buckets using split demand and 2x-weighted writeback miss-debt counters, recurrence-gated activation, and 64-access rotating decay.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Set transition state",
+   "kind": "set",
+   "size": "45 bits used per set (2048 sets)",
+   "index": null,
+   "fields": [
+    "demand_debt[4], wb_debt[4] (8x3b)",
+    "active (4b), prev_type (2b), last_b (3b)",
+    "cnt (6b), tie (4b), decay (2b)"
+   ],
+   "update": [
+    "demand miss: ++demand_debt[b] (0..7), tie <- (way+1)&15",
+    "writeback fill: ++wb_debt[b] (0..7), tie <- (way+1)&15",
+    "every 64 accesses: clear active/sketch bit, --debts for decay bucket"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line bucket sketch",
+   "kind": "line",
+   "size": "4 bits per line (2048 x 16)",
+   "index": null,
+   "fields": [
+    "sketch (4b)"
+   ],
+   "update": [
+    "demand hit: sketch |= (1 << bucket)",
+    "writeback hit: sketch |= (1 << bucket)",
+    "demand miss: sketch <- 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way",
+  "For each way starting at tie_start, mask line sketch with set active mask",
+  "Sum demand_debt[b] + 2 * writeback_debt[b] over set bits b in masked sketch",
+  "Evict the way with strictly lowest score (ties: first from tie_start)"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: d_debt[4](3b), w_debt[4](3b), act(4b), prev(2b), last(3b), cnt(6b), tie(4b), dec(2b); line: sketch(4b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "best_w <- tie; best_s <- INF",
+   "for off in 0..15 do",
+   "  w <- (tie + off) & 15; sk <- sketch[set][w] & act",
+   "  s <- 0",
+   "  for b in 0..3 do",
+   "    if (sk & (1 << b)) != 0 then s <- s + d_debt[b] + 2 * w_debt[b]",
+   "  if s < best_s then best_s <- s; best_w <- w",
+   "return best_w"
+  ],
+  "update": [
+   "b <- (prev + 3 * type) & 3; bit <- 1 << b",
+   "if hit then",
+   "  if way < 16 then sketch[set][way] <- sketch[set][way] | bit",
+   "  if type == 3 then w_debt[b] <- max(0, w_debt[b] - 1)",
+   "  else d_debt[b] <- max(0, d_debt[b] - 1)",
+   "  if last == b then act <- act | bit",
+   "  last <- b",
+   "else",
+   "  if type == 3 then w_debt[b] <- min(7, w_debt[b] + 1)",
+   "  else d_debt[b] <- min(7, d_debt[b] + 1)",
+   "  if way < 16 then sketch[set][way] <- 0; tie <- (way + 1) & 15",
+   "  else tie <- (tie + 1) & 15",
+   "cnt <- (cnt + 1) & 63; prev <- type",
+   "if cnt == 0 then",
+   "  act <- act & ~(1 << dec); clear bit dec in all sketch[set][0..15]",
+   "  dec_both(d_debt[dec], w_debt[dec]); dec <- (dec + 1) & 3 // floor 0"
+  ]
+ },
+ "storage_bits": 223232,
+ "storage_note": "32768*4b line_sketch + 2048*45b packed set_state (of 64b declared).",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

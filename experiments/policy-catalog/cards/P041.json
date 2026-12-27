@@ -1,0 +1,103 @@
+{
+ "id": "P041",
+ "title": "Per-set signature counters, SRRIP dueling",
+ "family": "set-dueling RRIP",
+ "summary": "Per line a 2-bit RRPV, 3-bit PC signature, reuse and resident bits; each set has its own eight 2-bit counters trained by its evictions. A 10-bit selector duels SRRIP (set mod 64 == 0) against SHiP (set mod 64 == 1). Demand fills insert at RRPV 2 under SRRIP or predicted reuse, else 3.",
+ "novel_element": "The signature counter table is private to each set: eight 2-bit counters per set indexed by a 3-bit PC hash, instead of one shared table.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "per-set signature counters",
+   "kind": "set",
+   "size": "8 x 2 bits per set (sets 1..2047)",
+   "index": null,
+   "fields": [
+    "shct[set][sig] (2b), init 1"
+   ],
+   "update": [
+    "eviction: +1 if victim was hit, else -1, range 0..3"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "dueling selector",
+   "kind": "global",
+   "size": "10-bit selector",
+   "index": null,
+   "fields": [
+    "psel (10b), init 512"
+   ],
+   "update": [
+    "eviction: SRRIP leader decrements, SHiP leader increments"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)",
+    "sig (3b)",
+    "R (1b), res (1b)"
+   ],
+   "update": [
+    "demand hit: R 1, rrpv 0; writeback hit same",
+    "demand miss: rrpv 2 if SRRIP mode or ctr >= 2",
+    "writeback fill: rrpv 3, sig hash(PC), R 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else the lowest-numbered way with rrpv 3",
+  "if none, increment all rrpv below 3 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: shct[8] (2b, none for set 0); psel (10b); per line: rrpv (2b), sig (3b), R (1b), res (1b)",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "for k <- 0 to 3 do  // at most 3 aging rounds",
+   "  for w <- 0 to 15 do",
+   "    if rrpv[w] == 3 then",
+   "      return w",
+   "  rrpv[x] <- min(rrpv[x] + 1, 3) for every way x"
+  ],
+  "update": [
+   "if hit then",
+   "  R[w] <- 1",
+   "  rrpv[w] <- 0",
+   "  return",
+   "if res[w] then  // a resident line is evicted",
+   "  if set != 0 then",
+   "    shct[set][sig[w]] <- clamp(shct[set][sig[w]] + 2 * R[w] - 1, 0, 3)",
+   "  psel <- clamp(psel - (set mod 64 == 0) + (set mod 64 == 1), 0, 1023)",
+   "srrip <- set mod 64 == 0 or (set mod 64 != 1 and psel >= 512)",
+   "rrpv[w] <- 3",
+   "if demand and (srrip or shct[set][h(PC)] >= 2) then",
+   "  rrpv[w] <- 2",
+   "sig[w], R[w], res[w] <- h(PC), 0, 1"
+  ]
+ },
+ "storage_bits": 262138,
+ "storage_note": "Line 7b x 32768; 2047 sets x 16b counters; 10b selector.",
+ "inert": [
+  "Resident bit is never cleared; after each way's first fill it is always 1 and only skips training and selector updates on cold fills."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

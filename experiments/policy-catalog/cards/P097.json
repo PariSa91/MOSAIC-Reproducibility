@@ -1,0 +1,122 @@
+{
+ "id": "P097",
+ "title": "Access-context value plus eviction-regret survivor marks",
+ "family": "evicted-line feedback",
+ "summary": "Lines store a 3-bit context code (hash of the last 4 demand set indices); demand hits raise an 8-entry value per code. A 64-entry ledger logs demand evictions with survivor generations; if the victim returns within 256 demand accesses, survivors that hit meanwhile get a yield bit. The victim has the lowest 4 x context value + 5 x yield.",
+ "novel_element": "Eviction ledger snapshots survivor fill generations; when an evicted line returns, the co-resident lines that hit in that window are marked and protected.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Context value",
+   "kind": "table",
+   "size": "8 entries x 3 bits",
+   "index": "hash of the last 4 demand set indices",
+   "fields": [
+    "value (3b)"
+   ],
+   "update": [
+    "demand hit: value of line's stored context plus 1, saturate 7",
+    "every 2048 demand accesses: minus 1, floor 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Eviction ledger",
+   "kind": "global",
+   "size": "64 entries x 128 bits",
+   "index": null,
+   "fields": [
+    "stamp, victim hash, set, way",
+    "survivor generations (16 x 2b)",
+    "hit mask (16b), valid"
+   ],
+   "update": [
+    "eviction (demand): log victim hash and generations, round-robin",
+    "demand hit: set way bit in recent same-set records, same generation",
+    "demand miss: matching recent record sets yield bits, then invalidated"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line state",
+   "kind": "line",
+   "size": "6 bits per line",
+   "index": null,
+   "fields": [
+    "context code (3b)",
+    "generation (2b)",
+    "yield (1b)"
+   ],
+   "update": [
+    "demand hit: context <- current code",
+    "demand miss: generation plus 1, yield cleared, context set",
+    "writeback fill: same as demand miss; every 2048 demand accesses: clear yield"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tie cursor",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "start way (4b)"
+   ],
+   "update": [
+    "eviction: set to victim way plus 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "demand miss: resolve ledger record for the incoming line, setting yield bits",
+  "lowest score 4 x value[context] + 5 x yield",
+  "ties: first scanned from the per-set cursor; demand evictions are logged"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "uint3 val[8]; ledger L[64]; recent[4]; clk; per line: ctx, gen, Y; per set: cur",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "if demand then",
+   "  r <- newest L entry, valid, same set, hash == H(line), clk - stamp <= 256",
+   "  if r then Y[w] <- 1 for w in r.mask with gen[w] == r.gen[w]; r.valid <- 0",
+   "best <- first w from cur[set] with min 4 val[ctx[w]] + 5 Y[w]",
+   "cur[set] <- (best + 1) mod 16",
+   "if demand then log (clk, H(line of best), set, best, gen[0..15], mask 0)",
+   "return best"
+  ],
+  "update": [
+   "if w == 16 then return",
+   "if demand then",
+   "  if hit then",
+   "    val[ctx[w]] <- min(val[ctx[w]] + 1, 7)",
+   "    for r in L recent, same set, r.way != w, r.gen[w] == gen[w] do",
+   "      r.mask[w] <- 1",
+   "  else gen[w] <- (gen[w] + 1) mod 4; Y[w] <- 0",
+   "  push set into recent; ctx[w] <- hash(recent) mod 8",
+   "  clk ++; if clk mod 2048 == 0 then val[all] --; Y[all sets] <- 0",
+   "else if not hit then",
+   "  gen[w] <- (gen[w] + 1) mod 4; Y[w] <- 0; ctx[w] <- hash(recent) mod 8"
+  ]
+ },
+ "storage_bits": 213101,
+ "storage_note": "per set 48+32+16+4 bits; 8 x 3b; ledger 64 x 128b; cursor 6b, recent 4 x 11b, count 3b, clock 32b",
+ "inert": [
+  "The 4096-access context decay condition never adds a decay; 4096 is a multiple of 2048, so the 2048 condition already fires."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

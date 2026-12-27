@@ -1,0 +1,111 @@
+{
+ "id": "P020",
+ "title": "Sampled SHiP-RRIP with demand bypass",
+ "family": "PC-indexed RRIP",
+ "summary": "Keeps a 2-bit RRPV per line, 4096 2-bit PC counters, and signatures plus reuse bits for lines in every 4th set. Sampled-line evictions and bypassed demand misses train counters. Demand misses to full sets bypass when the counter is 0; otherwise counter sets insertion RRPV and the first RRPV-3 way is evicted.",
+ "novel_element": "A demand miss whose PC counter is 0 bypasses the LLC, and each bypass decrements that counter again as negative training.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Sampled signatures",
+   "kind": "line",
+   "size": "12-bit signature + 1 reuse bit per line in every 4th set",
+   "index": null,
+   "fields": [
+    "sig (12b, all-ones = none)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand hit in sampled set: reused <- 1",
+    "fill in sampled set: sig <- demand ? hash(PC) : none",
+    "any fill: reused <- 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "PC counters",
+   "kind": "table",
+   "size": "4,096 entries x 2 bits",
+   "index": "hash(PC) mod 4096, 4095 folded to 4094",
+   "fields": [
+    "confidence (0..3, init 1)"
+   ],
+   "update": [
+    "eviction in sampled set: ++ if victim reused, else --",
+    "bypassed demand miss: -- (min 0)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "RRPV",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)"
+   ],
+   "update": [
+    "any hit: RRPV <- 0",
+    "demand fill: counter >= 2 -> 1, == 1 -> 2, == 0 -> 3",
+    "writeback fill: 2; prefetch fill: 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "demand access with PC counter 0: bypass (return 16)",
+  "else first valid way with RRPV 3",
+  "else increment RRPVs of valid ways and repeat"
+ ],
+ "bypass": "demand miss to a full set whose PC counter equals 0",
+ "pseudocode": {
+  "state": "ctr[4096] (2b, init 1); per line: rrpv (2b); sampled lines: sig (12b), reused (1b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "if demand and ctr[h(PC)] == 0 then return 16 // bypass",
+   "loop",
+   "  for w in 0..15 do",
+   "    if rrpv[w] == 3 then return w",
+   "  for w in 0..15 do",
+   "    if rrpv[w] < 3 then rrpv[w]++"
+  ],
+  "update": [
+   "s <- h(PC)",
+   "if hit then",
+   "  rrpv[w] <- 0",
+   "  if demand and set mod 4 == 0 then reused[w] <- 1",
+   "  return",
+   "if w == 16 then",
+   "  if demand then ctr[s] <- max(0, ctr[s] - 1)",
+   "  return",
+   "smp <- (set mod 4 == 0)",
+   "if smp and sig[w] != none then ctr[sig[w]] +- 1 by reused[w] // sat 0..3",
+   "if type == PREFETCH then rrpv[w] <- 3",
+   "else if type == WRITEBACK then rrpv[w] <- 2",
+   "else rrpv[w] <- (ctr[s] >= 2) ? 1 : ((ctr[s] == 1) ? 2 : 3)",
+   "reused[w] <- 0",
+   "if smp then sig[w] <- demand ? s : none"
+  ]
+ },
+ "storage_bits": 204800,
+ "storage_note": "RRPV 32768x2, reuse bits 32768x1 as declared, 8192 sampled sigs x 12, 4096 counters x 2.",
+ "inert": [
+  "Reuse bits outside sampled sets (3 of 4 sets) are written at fills but never read.",
+  "Demand insertion at RRPV 3 only reaches invalid ways; counter-0 demand misses to full sets bypass instead."
+ ],
+ "bugs": [
+  "Once a PC counter reaches 0 its demand misses bypass and decrement it again, so it recovers only through aliasing or already-resident sampled lines."
+ ],
+ "confidence": "high"
+}

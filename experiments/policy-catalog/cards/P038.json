@@ -1,0 +1,121 @@
+{
+ "id": "P038",
+ "title": "Three-Way Set-Dueling SRRIP BRRIP SHiP",
+ "family": "set-dueling RRIP",
+ "summary": "Keeps 2-bit RRPV, 10-bit PC signature, and 1-bit reuse flag per line, a 1024-entry 3-bit SHCT, and three 15-bit leader miss counters for SRRIP, BRRIP, and SHiP. Evictions train SHCT and increment the active leader's miss counter, halving all three at 32,768 total misses. Followers pick the lowest-miss policy and evict the lowest-way RRPV-3 line.",
+ "novel_element": "Uses three-way set dueling among SRRIP, BRRIP, and a 1024-entry 3-bit SHiP (trained only on eviction), with three decaying 15-bit leader miss counters instead of one bimodal PSEL.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index"
+ ],
+ "structures": [
+  {
+   "name": "SHCT",
+   "kind": "table",
+   "size": "1,024 entries x 3 bits",
+   "index": "xor_fold(PC) & 1023",
+   "fields": [
+    "reuse count (3b)"
+   ],
+   "update": [
+    "eviction: inc if line reused else dec (clamp 0..7)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Policy miss counters",
+   "kind": "global",
+   "size": "3 x 15-bit counters + 32-bit PRNG",
+   "index": null,
+   "fields": [
+    "policy_misses[3] (15b)",
+    "random_state (32b)"
+   ],
+   "update": [
+    "eviction: inc leader counter; halve all three if sum >= 32768",
+    "demand miss: step xorshift PRNG on BRRIP insert"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Pending set latch",
+   "kind": "set",
+   "size": "2,048 sets x 5 bits",
+   "index": null,
+   "fields": [
+    "valid (1b)",
+    "policy (2b)",
+    "leader (2b)"
+   ],
+   "update": [
+    "eviction: latch active policy and leader class for update"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "13 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)",
+    "sig (10b)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand hit: rrpv <- 0, reused <- 1",
+    "writeback hit: rrpv <- 0, reused <- 1",
+    "demand miss: sig <- hash(PC), reused <- 0, rrpv by policy"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Take the first invalid way",
+  "Return the lowest-indexed way with rrpv == 3",
+  "If none, increment all rrpv < 3 by 1 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "u3 shct[1024]=1; u15 pm[3]=0; u32 rng=1; line: rrpv(2b)=3, sig(10b)=0, reused(1b)=0",
+  "victim": [
+   "pend_v[set] <- 0; pend_ld[set] <- -1; pend_pol[set] <- select_pol(set)",
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "pend_v[set] <- 1; ld <- leader_pol(set)",
+   "if ld < 3 then pend_ld[set] <- ld // 0,1->0; 2,3->1; 4,5->2",
+   "for ever do",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] == 3 then return w",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] < 3 then rrpv[set][w]++"
+  ],
+  "update": [
+   "if w >= 16 then return",
+   "if hit then reused[set][w] <- 1; rrpv[set][w] <- 0; return",
+   "if pend_v[set] then",
+   "  shct[sig[set][w]] <- clamp(shct[sig[set][w]] + (reused[set][w]?1:-1), 0, 7)",
+   "  if pend_ld[set] >= 0 then",
+   "    pm[pend_ld[set]]++",
+   "    if pm[0] + pm[1] + pm[2] >= 32768 then pm[0..2] >>= 1",
+   "pol <- pend_pol[set]",
+   "if type == PREFETCH then r <- 3",
+   "else if pol == 0 then r <- 2 // SRRIP",
+   "else if pol == 1 then r <- ((xorshift(rng) & 31) == 0 ? 2 : 3) // BRRIP",
+   "else r <- (shct[pc_sig(PC)] >= 4 ? 2 : 3) // SHiP",
+   "sig[set][w] <- pc_sig(PC); reused[set][w] <- 0; rrpv[set][w] <- r",
+   "pend_v[set] <- 0; pend_ld[set] <- -1"
+  ]
+ },
+ "storage_bits": 439373,
+ "storage_note": "32768 x 13b line + 1024 x 3b shct + 3 x 15b misses + 32b rng + 2048 x 5b pending.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

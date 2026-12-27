@@ -1,0 +1,108 @@
+{
+ "id": "P042",
+ "title": "Set-Dueling 2Q-LRU and SRRIP",
+ "family": "set-dueling RRIP",
+ "summary": "Maintains both 4-bit LRU ranks with a 16-bit protected mask (capped at 8 ways) and 2-bit RRPVs per set, plus a signed 11-bit selector. Leader-set misses duel 2Q against SRRIP while all accesses update both LRU/2Q and RRPV metadata. Victim selection uses either oldest unprotected way (2Q) or standard 2-bit SRRIP depending on the selector.",
+ "novel_element": "Set-duels two separate eviction engines (an 8-way-capped probationary/protected 2Q LRU policy versus 2-bit SRRIP) while updating both metadata structures on every access.",
+ "inputs": [
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Policy selector",
+   "kind": "global",
+   "size": "11-bit signed selector (-1023..1023)",
+   "index": null,
+   "fields": [
+    "selector (11b)"
+   ],
+   "update": [
+    "demand miss: 2Q leader --, SRRIP leader ++ (-1023..1023)",
+    "writeback fill: 2Q leader --, SRRIP leader ++ (-1023..1023)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "2Q LRU state",
+   "kind": "set",
+   "size": "96 bits per set (2048 sets)",
+   "index": null,
+   "fields": [
+    "rank (16x4b)",
+    "valid_mask (16b)",
+    "protected_mask (16b)"
+   ],
+   "update": [
+    "demand hit: rank <- 0, promote protected (demote oldest if >8)",
+    "demand miss: rank <- 0, set valid, clear protected",
+    "writeback hit: rank <- 0, promote protected (demote oldest if >8)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "SRRIP RRPV array",
+   "kind": "line",
+   "size": "2 bits per line (2048 x 16)",
+   "index": null,
+   "fields": [
+    "rrpv (2b)"
+   ],
+   "update": [
+    "demand hit: rrpv <- 0",
+    "demand miss: rrpv <- 2",
+    "writeback fill: rrpv <- 2"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way",
+  "Pick 2Q on leader 0, SRRIP on leader 1, else 2Q iff selector >= 0",
+  "Under 2Q, evict unprotected way with largest rank (fallback: largest rank); ties: lowest way",
+  "Under SRRIP, return first way with rrpv == 3, else increment all rrpv < 3"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "int11 sel; per set: rank[16](4b), valid(16b), prot(16b), rrpv[16](2b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not current_valid[w] then return w",
+   "use_2q <- ((set & 63) == 0) or ((set & 63) != 1 and sel >= 0)",
+   "if use_2q then",
+   "  return argmax_way(rank[set][w] among prot[set][w] == 0, else all)",
+   "for ever do",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] == 3 then return w",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] < 3 then rrpv[set][w]++"
+  ],
+  "update": [
+   "if not hit then",
+   "  if (set & 63) == 0 then sel <- max(-1023, sel - 1)",
+   "  else if (set & 63) == 1 then sel <- min(1023, sel + 1)",
+   "old_r <- valid[set][way] ? rank[set][way] : 16",
+   "for w in 0..15 do",
+   "  if w != way and valid[set][w] and rank[set][w] < old_r then",
+   "    rank[set][w] <- min(15, rank[set][w] + 1)",
+   "rank[set][way] <- 0; valid[set][way] <- 1",
+   "if not hit then",
+   "  prot[set][way] <- 0; rrpv[set][way] <- 2; return",
+   "rrpv[set][way] <- 0",
+   "if not prot[set][way] then",
+   "  prot[set][way] <- 1",
+   "  if popcount(prot[set]) > 8 then",
+   "    d <- argmax_way(rank[set][w] for w != way with prot[set][w] == 1)",
+   "    prot[set][d] <- 0"
+  ]
+ },
+ "storage_bits": 262155,
+ "storage_note": "2048*(16*4b rank + 16b valid + 16b prot + 16*2b rrpv) + 11b selector.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

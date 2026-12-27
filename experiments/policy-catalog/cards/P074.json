@@ -1,0 +1,98 @@
+{
+ "id": "P074",
+ "title": "Page-class transition affinity among LRU half",
+ "family": "other:class transition graph",
+ "summary": "Addresses hash to 32 page classes. A global 32 x 32 saturating matrix counts demand hits to class B shortly after demand accesses to class A, kept in an 8-entry global history and halved every 4096 demand accesses. The victim is the line, among the 8 least recent, whose class has the lowest weighted affinity from recent history.",
+ "novel_element": "Victim cost is directed class-to-class hit evidence from the last 8 global demand accesses into the candidate's page class, weighted by recency.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Context history",
+   "kind": "global",
+   "size": "8 entries x 5 bits, 3-bit head, 4-bit count",
+   "index": null,
+   "fields": [
+    "page class (5b)"
+   ],
+   "update": [
+    "demand hit or miss: push class(paddr)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Transition matrix",
+   "kind": "table",
+   "size": "32 x 32 entries x 8 bits",
+   "index": "(class of history entry, class of line)",
+   "fields": [
+    "count (8b, saturates 255)"
+   ],
+   "update": [
+    "demand hit: +1 from each history class to current class",
+    "every 4096 demand accesses: halve all entries"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "LRU rank",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "rank (4b), 0 = MRU"
+   ],
+   "update": [
+    "any hit or fill: rank 0; younger lines +1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "candidates: ways with LRU rank >= 8 (the 8 least recent)",
+  "cost: sum over history age a of M[hist[a]][class] x (10 - a)",
+  "lowest cost; ties: lowest hash of addresses, PC, set, type"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "int M[32][32] (8b), hist[8], n, head, cnt; per line: rank (4b)",
+  "victim": [
+   "if some way w invalid then return first such w",
+   "for each w with rank[w] >= 8 do",
+   "  c <- class(addr[w])",
+   "  cost[w] <- 0",
+   "  for a <- 0 to n - 1 do // a = 0 is newest",
+   "    cost[w] <- cost[w] + M[hist[a]][c] * (10 - a)",
+   "  tie[w] <- mix(paddr, PC, addr[w], set, type)",
+   "return w with min (cost[w], tie[w])"
+  ],
+  "update": [
+   "for each o with rank[o] < rank[way] do rank[o]++",
+   "rank[way] <- 0",
+   "if not demand then return",
+   "cnt++",
+   "if cnt mod 4096 == 0 then halve every M entry",
+   "c <- class(paddr)",
+   "if hit then",
+   "  for a <- 0 to n - 1 do M[hist[a]][c] <- min(M[hist[a]][c] + 1, 255)",
+   "push c into hist; n <- min(n + 1, 8)"
+  ]
+ },
+ "storage_bits": 139323,
+ "storage_note": "32768 x 4-bit ranks, 1024 x 8-bit matrix, 8 x 5-bit history, head, count, 12-bit decay counter.",
+ "inert": [
+  "The fallback to all ways when no line has rank >= 8 never triggers, because ranks are always a permutation of 0..15."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

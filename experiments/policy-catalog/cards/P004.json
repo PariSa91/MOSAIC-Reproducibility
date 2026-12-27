@@ -1,0 +1,115 @@
+{
+ "id": "P004",
+ "title": "Set-dueling LRU versus BRRIP",
+ "family": "set-dueling RRIP",
+ "summary": "Every line keeps a 4-bit LRU rank and a 2-bit RRPV, both updated in all sets. A 10-bit selector trained by demand misses in two groups of 32 leader sets picks LRU or BRRIP victim selection for follower sets. BRRIP fills insert at RRPV 3, or 2 with probability 1/32.",
+ "novel_element": "The duel is between saturating recency ranks and BRRIP instead of SRRIP and BRRIP; both ranks and RRPVs are maintained in every set.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "PSEL selector",
+   "kind": "global",
+   "size": "10-bit selector (0..1023), init 512",
+   "index": null,
+   "fields": [
+    "selector (10b)"
+   ],
+   "update": [
+    "demand miss in LRU leader (set mod 64 == 0): selector++ to 1023",
+    "demand miss in BRRIP leader (set mod 64 == 1): selector-- to 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "LRU rank",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "rank (4b), 0 = MRU"
+   ],
+   "update": [
+    "any hit: rank 0; valid lines younger than old rank +1",
+    "any miss fill: rank 0; all other valid lines +1, cap 15"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "RRPV",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)"
+   ],
+   "update": [
+    "any hit: rrpv 0",
+    "any miss fill: rrpv 3, or 2 with probability 1/32",
+    "BRRIP victim search: age all lines +1 until one reaches 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Valid bit",
+   "kind": "line",
+   "size": "1 bit per line",
+   "index": null,
+   "fields": [
+    "valid (1b)"
+   ],
+   "update": [
+    "any hit or fill: set to 1; never cleared"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "LRU mode (LRU leaders, or followers with selector < 512): way with highest rank, ties lowest way",
+  "BRRIP mode: first way with RRPV 3; else age all ways +1 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "int psel (10b); per line: rank (4b), rrpv (2b), valid (1b)",
+  "victim": [
+   "if some way w invalid then return first such w",
+   "if demand and set mod 64 == 0 then psel <- min(psel + 1, 1023)",
+   "else if demand and set mod 64 == 1 then psel <- max(psel - 1, 0)",
+   "brrip <- set mod 64 == 1 or (set mod 64 != 0 and psel >= 512)",
+   "if not brrip then",
+   "  return lowest w with maximal rank[w]",
+   "for ever do",
+   "  if some w has rrpv[w] == 3 then return first such w",
+   "  for each w with rrpv[w] < 3 do rrpv[w]++"
+  ],
+  "update": [
+   "valid[way] <- 1",
+   "if hit then",
+   "  for each valid o != way with rank[o] < rank[way] do rank[o]++",
+   "  rank[way] <- 0",
+   "  rrpv[way] <- 0",
+   "else",
+   "  for each valid o != way do rank[o] <- min(rank[o] + 1, 15)",
+   "  rank[way] <- 0",
+   "  rrpv[way] <- 2 if rand() mod 32 == 0 else 3"
+  ]
+ },
+ "storage_bits": 229418,
+ "storage_note": "32768 lines x (4+2+1) bits, plus 10-bit selector and 32-bit xorshift state.",
+ "inert": [
+  "Validity checks skip rank changes only for unfilled ways. Their first fill resets rank to zero before rank can select a victim."
+ ],
+ "bugs": [
+  "A BRRIP fill replacing rank 13 or below can merge ranks 14 and 15 at 15. LRU mode breaks ties by lowest way."
+ ],
+ "confidence": "high"
+}

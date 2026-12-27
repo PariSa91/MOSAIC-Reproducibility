@@ -1,0 +1,110 @@
+{
+ "id": "P081",
+ "title": "Co-access cohort membership with random tie",
+ "family": "other:co-access cohort sketch",
+ "summary": "Each 64-demand-access window builds a 256-bit Bloom sketch of line addresses; it reinforces the best-overlapping of four global cohorts or replaces the weakest. Each line keeps a 4-bit cohort membership mask set on demand accesses. Victim: fewest memberships in cohorts with confidence >= 2, ties by hashed rotation.",
+ "novel_element": "Lines are tagged with global co-access cohorts learned from Bloom sketches of 64-demand windows; eviction minimizes membership in confident cohorts, with no recency state.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "window sketch",
+   "kind": "global",
+   "size": "256 bits plus 7-bit window counter",
+   "index": null,
+   "fields": [
+    "sketch (256b), 2 hash bits per line",
+    "n (demand count)"
+   ],
+   "update": [
+    "demand hit: add line to sketch",
+    "demand miss: add line to sketch",
+    "every 64 demand accesses: match or allocate cohort, clear"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "cohort records",
+   "kind": "global",
+   "size": "4 x (256 x 2b counters, 256b present, 2b conf, 32b seen, valid)",
+   "index": null,
+   "fields": [
+    "cnt[256] (2b)",
+    "conf (2b)",
+    "seen (32b)"
+   ],
+   "update": [
+    "every 64 demand accesses: matched cohort conf+1, counters+1",
+    "every 64 demand accesses: unmatched window replaces weakest cohort",
+    "every 8 or 4 windows: counters or conf decay by 1"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "line membership",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "mem (1b per cohort)"
+   ],
+   "update": [
+    "demand hit: set bit of best-matching cohort",
+    "demand miss: clear, then set bit of best-matching cohort",
+    "writeback fill: clear"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "active cohorts: valid with confidence >= 2",
+  "lowest popcount of membership and active cohorts",
+  "ties: first way from start mix64(set, seed) mod 16; seed++"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per line: mem (4b); cohort[4]: cnt[256] (2b), pres (256b), conf (2b), seen (32b), valid; sketch (256b); n, epoch, seed",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "act <- cohorts k with valid[k] and conf[k] >= 2",
+   "s <- mix64(set * 4294967296 xor seed) mod 16",
+   "seed++",
+   "v <- first way from s in rotation with min popcount(mem[w] and act)",
+   "return v"
+  ],
+  "update": [
+   "mem[w] <- sel(hit, mem[w], 0)",
+   "if demand then",
+   "  k <- match(sketch)  // max overlap, at least 5",
+   "  if k exists then",
+   "    mem[w] <- mem[w] or bit(k)",
+   "  sketch <- sketch or bit(h1(L)) or bit(h2(L))  // L = paddr div 64",
+   "  if ++n >= 64 then",
+   "    epoch++, n <- 0, k <- match(sketch)",
+   "    decay all cnt every 8 epochs, all conf every 4 (floor 0)",
+   "    if k exists then",
+   "      conf[k] <- min(conf[k] + 1, 3), seen[k] <- epoch",
+   "      cnt[k][b] <- min(cnt[k][b] + 1, 3) for each b set in sketch",
+   "    else",
+   "      r <- free slot, else min conf, ties min seen",
+   "      clear bit r in all mem, cnt[r] <- sketch, conf[r] <- 1",
+   "    pres <- (cnt != 0) per cohort, sketch <- 0"
+  ]
+ },
+ "storage_bits": 134611,
+ "storage_note": "4b x 32768 lines; 4 cohorts x 803b; 256b sketch; 7b window, 32b epoch, 32b seed.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "medium"
+}

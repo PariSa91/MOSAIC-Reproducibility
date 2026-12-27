@@ -1,0 +1,106 @@
+{
+ "id": "P055",
+ "title": "Writeback transitions with residency ties",
+ "family": "line-relation graph",
+ "summary": "All accesses update recency. Consecutive writeback hits train two directed fingerprint pairs per set. Among the ten oldest ways, eviction minimizes total incident weight, then prefers lines without a writeback hit, then takes the oldest.",
+ "novel_element": "Two writeback-hit transition records rank the ten oldest ways before a per-residency writeback-hit bit and recency break ties.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Recent writeback",
+   "kind": "set",
+   "size": "8 bits per set",
+   "index": null,
+   "fields": [
+    "last hash (8b)"
+   ],
+   "update": [
+    "writeback hit: save current tag fingerprint after training"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Transition pairs",
+   "kind": "set",
+   "size": "2 records x 20 bits per set",
+   "index": null,
+   "fields": [
+    "source (8b)",
+    "destination (8b)",
+    "weight (4b)"
+   ],
+   "update": [
+    "writeback hit: increment matching edge up to 15",
+    "writeback hit: otherwise age edges and replace first weakest at one"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Resident order",
+   "kind": "line",
+   "size": "5 bits per line",
+   "index": null,
+   "fields": [
+    "rank (4b)",
+    "WB hit (1b)"
+   ],
+   "update": [
+    "demand hit: move accessed way to front on all accesses",
+    "writeback hit: set residency bit",
+    "demand miss: clear residency bit on every fill"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "consider ranks 6 through 15 only",
+  "minimize sum of weights of edges touching the resident tag hash",
+  "ties: prefer no writeback hit during residency, then oldest"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "rank[w] initially w; edges E[2], weights W[2], last, seen[16] zero",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "for w with rank[w] >= 6 do",
+   "  h <- max(1, fmix64(tag[w]) mod 256)",
+   "  cost[w] <- sum(W[i] for i with h in E[i])",
+   "return argmin(cost[w], seen[w], -rank[w])"
+  ],
+  "update": [
+   "for j with rank[j] < rank[way] do",
+   "  rank[j]++",
+   "rank[way] <- 0",
+   "if miss then",
+   "  seen[way] <- 0",
+   "if not (writeback and hit) then",
+   "  return",
+   "h <- max(1, fmix64(paddr >> 17) mod 256), seen[way] <- 1",
+   "if last != 0 then",
+   "  if active E[i] == (last,h) then",
+   "    W[i] <- min(15, W[i] + 1)",
+   "  else",
+   "    W <- max(0, W - 1), i <- first argmin(W)",
+   "    E[i] <- (last,h), W[i] <- 1",
+   "last <- h"
+  ]
+ },
+ "storage_bits": 262144,
+ "storage_note": "128 bits per set: 64 ranks, 40 transitions, 8 previous fingerprint, 16 residency flags.",
+ "inert": [],
+ "bugs": [
+  "Update hashes paddr >> 17 while GetVictimInSet hashes current_set.tag (paddr >> 6 in CRC-2), so edge lookups only match by hash collision."
+ ],
+ "confidence": "high"
+}

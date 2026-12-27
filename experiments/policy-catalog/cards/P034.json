@@ -1,0 +1,103 @@
+{
+ "id": "P034",
+ "title": "16-signature SHiP with guarded bypass",
+ "family": "PC-indexed RRIP",
+ "summary": "Lines keep a 2-bit RRPV, a 4-bit PC signature and a reuse bit. A 16-entry 2-bit counter table is trained when a full-set victim is replaced, from its reuse bit. Demand fills insert at RRPV 0 if the counter is at least 2, else 3; a non-writeback miss bypasses when its counter is 0 and the set looks recently reused.",
+ "novel_element": "Bypass fires only if the incoming signature counter is 0, every resident RRPV is at most 1, and the first max-RRPV way has its reuse bit set.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Signature counters",
+   "kind": "table",
+   "size": "16 entries x 2 bits (0..3), init 1",
+   "index": "4-bit mix hash of PC",
+   "fields": [
+    "counter (2b)"
+   ],
+   "update": [
+    "fill into the way chosen as full-set victim: +1 if old reuse bit, else -1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "sig (4b)",
+    "reuse (1b)",
+    "rrpv (2b), init 3"
+   ],
+   "update": [
+    "any hit: reuse <- 1, rrpv <- 0",
+    "miss fill: sig <- hash(PC), reuse <- 0",
+    "fill rrpv: writeback 2; prefetch 3; demand ctr>=2 ? 0 : 3"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Pending victim",
+   "kind": "set",
+   "size": "5 bits per set (values 0..18)",
+   "index": null,
+   "fields": [
+    "way chosen or flag (5b)"
+   ],
+   "update": [
+    "victim selection: record chosen way, 16 empty, 17 bypass",
+    "miss fill or bypass: reset to 18"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "c <- first way with maximal RRPV",
+  "if not writeback, ctr(hash(PC)) == 0, max RRPV <= 1, reuse[c]: bypass",
+  "else age all ways until some RRPV is 3; return first RRPV-3 way"
+ ],
+ "bypass": "non-writeback miss with counter 0, all RRPV <= 1, first max-RRPV line reused",
+ "pseudocode": {
+  "state": "int ctr[16] (2b); per set: pend; per line: sig (4b), reuse, rrpv (2b)",
+  "victim": [
+   "if some way w invalid then pend <- 16; return first such w",
+   "m <- max over w of rrpv[w]; c <- lowest w with rrpv[w] == m",
+   "if type != WB and ctr[hash4(PC)] == 0 and m <= 1 and reuse[c] then",
+   "  pend <- 17",
+   "  return 16 // bypass",
+   "while m < 3 do",
+   "  for each w do rrpv[w] <- min(rrpv[w] + 1, 3)",
+   "  m <- max over w of rrpv[w]",
+   "pend <- lowest w with rrpv[w] == 3",
+   "return pend"
+  ],
+  "update": [
+   "if way == 16 then pend <- 18; return",
+   "if hit then",
+   "  reuse[way] <- 1; rrpv[way] <- 0",
+   "  return",
+   "if pend == way then ctr[sig[way]] +- 1 by reuse[way] // sat 0..3",
+   "pend <- 18",
+   "s <- hash4(PC); sig[way] <- s; reuse[way] <- 0",
+   "if type == WB then rrpv[way] <- 2",
+   "else if type == PREFETCH then rrpv[way] <- 3",
+   "else if ctr[s] >= 2 then rrpv[way] <- 0",
+   "else rrpv[way] <- 3"
+  ]
+ },
+ "storage_bits": 239648,
+ "storage_note": "32768 lines x 7 bits; 16 x 2-bit counters; 2048 sets x 5-bit pending victim.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

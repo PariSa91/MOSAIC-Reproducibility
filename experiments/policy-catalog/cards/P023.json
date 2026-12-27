@@ -1,0 +1,91 @@
+{
+ "id": "P023",
+ "title": "Set-indexed RRIP with deterministic bypass",
+ "family": "PC-indexed RRIP",
+ "summary": "Each replacement trains a PC and set counter from any hit on the old line. Zero counters gate full-set demand admission through a deterministic hash. Admitted demand lines enter at 3 minus the updated prediction, and full sets evict the first way aged to 3.",
+ "novel_element": "A deterministic PC, address and set hash exempts some zero-counter demands from bypass without advancing a random generator.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Reuse counters",
+   "kind": "table",
+   "size": "256 entries x 2 bits",
+   "index": "16 * PC signature + set mod 16",
+   "fields": [
+    "prediction (2b)"
+   ],
+   "update": [
+    "eviction: increment on recorded reuse, decrement otherwise; saturate at 0 and 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "signature (4b)",
+    "reuse (1b)"
+   ],
+   "update": [
+    "demand hit: promote to zero and mark tracked lines reused",
+    "writeback hit: promote to zero and mark reused",
+    "demand miss: store signature, clear reuse, insert at 3 minus prediction"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "test demand bypass before aging",
+  "raise all RRPVs together until one reaches 3",
+  "take the lowest numbered way at 3"
+ ],
+ "bypass": "Full-set demand, zero prediction and nonzero low three exploration hash bits",
+ "pseudocode": {
+  "state": "R,S,U initially 3,15,0 per line; C[256] initially 1; index 16*S(PC)+set%16",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "k <- index(PC, set)",
+   "x <- line xor (PC >> 2) xor (set * 0x9E3779B97F4A7C15)",
+   "x <- low64((x xor (low64(x) >> 23)) * 0x2127599BF4325C37)",
+   "if demand and C[k] == 0 and ((x xor (x >> 47)) mod 8) != 0 then",
+   "  return 16",
+   "R[all] <- R[all] + (3 - max(R))",
+   "return first way with R == 3"
+  ],
+  "update": [
+   "if way >= 16 then",
+   "  return",
+   "if hit then",
+   "  R <- 0, U <- 1, return",
+   "j <- set mod 16, k <- 16 * S + j",
+   "if S != 15 then",
+   "  C[k] <- clamp(C[k] + 2 * U - 1, 0, 3)",
+   "x <- PC >> 2",
+   "x <- low64((x xor (x >> 17)) * 0x9E3779B97F4A7C15)",
+   "x <- low64((x xor (x >> 29)) * 0xBF58476D1CE4E5B9)",
+   "S <- (x xor (x >> 31)) mod 15, U <- 0",
+   "R <- 3 - demand * C[16 * S + j]"
+  ]
+ },
+ "storage_bits": 229888,
+ "storage_note": "32768 seven-bit records and all 256 packed two-bit counters.",
+ "inert": [
+  "Predictor entries 240 through 255 are initialized but signature 15 never indexes a prediction or training update."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

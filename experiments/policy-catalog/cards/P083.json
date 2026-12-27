@@ -1,0 +1,129 @@
+{
+ "id": "P083",
+ "title": "Adjacency counts with adaptive set prices",
+ "family": "spatial/region",
+ "summary": "Consecutive demands to adjacent lines increment a counter keyed by the previous line. A demand stores the maximum counter across its line and neighboring lines. Eviction minimizes stored support times a set price learned from supported hits and misses with supported neighbors in the set, plus a writeback-only bonus.",
+ "novel_element": "Eight qualifying demand events adjust how much each set values stored adjacency counts relative to a writeback-only bonus.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Previous demand",
+   "kind": "global",
+   "size": "187 bits",
+   "index": null,
+   "fields": [
+    "previous line (58b)",
+    "two clocks (64b each)",
+    "valid (1b)"
+   ],
+   "update": [
+    "demand hit: remember line and advance clock, also on demand miss"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Source counters",
+   "kind": "table",
+   "size": "512 entries x 36 bits",
+   "index": "low 9 bits of source line hash",
+   "fields": [
+    "key (32b)",
+    "count (3b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "demand hit: count adjacent transition to seven, also on demand miss",
+    "every 4096 accesses: decrement valid counts on demand clock, invalidate zeros"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Resident support",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "support (3b)",
+    "WB only (1b)"
+   ],
+   "update": [
+    "demand hit: refresh support and clear flag, also on demand miss",
+    "writeback fill: set flag and zero support"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Set pricing",
+   "kind": "set",
+   "size": "18 bits per set",
+   "index": null,
+   "fields": [
+    "price/credit (3b each)",
+    "hits/costs (4b each)",
+    "cursor (4b)"
+   ],
+   "update": [
+    "demand hit: sample supported hits and reduce credit",
+    "demand miss: sample if another way supported and reduce credit",
+    "writeback hit: increment credit to seven"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "multiply stored support by price; add one or two for qualifying writeback-only ways",
+  "minimize score, breaking ties cyclically from the set cursor",
+  "move cursor to the way after the victim"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "P initially 3; credit C, hits H, costs M, cursor, S, W, E[512], t zero",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "for w in cyclic order from cursor do",
+   "  score[w] <- S[w] * P + W[w] * ((C >= 2) + (C >= 5))",
+   "v <- first minimum score, cursor <- (v + 1) mod 16",
+   "return v"
+  ],
+  "update": [
+   "if demand then",
+   "  H <- H + (hit and S[way] >= 2), M <- M + (miss and max(S[others]) >= 2)",
+   "  if H + M >= 8 then",
+   "    P <- clamp(P + sign(H - M), 0, 7), H <- 0, M <- 0",
+   "  C <- max(0, C - 1), t++",
+   "  if previous valid and abs(line - previous) == 1 then",
+   "    k <- hash32(previous), e <- slot E[k mod 512]",
+   "    e <- (k, min(7, lookup(k) + 1), valid)",
+   "  previous <- line, mark previous valid",
+   "  if t mod 4096 == 0 then",
+   "    decrement valid counts and invalidate zeros",
+   "  S[way] <- max(lookup(hash32(x)) for x in line and neighbors), W[way] <- 0",
+   "else if WB and hit then",
+   "  C <- min(7, C + 1)",
+   "else if miss then",
+   "  S[way] <- 0, W[way] <- WB"
+  ]
+ },
+ "storage_bits": 186555,
+ "storage_note": "82 bits per set, 512 unpadded 36-bit entries, 58-bit previous line, valid bit, two declared 64-bit clocks.",
+ "inert": [
+  "Previous demand timestamp never gates training: successive demand clocks always differ by one. Only twelve low clock bits control decay.",
+  "Explicit edge padding is initialized but never consulted."
+ ],
+ "bugs": [
+  "Direction codes 1 and 2 both select the same hash salt. Forward and backward transitions from each source share a counter."
+ ],
+ "confidence": "high"
+}

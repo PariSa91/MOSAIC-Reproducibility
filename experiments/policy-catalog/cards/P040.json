@@ -1,0 +1,100 @@
+{
+ "id": "P040",
+ "title": "Set-dueling SHiP/SRRIP, 3-bit signatures",
+ "family": "set-dueling RRIP",
+ "summary": "Keeps a 2-bit RRPV, 3-bit PC signature, resident bit and reuse bit per line, an 8-entry 2-bit SHCT and a 10-bit selector. Evictions train the SHCT and, in 64 leader sets, the selector. Followers pick SRRIP or SHiP demand insertion by the selector; victim is the first RRPV-3 way.",
+ "novel_element": "Nothing differs from SHiP with SRRIP set dueling beyond parameters; the signature table has only 8 entries.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Per-line metadata",
+   "kind": "line",
+   "size": "3-bit sig + 2-bit RRPV + resident bit + reuse bit per line",
+   "index": null,
+   "fields": [
+    "sig (3b)",
+    "RRPV (2b)",
+    "resident, reused (1b each)"
+   ],
+   "update": [
+    "any hit: reused <- 1, RRPV <- 0",
+    "any fill: sig <- hash(PC) and 7; resident <- 1; reused <- 0",
+    "fill RRPV: see insertion rule"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "SHCT",
+   "kind": "table",
+   "size": "8 entries x 2 bits",
+   "index": "hash(PC) and 7",
+   "fields": [
+    "counter (0..3, init 1)"
+   ],
+   "update": [
+    "eviction of resident line: ++ if reused, else -- (sat 0..3)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Selector",
+   "kind": "global",
+   "size": "10-bit selector (0..1023, init 512)",
+   "index": null,
+   "fields": [
+    "sel"
+   ],
+   "update": [
+    "eviction in set with (set and 63) == 0: sel--",
+    "eviction in set with (set and 63) == 1: sel++"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else first way with RRPV 3 in way order",
+  "else increment all RRPVs below 3 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "shct[8] (2b, init 1); sel (10b); per line: sig (3b), rrpv (2b), res, reu",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "loop",
+   "  for w in 0..15 do",
+   "    if rrpv[w] == 3 then return w",
+   "  for w in 0..15 do",
+   "    if rrpv[w] < 3 then rrpv[w]++"
+  ],
+  "update": [
+   "if hit then",
+   "  reu[w] <- 1; rrpv[w] <- 0; return",
+   "L <- set and 63",
+   "if res[w] then",
+   "  shct[sig[w]] +- 1 by reu[w] // sat 0..3",
+   "  if L == 0 then sel <- max(0, sel - 1)",
+   "  else if L == 1 then sel <- min(1023, sel + 1)",
+   "srrip <- (L == 0) or (L != 1 and sel >= 512)",
+   "ins <- 3",
+   "if type == LOAD or type == RFO then",
+   "  if srrip or shct[h(PC)] >= 2 then ins <- 2",
+   "sig[w] <- h(PC); rrpv[w] <- ins; res[w] <- 1; reu[w] <- 0"
+  ]
+ },
+ "storage_bits": 229402,
+ "storage_note": "32768 lines x 7 bits, plus 8 x 2-bit SHCT, plus 10-bit selector.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

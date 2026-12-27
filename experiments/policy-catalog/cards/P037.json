@@ -1,0 +1,103 @@
+{
+ "id": "P037",
+ "title": "SRRIP versus SHiP insertion set dueling",
+ "family": "set-dueling RRIP",
+ "summary": "Each line keeps a 2-bit RRPV, an 8-bit signature from the PC (or the line address when PC is 0) and reuse and occupied bits; 256 2-bit counters learn reuse per signature. A 10-bit PSEL duels SRRIP insertion (RRPV 2) against SHiP insertion (0 or 3). Victim is the first RRPV-3 line.",
+ "novel_element": "Signature falls back to a hash of the line address when PC is 0, so writebacks train per-address counters; otherwise SHiP++-style dueling with standard parameters.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Signature counters",
+   "kind": "table",
+   "size": "256 entries x 2 bits",
+   "index": "hash(PC), or hash(line address) if PC is 0",
+   "fields": [
+    "reuse counter (2b, init 1)"
+   ],
+   "update": [
+    "demand hit: plus 1 once per line, saturate 3",
+    "writeback hit: same, using stored signature",
+    "eviction: minus 1 if line was filled and never hit"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Policy selector",
+   "kind": "global",
+   "size": "10-bit selector",
+   "index": null,
+   "fields": [
+    "PSEL (10b, init 512)"
+   ],
+   "update": [
+    "eviction in SRRIP leader (set mod 64 == 0): plus 1",
+    "eviction in SHiP leader (set mod 64 == 1): minus 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "12 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b, init 3)",
+    "signature (8b)",
+    "reused, occupied (1b each)"
+   ],
+   "update": [
+    "demand hit: RRPV 0, reused set",
+    "demand miss: prefetch 3; SHiP 0 or 3 by counter; SRRIP 2",
+    "writeback fill: same rule as demand miss"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else first valid way with RRPV 3, scanning from way 0",
+  "if none, increment all RRPVs below 3 and rescan"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "uint2 ctr[256]; uint10 psel; per line: rrpv (2b), sig (8b), R, occ",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "if set mod 64 == 0 then psel <- min(psel + 1, 1023)",
+   "else if set mod 64 == 1 then psel <- max(psel - 1, 0)",
+   "loop",
+   "  for w in 0..15 do",
+   "    if rrpv[w] == 3 then return w",
+   "  for w in 0..15 do rrpv[w] <- min(rrpv[w] + 1, 3)"
+  ],
+  "update": [
+   "if w == 16 then return",
+   "if hit then",
+   "  if occ[w] and not R[w] then",
+   "    ctr[sig[w]] <- min(ctr[sig[w]] + 1, 3); R[w] <- 1",
+   "  rrpv[w] <- 0; return",
+   "if occ[w] and not R[w] then ctr[sig[w]] <- max(ctr[sig[w]] - 1, 0)",
+   "sig[w] <- h8(PC != 0 ? PC : addr / 64); R[w] <- 0; occ[w] <- 1",
+   "ship <- (set mod 64 == 1) or (set mod 64 > 1 and psel >= 512)",
+   "if type == PREFETCH then rrpv[w] <- 3",
+   "else if ship then rrpv[w] <- (ctr[sig[w]] >= 2) ? 0 : 3",
+   "else rrpv[w] <- 2 // SRRIP"
+  ]
+ },
+ "storage_bits": 393738,
+ "storage_note": "per line 2b RRPV + 8b sig + 2 bits; 256 x 2b counters; 10b PSEL",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

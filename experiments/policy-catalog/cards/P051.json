@@ -1,0 +1,110 @@
+{
+ "id": "P051",
+ "title": "Writeback destination veto over tree PLRU",
+ "family": "recency + writeback",
+ "summary": "Each set tracks one pair of successive writeback-hit fingerprints and its confidence. A confident destination match vetoes the tree victim if alternatives exist. The replacement then favors oldest writeback-hit age, breaking ties by tree path disagreement and way number.",
+ "novel_element": "Confidence in a writeback-hit pair gates a veto on the destination fingerprint alone, without checking the last source during selection.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Writeback pair",
+   "kind": "set",
+   "size": "55 bits per set",
+   "index": null,
+   "fields": [
+    "source and target (32b)",
+    "last and valid (17b)",
+    "confidence and phase (6b)"
+   ],
+   "update": [
+    "writeback hit: reinforce matching pair or replace with confidence 1",
+    "writeback fill: decay confidence and break chain",
+    "every 8 accesses: decay after eight consecutive non-writebacks in set"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tree",
+   "kind": "set",
+   "size": "15 bits per set",
+   "index": null,
+   "fields": [
+    "directions (15b)"
+   ],
+   "update": [
+    "demand hit: point path away from touched way",
+    "writeback hit: same as demand",
+    "demand miss: point path away from fill"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Writeback age",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "age (2b)"
+   ],
+   "update": [
+    "writeback hit: reset after aging set",
+    "demand miss: age set and force fill to 3",
+    "writeback fill: age set and force fill to 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way, otherwise follow four PLRU directions",
+  "keep tree choice unless last writeback exists, confidence >= 3 and destination matches",
+  "among nonmatches maximize age, then minimize tree direction disagreements, then way number",
+  "fall back to tree choice if every tag matches"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "All zero. F hashes to 16 bits. decay decrements to 0 and clears pair at 0.",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "v <- followTree(4)",
+   "if not have or C < 3 or F(tag[v]) != target then",
+   "  return v",
+   "W <- waysWithHashDifferentFrom(target)",
+   "if empty(W) then",
+   "  return v",
+   "return firstMin(W,negativeAge,pathDisagreements)"
+  ],
+  "update": [
+   "pointTreeAway(way)",
+   "age[all] <- minEach(3,age[all] + 1)",
+   "if not hit then",
+   "  age[way] <- 3",
+   "if writeback then",
+   "  phase <- 0",
+   "  if not hit then",
+   "    decayAndForgetLast()",
+   "    return",
+   "  x,age[way] <- F(paddr >> 17),0",
+   "  if have then",
+   "    C <- min(7,1 + C * int(source == last and target == x))",
+   "    source,target <- last,x",
+   "  last,have <- x,1",
+   "else",
+   "  advancePhaseMod8AndDecayOnWrap()"
+  ]
+ },
+ "storage_bits": 208896,
+ "storage_note": "Per set: 15 tree bits, 32 age bits, 48 fingerprint bits, two three-bit counters and one flag.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

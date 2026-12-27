@@ -1,0 +1,100 @@
+{
+ "id": "P071",
+ "title": "Writeback-lifecycle class priority, rotating pick",
+ "family": "class preference",
+ "summary": "Each line holds a 2-bit lifecycle state (demand fill, writeback without demand return, writeback then demand hit, fresh writeback fill); each set counts lines per category. The victim comes from the first category, in order writeback-unreturned, demand-fill, returned, holding at least two lines, chosen by a rotating per-set cursor. No recency is kept.",
+ "novel_element": "A category with only one resident line is never chosen; within the chosen category the way is picked by a per-set cursor that advances every eviction.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "lifecycle state",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "st: 0 demand fill, 1 WB, 2 WB then demand",
+    "3 fresh WB fill (category 1)"
+   ],
+   "update": [
+    "writeback hit: st 1",
+    "demand hit: st 2 if st is 1 or 3",
+    "eviction: fresh st 3 lines become 1; fill sets 3 or 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "category counts",
+   "kind": "set",
+   "size": "3 x 5 bits per set",
+   "index": null,
+   "fields": [
+    "cnt[0..2] (0..16)"
+   ],
+   "update": [
+    "demand miss: decrement old category, increment new",
+    "writeback hit: move line between categories"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "rotation cursor",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "cur (4b)"
+   ],
+   "update": [
+    "eviction: cur <- cur + 1 mod 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "candidates: non-fresh lines whose category holds at least two lines",
+  "pick lowest rank: category 1, then 0, then 2",
+  "ties: first candidate scanning from cur; then cur++ and fresh lines become 1"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per line: st (2b); per set: cnt[3] (5b), cur (4b); cat(s) = sel(s == 3, 1, s); rank: cat 1 = 0, cat 0 = 1, cat 2 = 2",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "C <- ways w with st[w] != 3 and cnt[cat(st[w])] >= 2",
+   "v <- first way in C from cur[set] with lowest rank(cat(st[w]))",
+   "cur[set] <- (cur[set] + 1) mod 16",
+   "for w <- 0 to 15 do",
+   "  if st[w] == 3 then",
+   "    st[w] <- 1  // grace ends",
+   "return v"
+  ],
+  "update": [
+   "if hit and type == WRITEBACK then",
+   "  move(w, 1)  // adjusts cnt if category changes",
+   "else if hit and demand and (st[w] == 1 or st[w] == 3) then",
+   "  move(w, 2)",
+   "else if not hit then",
+   "  if way w was valid before fill then",
+   "    cnt[cat(st[w])] <- max(cnt[cat(st[w])] - 1, 0)",
+   "  st[w] <- sel(type == WRITEBACK, 3, 0)",
+   "  cnt[cat(st[w])] <- min(cnt[cat(st[w])] + 1, 16)"
+  ]
+ },
+ "storage_bits": 104465,
+ "storage_note": "2b x 32768 lines; per set 3 x 5b counts and 4b cursor; 17b pending victim record.",
+ "inert": [
+  "The final fallback scan is unreachable; the two alternative candidate rules can apply only at a set's first full-set decision."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

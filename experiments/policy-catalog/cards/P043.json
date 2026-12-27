@@ -1,0 +1,108 @@
+{
+ "id": "P043",
+ "title": "LRU window with writeback-hit tie-break",
+ "family": "recency + writeback",
+ "summary": "Each set keeps a 16-way LRU rank stack, a writeback-hit bit per way, and two weighted edges between fingerprints of consecutive writeback-hit 128 KB regions. Among the 10 least recent ways the victim has the lowest edge cost, then no writeback hit, then oldest.",
+ "novel_element": "A two-edge per-set table of transitions between writeback-hit region fingerprints adds weight to residents matching an edge endpoint; residents are fingerprinted by line address, so matches are hash collisions.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "LRU ranks",
+   "kind": "set",
+   "size": "16 x 4 bits per set",
+   "index": null,
+   "fields": [
+    "rank[16] (4b), 0 = MRU"
+   ],
+   "update": [
+    "demand hit: move to rank 0",
+    "any fill: move to rank 0",
+    "writeback hit: move to rank 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "writeback-hit mask",
+   "kind": "set",
+   "size": "16 bits per set",
+   "index": null,
+   "fields": [
+    "wbs (1b per way)"
+   ],
+   "update": [
+    "any fill: clear bit for filled way",
+    "writeback hit: set bit for the way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "transition edges",
+   "kind": "set",
+   "size": "2 edges x (8b src, 8b dst, 4b weight) plus 8b last per set",
+   "index": null,
+   "fields": [
+    "src, dst (8b fingerprints)",
+    "wt (4b)",
+    "last (8b)"
+   ],
+   "update": [
+    "writeback hit: train edge last -> fp(region), age other edges"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "consider ways with rank >= 6 (10 least recent)",
+  "lowest cost: sum of edge weights >= 2 whose src or dst equals fp(tag)",
+  "ties: way without writeback hit, then largest rank"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: rank[16] (4b), wbs (16b), src[2], dst[2] (8b), wt[2] (4b), last (8b)",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "best <- none",
+   "for w <- 0 to 15 with rank[w] >= 6 do",
+   "  cost <- sum wt[e] for wt[e] >= 2 and fp(tag[w]) in (src[e], dst[e])",
+   "  key <- (cost, wbs[w], 15 - rank[w])  // lexicographic",
+   "  if best == none or key < best_key then",
+   "    best, best_key <- w, key",
+   "return best"
+  ],
+  "update": [
+   "lru_touch(w)  // rank[w] <- 0, younger ranks ++",
+   "if not hit then",
+   "  wbs[w] <- 0",
+   "if hit and type == WRITEBACK then",
+   "  wbs[w] <- 1",
+   "  f <- fp(paddr div 131072)  // 128 KB region",
+   "  if last != 0 then",
+   "    e <- edge with wt[e] != 0, src[e] == last, dst[e] == f",
+   "    wt[x] <- max(wt[x] - 1, 0) for every edge x != e",
+   "    if e exists then",
+   "      wt[e] <- min(wt[e] + 1, 15)",
+   "    else",
+   "      r <- first edge with wt 0, else lowest wt",
+   "      src[r], dst[r], wt[r] <- last, f, 1",
+   "  last <- f"
+  ]
+ },
+ "storage_bits": 262144,
+ "storage_note": "128 bits per set x 2048 sets: ranks 64, edges 40, last 8, mask 16.",
+ "inert": [],
+ "bugs": [
+  "Eviction fingerprints the line address (tag) while edges hold fingerprints of paddr div 131072, so edge cost applies only on 8-bit hash collisions."
+ ],
+ "confidence": "high"
+}

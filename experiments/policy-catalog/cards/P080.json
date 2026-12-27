@@ -1,0 +1,129 @@
+{
+ "id": "P080",
+ "title": "Ghost refetch evidence times page-class affinity",
+ "family": "evicted-line feedback",
+ "summary": "Keeps a 512-entry ghost table of evicted and written-back line addresses with refetch and writeback counts, a 32x32 page-class transition matrix trained on demand hits, and per-line LRU ranks. Among ways with rank >= 8, it evicts the minimum product of context affinity and ghost evidence.",
+ "novel_element": "A 32x32 matrix of transitions between hashed 4 KB-page classes of recent demand accesses gives each candidate an affinity that multiplies its ghost evidence.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Context history",
+   "kind": "global",
+   "size": "4 x 5-bit class ids, ring buffer",
+   "index": null,
+   "fields": [
+    "class = hash(addr >> 12) (5b)"
+   ],
+   "update": [
+    "demand hit or miss: push class(paddr)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Transition matrix",
+   "kind": "table",
+   "size": "32 x 32 entries x 8 bits",
+   "index": "history class, candidate class",
+   "fields": [
+    "count (0..255)"
+   ],
+   "update": [
+    "demand hit: ++ from each history class to class(paddr)",
+    "every 4096 accesses: halve all"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Ghost table",
+   "kind": "table",
+   "size": "256 buckets x 2 ways: 58-bit line addr, 8-bit score, 2 state bits",
+   "index": "hash(line address)",
+   "fields": [
+    "demand refetch (4b)",
+    "wb miss (2b), wb hit (2b)",
+    "valid, resident"
+   ],
+   "update": [
+    "eviction: insert victim, resident <- 0; demand refetch: d ++",
+    "writeback hit: h ++ (allocates); writeback miss on entry: m ++",
+    "every 4096: d--, m--; every 16384: h--"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Rank and hold",
+   "kind": "line",
+   "size": "one 8-bit byte per 2 lines, 4-bit nibbles",
+   "index": null,
+   "fields": [
+    "LRU rank (4b)",
+    "hold (aliased, see bugs)"
+   ],
+   "update": [
+    "any access: rank <- 0, smaller ranks ++",
+    "any access: all nonzero holds --",
+    "RFO: hold <- 15; writeback: hold <- 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "if any way has rank >= 8, consider only those ways",
+  "minimum (16 + aff) * (16 + 2d + 3h + m + 2 hold)",
+  "ties: smallest hash of line, paddr, PC, set, way, type"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "T[32][32] (8b); hist[4]; ghost[256][2]; per line: rank, hold (4b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "C <- ways with rank >= 8; if C empty then C <- all ways",
+   "for w in C do",
+   "  aff <- 0",
+   "  if history_count > 0 then",
+   "    aff <- floor(sum(T[hist[a]][cls(w)] * (6 - a)) / sum(6 - a)) // a = age",
+   "  d, h, m <- ghost evidence of line w, else 0",
+   "  val[w] <- (16 + aff) * (16 + 2 d + 3 h + m + 2 hold[w])",
+   "return argmin val[w], ties by smallest hash"
+  ],
+  "update": [
+   "if ++n mod 4096 == 0 then decay T, ghost d, m (h every 16384)",
+   "if miss and victim_addr != 0 then",
+   "  g <- ghost(victim) or allocate; g.resident <- 0",
+   "c <- ghost(paddr)",
+   "if miss and demand and c and not c.resident then c.d <- min(15, c.d + 1)",
+   "if type == WRITEBACK and (hit or c) then",
+   "  if not c then c <- allocate(paddr)",
+   "  if hit then c.h <- min(3, c.h + 1) else c.m <- min(3, c.m + 1)",
+   "if c then c.resident <- 1",
+   "decrement all nonzero hold; LRU move w to rank 0",
+   "if type == RFO then hold[w] <- 15 else if WRITEBACK then hold[w] <- 0",
+   "if demand then",
+   "  if hit then for each a do T[hist[a]][cls(paddr)] <- min(255, +1)",
+   "  push cls(paddr) into hist"
+  ]
+ },
+ "storage_bits": 174375,
+ "storage_note": "Rank bytes as declared, matrix, ghost entries with 58-bit addresses, history, 14-bit event counter.",
+ "inert": [
+  "Hold of odd ways is always 0: the write shifts it past bit 7 and the read returns zero, so RFO hold never protects odd ways."
+ ],
+ "bugs": [
+  "Rank and hold are packed as 8 bits per line into a 4-bit-per-line array, so even ways share bytes with odd neighbours.",
+  "Even-way hold reads the odd neighbour's rank. Hold writes OR into that rank and can raise it across the eligibility threshold."
+ ],
+ "confidence": "medium"
+}

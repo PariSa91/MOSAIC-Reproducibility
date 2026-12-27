@@ -1,0 +1,123 @@
+{
+ "id": "P063",
+ "title": "Rotating eviction with writeback grace",
+ "family": "recency + writeback",
+ "summary": "Writebacks grant two full-set decisions of protection, and other fills clear protection. Demands train a sector graph, but all ways share the same sector in a normally indexed set. A global rotating scan selects the first unprotected way, or the starting way if all are protected.",
+ "novel_element": "A global scan cursor advances across sets while each line's writeback grace decays only on full-set selections in its own set.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Demand history",
+   "kind": "global",
+   "size": "66 bits",
+   "index": null,
+   "fields": [
+    "8 sectors (6b)",
+    "count/next (4b/3b)",
+    "epoch (11b)"
+   ],
+   "update": [
+    "demand hit: append sector to ring and advance epoch",
+    "demand miss: append sector to ring and advance epoch"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  },
+  {
+   "name": "Sector graph",
+   "kind": "table",
+   "size": "4096 entries x 4 bits",
+   "index": "pair of six-bit line offsets",
+   "fields": [
+    "pair count (4b)"
+   ],
+   "update": [
+    "demand hit: increment distinct recent pairs both ways to 15",
+    "demand miss: train as on hit",
+    "every 2048 accesses: halve counts, counting only demands"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  },
+  {
+   "name": "Writeback grace",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "grace (2b)"
+   ],
+   "update": [
+    "writeback hit: set to two, also on writeback fill",
+    "demand miss: clear",
+    "eviction: decrement all positive values in set"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Scan cursor",
+   "kind": "global",
+   "size": "4 effective bits",
+   "index": null,
+   "fields": [
+    "start (4b)"
+   ],
+   "update": [
+    "eviction: advance modulo 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "prefer ways with zero grace if any exist",
+  "all sector scores tie; scan cyclically from the global cursor",
+  "advance cursor and decrement positive grace in this set"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "G[64][64], ring[8], epoch, cursor, grace per line; initially zero",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "A <- ways with grace == 0, or all ways if empty",
+   "for w in A in cyclic order from cursor do",
+   "  x <- (full_addr[w] >> 6) mod 64",
+   "  score[w] <- sum(largest4(G[x]))",
+   "v <- first minimum score",
+   "cursor <- (cursor + 1) mod 16",
+   "grace[all] <- max(0, grace[all] - 1)",
+   "return v"
+  ],
+  "update": [
+   "if demand then",
+   "  x <- (paddr >> 6) mod 64",
+   "  for y in distinct previous 8 demand sectors except x do",
+   "    G[x,y] <- min(15, G[x,y] + 1), G[y,x] <- G[x,y]",
+   "  append x to ring, epoch <- (epoch + 1) mod 2048",
+   "  if epoch == 0 then",
+   "    G <- floor(G / 2)",
+   "if writeback then",
+   "  grace <- 2",
+   "else if not hit then",
+   "  grace <- 0"
+  ]
+ },
+ "storage_bits": 81990,
+ "storage_note": "65536 grace bits, 16384 graph bits, 66 history bits, four effective cursor bits.",
+ "inert": [
+  "Graph, demand history and epoch cannot distinguish ways: address bits 6 through 11 belong to the set index.",
+  "Only four low cursor bits can affect scan order."
+ ],
+ "bugs": [
+  "The scoring function uses only set-index bits, so its minimum comparison always retains the first eligible way."
+ ],
+ "confidence": "high"
+}

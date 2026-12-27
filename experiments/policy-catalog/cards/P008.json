@@ -1,0 +1,104 @@
+{
+ "id": "P008",
+ "title": "Set-Dueling 31-Entry SHiP and BIP",
+ "family": "set-dueling RRIP",
+ "summary": "Maintains 2-bit RRPV, 5-bit PC signature, and 1-bit reuse flag per line, a 31-entry 3-bit SHCT, and a 10-bit set-dueling selector between SHiP and BIP. Evicted lines train SHCT on reuse; demand misses in leader sets steer the selector. Evicts the first invalid way or lowest-way line at RRPV 3 after aging.",
+ "novel_element": "Uses a 31-entry modulo-31 SHCT trained only at eviction, set-dueled against BIP, with 3-tier SHiP insertion (RRPV 0/1/3 at counts 7/5) and writebacks untracked at RRPV 3.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index"
+ ],
+ "structures": [
+  {
+   "name": "SHCT",
+   "kind": "table",
+   "size": "31 entries x 3 bits",
+   "index": "hash(PC) mod 31",
+   "fields": [
+    "reuse count (3b)"
+   ],
+   "update": [
+    "eviction: inc if reused else dec (when sig != 31)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Policy selector",
+   "kind": "global",
+   "size": "10-bit psel + 5-bit bip_counter",
+   "index": null,
+   "fields": [
+    "psel (10b)",
+    "bip_counter (5b)"
+   ],
+   "update": [
+    "demand miss: dec psel on set%64==0, inc on set%64==1",
+    "demand miss: inc bip_counter when BIP inserts"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "8 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)",
+    "sig (5b)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand hit: rrpv <- 0; reused <- 1 if sig != 31",
+    "demand miss: set sig, reused <- 0, rrpv by SHiP or BIP",
+    "writeback fill: sig <- 31, reused <- 0, rrpv <- 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Take the first invalid way",
+  "Return the lowest-indexed way with rrpv == 3",
+  "If none, increment all rrpv < 3 by 1 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "u3 shct[31]=3; u10 psel=512; u5 bip=0; line: rrpv(2b)=3, sig(5b)=31, reused(1b)=0",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "for ever do",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] == 3 then return w",
+   "  for w in 0..15 do",
+   "    if rrpv[set][w] < 3 then rrpv[set][w]++"
+  ],
+  "update": [
+   "if hit then",
+   "  if demand then",
+   "    if sig[set][w] != 31 then reused[set][w] <- 1",
+   "    rrpv[set][w] <- 0",
+   "  else if type == PREFETCH and rrpv[set][w] > 1 then rrpv[set][w] <- 1",
+   "  return",
+   "if sig[set][w] != 31 then // train evicted line",
+   "  shct[sig[set][w]] <- clamp(shct[sig[set][w]] + (reused[set][w]?1:-1), 0, 7)",
+   "ld <- set & 63",
+   "if demand and ld == 0 then psel <- max(0, psel - 1)",
+   "if demand and ld == 1 then psel <- min(1023, psel + 1)",
+   "if not demand then rrpv[set][w]<-3; sig[set][w]<-31; reused[set][w]<-0; return",
+   "s <- pc_sig(PC); use_ship <- (ld == 0) or (ld != 1 and psel > 512)",
+   "if use_ship then rrpv[set][w] <- (shct[s]>=7 ? 0 : (shct[s]>=5 ? 1 : 3))",
+   "else bip++; rrpv[set][w] <- ((bip & 31) == 0 ? 2 : 3)",
+   "sig[set][w] <- s; reused[set][w] <- 0"
+  ]
+ },
+ "storage_bits": 262252,
+ "storage_note": "32768 lines x 8b (262144b) + 31 x 3b shct (93b) + 10b psel + 5b bip_counter.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

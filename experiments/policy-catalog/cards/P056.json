@@ -1,0 +1,103 @@
+{
+ "id": "P056",
+ "title": "Oldest unhit line among 10 LRU",
+ "family": "recency + writeback",
+ "summary": "Each set keeps LRU ranks, a per-way hit-this-residency bit, and two edges between 8-bit region fingerprints learned from consecutive writeback hits. Among the 10 least recent ways, the victim has the lowest edge cost, then no hit seen, then the oldest rank. Resident fingerprints use line addresses rather than region numbers.",
+ "novel_element": "The cost sums weights of writeback-hit region transitions whose endpoint fingerprints match a resident line-address fingerprint.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "WB transition edges",
+   "kind": "set",
+   "size": "2 edges x (8b src, 8b dst, 4b weight) + 8b last fp per set",
+   "index": null,
+   "fields": [
+    "src fp, dst fp (8b each)",
+    "weight (4b, max 15)",
+    "last writeback fp (8b)"
+   ],
+   "update": [
+    "writeback hit, matching edge: weight +1",
+    "writeback hit, new edge: all weights -1, replace zero or weakest edge, weight 1",
+    "writeback hit: last fp <- fp(paddr shr 17)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Hit-seen mask",
+   "kind": "set",
+   "size": "16 bits per set",
+   "index": null,
+   "fields": [
+    "hit seen (1b per way)"
+   ],
+   "update": [
+    "miss fill: clear bit",
+    "load, RFO or writeback hit: set bit"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "LRU rank",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "rank (4b), 0 = MRU"
+   ],
+   "update": [
+    "any hit or fill: rank 0; younger lines +1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "candidates: ways with rank >= 6",
+  "lowest edge cost (sum of weights of edges touching fp(tag))",
+  "ties: hit-seen bit clear first, then highest rank"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per set: src[2], dst[2], wt[2] (4b), lastfp, seen (16b); per line: rank",
+  "victim": [
+   "if some way w invalid then return first such w",
+   "for each w with rank[w] >= 6 do",
+   "  f <- fp8(tag[w]) // tag is the line address",
+   "  cost[w] <- sum of wt[e] over e with wt[e] != 0 and f in (src[e], dst[e])",
+   "return w minimizing (cost[w], seen[w], -rank[w])"
+  ],
+  "update": [
+   "for each o with rank[o] < rank[way] do rank[o]++",
+   "rank[way] <- 0",
+   "if miss then seen[way] <- 0",
+   "else if type != PREFETCH then seen[way] <- 1",
+   "if type != WB or miss then return",
+   "c <- fp8(paddr shr 17)",
+   "if lastfp != 0 then",
+   "  if some e with wt[e] != 0 and (src[e], dst[e]) == (lastfp, c) then",
+   "    wt[e] <- min(wt[e] + 1, 15)",
+   "  else",
+   "    for each e with wt[e] != 0 do wt[e]--",
+   "    t <- first e with wt[e] == 0, else e with lowest wt",
+   "    src[t] <- lastfp; dst[t] <- c; wt[t] <- 1",
+   "lastfp <- c"
+  ]
+ },
+ "storage_bits": 262144,
+ "storage_note": "16 bytes per set as declared (64b ranks, 2x8b src, 2x8b dst, 8b weights, 8b last fp, 16b mask).",
+ "inert": [],
+ "bugs": [
+  "Training hashes paddr shifted right 17 bits, but victim selection hashes the replay tag, which is paddr shifted right 6 bits."
+ ],
+ "confidence": "high"
+}

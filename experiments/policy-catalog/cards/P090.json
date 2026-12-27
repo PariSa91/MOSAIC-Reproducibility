@@ -1,0 +1,122 @@
+{
+ "id": "P090",
+ "title": "Pairwise class tournament from demand hits",
+ "family": "class preference",
+ "summary": "Each line has a 2-bit demand-hit rank and a writeback bit, forming 8 classes. A demand hit makes its class beat every other class present in the set in an 8x8 preference matrix. Victim has the lowest score from preference row sum, per-class hit evidence and rank; ties by a rotating cursor.",
+ "novel_element": "An 8x8 signed matrix records which line class received a demand hit while each other class was co-resident, and its row sum ranks candidates.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Line class",
+   "kind": "line",
+   "size": "3 bits per line (4 declared)",
+   "index": null,
+   "fields": [
+    "rank (2b)",
+    "W (1b)"
+   ],
+   "update": [
+    "demand hit: rank ++ (max 3); writeback hit: W <- 1",
+    "fill: demand -> rank 1, W 0; writeback -> rank 0, W 1; prefetch -> 0",
+    "every 1024 demand accesses: all ranks -- (min 0)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Preference matrix",
+   "kind": "global",
+   "size": "8 x 8 entries, signed, saturating at +-30",
+   "index": null,
+   "fields": [
+    "pref[a][b]"
+   ],
+   "update": [
+    "demand hit of class a: each other co-resident class b: pref[a][b]++, pref[b][a]--",
+    "every 256 demand accesses: every entry moves 1 toward 0"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Hit evidence",
+   "kind": "global",
+   "size": "8 entries x 3 bits (0..6)",
+   "index": null,
+   "fields": [
+    "evid[class]"
+   ],
+   "update": [
+    "demand hit: evid[class] ++ (max 6)",
+    "every 256 demand accesses: -- (min 0)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tie cursor",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "scan start"
+   ],
+   "update": [
+    "eviction from full set: cursor ++ mod 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "score = 7 * sum of pref row + evid + 16 * rank",
+  "subtract 10 if W == 1 and rank == 0",
+  "lowest score; ties: first from cursor, then cursor ++"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "int pref[8][8], evid[8]; per line: rank (2b), W (1b); per set: cur (4b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "s <- cur; cur <- (cur + 1) mod 16",
+   "for k in 0..15 do",
+   "  w <- (s + k) mod 16; c <- rank[w] + 4 W[w]",
+   "  v[w] <- 7 sum(pref[c][o]) + evid[c] + 16 rank[w]",
+   "  if W[w] == 1 and rank[w] == 0 then v[w] <- v[w] - 10",
+   "return first w in scan order with minimum v[w]"
+  ],
+  "update": [
+   "if demand then",
+   "  n++",
+   "  if n mod 256 == 0 then evid --; pref entries move 1 toward 0",
+   "  if n mod 1024 == 0 then all lines: rank <- max(0, rank - 1)",
+   "if hit then",
+   "  c <- rank[w] + 4 W[w]",
+   "  if demand then",
+   "    evid[c] <- min(6, evid[c] + 1)",
+   "    for each class o != c held by another way do",
+   "      pref[c][o] <- min(30, +1); pref[o][c] <- max(-30, -1)",
+   "    rank[w] <- min(3, rank[w] + 1)",
+   "  else if type == WRITEBACK then W[w] <- 1",
+   "  return",
+   "if demand then (rank, W)[w] <- (1, 0)",
+   "else if type == WRITEBACK then (rank, W)[w] <- (0, 1)",
+   "else (rank, W)[w] <- (0, 0)"
+  ]
+ },
+ "storage_bits": 117154,
+ "storage_note": "3b per line, 4b cursor and 5b pending way per set, 6b pref, 3b evid, 10b clock.",
+ "inert": [
+  "pending_empty_way is written at eviction and fill but its only use (was_empty) is discarded.",
+  "The fourth bit is read with the history nibble but remains zero and contributes neither to class nor score."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

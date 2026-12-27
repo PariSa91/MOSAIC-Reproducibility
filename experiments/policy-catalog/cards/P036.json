@@ -1,0 +1,98 @@
+{
+ "id": "P036",
+ "title": "Dueling RRIP and decayed frequency",
+ "family": "set-dueling RRIP",
+ "summary": "Leader misses select between aging all ways and aging only ways with minimum frequency plus reuse bonus. All hits increase frequency and reset RRPV. Every 32 full-set misses in a set decay its frequencies before selection.",
+ "novel_element": "The frequency mode restricts RRIP aging to minimum-score lines, using a two-point reuse bonus lost when decayed frequency reaches zero.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Mode selector",
+   "kind": "global",
+   "size": "10-bit selector",
+   "index": null,
+   "fields": [
+    "selector"
+   ],
+   "update": [
+    "eviction: increment in slot 0 and decrement in slot 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Decay clock",
+   "kind": "set",
+   "size": "5 bits per set",
+   "index": null,
+   "fields": [
+    "miss phase"
+   ],
+   "update": [
+    "eviction: advance modulo 32; decay on wrap"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Resident scores",
+   "kind": "line",
+   "size": "6 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "frequency (3b)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand hit: increment frequency, mark reused, reset RRPV, including writeback hits",
+    "demand miss: clear reuse, frequency 1, RRPV 2 or 3",
+    "writeback fill: clear reuse and frequency, set RRPV 3"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "update leader selector; decay frequencies every 32 full-set misses per set",
+  "in frequency mode restrict aging to minimum frequency plus twice reuse; otherwise include all",
+  "age eligible ways equally until one reaches 3; take first eligible at 3"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "P initial 512, A per set zero, R,F,H per line zero, k is set mod 64",
+  "victim": [
+   "if any invalid then return first invalid",
+   "if k == 0 then P <- min(1023,P + 1)",
+   "if k == 1 then P <- max(0,P - 1)",
+   "A <- (A + 1) mod 32",
+   "if A == 0 then",
+   "  for each way with F > 0 do F--, H <- H * int(F != 0)",
+   "E <- all ways",
+   "if k == 1 or (k > 1 and P > 512) then E <- argmin_all(F + 2 * H)",
+   "R[E] <- R[E] + 3 - max(R[E])",
+   "return first way in E with R == 3"
+  ],
+  "update": [
+   "if way >= 16 then return",
+   "if hit then F <- min(7,F + 1), H <- 1, R <- 0, return",
+   "H <- 0",
+   "if type == PREFETCH or type == WRITEBACK then F <- 0, R <- 3, return",
+   "F <- 1",
+   "if k == 1 or (k > 1 and P > 512) then R <- 2",
+   "else R <- 3 - int((paddr div 64) mod 32 == 0)"
+  ]
+ },
+ "storage_bits": 206858,
+ "storage_note": "Six packed bits per line, five bits per miss phase and ten selector bits, excluding container padding.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

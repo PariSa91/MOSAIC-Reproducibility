@@ -1,0 +1,107 @@
+{
+ "id": "P027",
+ "title": "15-signature SHiP with type-sampled bypass",
+ "family": "PC-indexed RRIP",
+ "summary": "Each line keeps a 2-bit RRPV, a reuse bit and a 4-bit PC signature; 15 shared 2-bit counters learn reuse per signature. Fills with counter at least 2 insert at RRPV 0, others at 3, writebacks at 2. Zero-counter misses bypass by a type-dependent hash sample; victim is the first RRPV-3 way from a rotating per-set cursor.",
+ "novel_element": "Zero-confidence fills bypass with type-dependent admission rates (loads 1/4, stores 1/2, prefetches 1/8) chosen by a hash of PC and address.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Signature counters",
+   "kind": "table",
+   "size": "16 entries x 2 bits (15 used)",
+   "index": "hash(PC) mod 15",
+   "fields": [
+    "reuse counter (2b, init 1)"
+   ],
+   "update": [
+    "demand hit: plus 1 once per line, saturate 3",
+    "writeback hit: same, using the line's stored signature",
+    "eviction: minus 1 if victim never hit and signature not 15"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "reuse bit (1b)",
+    "signature (4b)"
+   ],
+   "update": [
+    "demand hit: RRPV 0, reuse bit set",
+    "demand miss: RRPV 0 if counter >= 2 else 3",
+    "writeback fill: signature 15, RRPV 2"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Victim cursor",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "start way (4b)"
+   ],
+   "update": [
+    "eviction: set to victim way plus 1 mod 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "non-writeback, counter 0: bypass unless hash sample admits",
+  "else first way with RRPV 3, scanning circularly from the set cursor",
+  "if none, increment all RRPVs below 3 and rescan"
+ ],
+ "bypass": "set full, non-writeback, counter 0, and hash(PC, address) sample not admitted",
+ "pseudocode": {
+  "state": "uint2 ctr[16]; per set: cur (4b); per line: rrpv (2b), R (1b), sig (4b)",
+  "victim": [
+   "if set >= 2048 then return 0",
+   "if any invalid then return first invalid way",
+   "if type != WRITEBACK and ctr[h(PC) mod 15] == 0 then",
+   "  x <- h2(PC, addr)",
+   "  if type == LOAD and (x mod 4) != 0 then return 16",
+   "  if type == PREFETCH and (x mod 8) != 0 then return 16",
+   "  if type == RFO and (x mod 2) != 0 then return 16",
+   "rrpv[all] <- rrpv[all] + 3 - max(rrpv)",
+   "w <- first way with rrpv == 3 circularly from cur[set]",
+   "cur[set] <- (w + 1) mod 16; return w"
+  ],
+  "update": [
+   "if w == 16 then return",
+   "if hit then",
+   "  if not R[w] and sig[w] != 15 then ctr[sig[w]] <- min(ctr[sig[w]] + 1, 3)",
+   "  R[w] <- 1; rrpv[w] <- 0; return",
+   "if victim_addr != 0 and not R[w] and sig[w] != 15 then",
+   "  ctr[sig[w]] <- max(ctr[sig[w]] - 1, 0)",
+   "if type == WRITEBACK then sig[w] <- 15; rrpv[w] <- 2",
+   "else",
+   "  sig[w] <- h(PC) mod 15",
+   "  rrpv[w] <- (ctr[sig[w]] >= 2) ? 0 : 3",
+   "R[w] <- 0"
+  ]
+ },
+ "storage_bits": 237600,
+ "storage_note": "7b x 32768 lines, 16 x 2b counters, 4b cursor x 2048 sets",
+ "inert": [
+  "Counter entry 15 is never read or trained; signature 15 marks writeback lines and is skipped by training."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

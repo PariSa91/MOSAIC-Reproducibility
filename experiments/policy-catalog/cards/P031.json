@@ -1,0 +1,82 @@
+{
+ "id": "P031",
+ "title": "Access-type reuse counters for RRIP insertion",
+ "family": "class preference",
+ "summary": "Per line a 2-bit RRPV, the 2-bit access type of the fill, a reuse bit and a resident bit. Four 2-bit counters, one per access type, are trained when a resident line is evicted. Fills insert at RRPV 2 if their type counter is at least 2, else 3; victim is first RRPV-3 way.",
+ "novel_element": "The reuse predictor is indexed by access type (four counters) instead of a PC signature.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "type utility counters",
+   "kind": "global",
+   "size": "4 x 2 bits",
+   "index": null,
+   "fields": [
+    "util[type] (2b), init 1"
+   ],
+   "update": [
+    "eviction: +1 if victim was hit, else -1, range 0..3"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "line metadata",
+   "kind": "line",
+   "size": "6 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)",
+    "cls (2b) fill type",
+    "R (1b), res (1b)"
+   ],
+   "update": [
+    "demand hit: R 1, rrpv 0; writeback hit same",
+    "demand miss: cls type, R 0, res 1, rrpv 2 or 3",
+    "writeback fill: same rule using util[WRITEBACK]"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else the lowest-numbered way with rrpv 3",
+  "if none, increment all rrpv below 3 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "util[4] (2b); per line: rrpv (2b), cls (2b), R (1b), res (1b)",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "for k <- 0 to 3 do  // at most 3 aging rounds",
+   "  for w <- 0 to 15 do",
+   "    if rrpv[w] == 3 then",
+   "      return w",
+   "  rrpv[x] <- min(rrpv[x] + 1, 3) for every way x"
+  ],
+  "update": [
+   "if hit then",
+   "  R[w] <- 1",
+   "  rrpv[w] <- 0",
+   "  return",
+   "if res[w] then  // train on evicted line",
+   "  util[cls[w]] <- clamp(util[cls[w]] + 2 * R[w] - 1, 0, 3)",
+   "cls[w], R[w], res[w] <- type, 0, 1",
+   "rrpv[w] <- sel(util[type] >= 2, 2, 3)"
+  ]
+ },
+ "storage_bits": 196616,
+ "storage_note": "Line 6b x 32768 (rrpv, class, reused, resident) plus 4 x 2b counters.",
+ "inert": [
+  "util[PREFETCH] is never trained or read because no prefetch accesses occur."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

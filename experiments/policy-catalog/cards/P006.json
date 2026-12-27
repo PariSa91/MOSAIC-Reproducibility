@@ -1,0 +1,102 @@
+{
+ "id": "P006",
+ "title": "Dueling signature and periodic insertion",
+ "family": "set-dueling RRIP",
+ "summary": "Each line stores its insertion signature, reuse flag and RRPV. Eviction outcomes train signature counters, and leader replacements select signature or periodic insertion for followers. Hits reset RRPV; eviction takes the first way aged to 3.",
+ "novel_element": "Leader replacements choose between PC and type prediction and insertion at 2 every 32nd generator step, subject to type override.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Reuse counters",
+   "kind": "table",
+   "size": "15 active entries x 2 bits",
+   "index": "1 + hash(PC,type) modulo 15",
+   "fields": [
+    "counter (2b)"
+   ],
+   "update": [
+    "eviction: increment for reused lines, otherwise decrement, saturating at 0 and 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Insertion duel",
+   "kind": "global",
+   "size": "10-bit selector and 32-bit generator",
+   "index": null,
+   "fields": [
+    "selector",
+    "generator"
+   ],
+   "update": [
+    "eviction: decrement in slot 0, increment in slot 1",
+    "demand miss: advance generator in periodic mode",
+    "writeback fill: advance generator in periodic mode"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "signature (4b)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand hit: mark reused and reset RRPV, including writeback hits",
+    "demand miss: record signature, clear reuse, insert at 2 or 3",
+    "writeback fill: record signature, clear reuse, insert at 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "age all ways equally until some RRPV reaches 3",
+  "return the first way at 3"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "C[1..15] initial 1, P initial 512, X initial 0x9E3779B9, R,S,H initial 0",
+  "victim": [
+   "if any invalid then return first invalid",
+   "R[all] <- R[all] + 3 - max(R)",
+   "return first way with R == 3"
+  ],
+  "update": [
+   "if way >= 16 then return",
+   "if hit then H <- 1, R <- 0, return",
+   "k <- set mod 64",
+   "if S != 0 then",
+   "  C[S] <- clamp(C[S] + 2 * H - 1,0,3)",
+   "  if k == 0 then P <- max(0,P - 1)",
+   "  if k == 1 then P <- min(1023,P + 1)",
+   "S <- 1 + hash32(PC,type) mod 15, H <- 0",
+   "if k == 0 or (k > 1 and P >= 512) then",
+   "  R <- 3 - int(C[S] >= 2)",
+   "else",
+   "  X <- uint32(1664525 * X + 1013904223)",
+   "  R <- 3 - int(X mod 32 == 0)",
+   "if type == WRITEBACK or type == PREFETCH then R <- 3"
+  ]
+ },
+ "storage_bits": 229448,
+ "storage_note": "Seven bits per line, 15 counters, 10 selector bits and 32 generator bits; excludes unused register bits.",
+ "inert": [
+  "Only the low five generator bits affect insertion; higher bits never feed back into them."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

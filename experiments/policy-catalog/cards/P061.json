@@ -1,0 +1,95 @@
+{
+ "id": "P061",
+ "title": "Unique hit-transition coverage with rotation",
+ "family": "other:transition coverage",
+ "summary": "Hits mark a bucket derived from consecutive access types. Consecutive hit observations of the same bucket activate it, even across misses. Eviction minimizes the number of active buckets uniquely represented by the candidate, breaking ties in rotating order.",
+ "novel_element": "Eviction preserves the last representative of each active transition bucket, with one bucket cleared every 16 set accesses.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Transition tracker",
+   "kind": "set",
+   "size": "22 bits per set",
+   "index": null,
+   "fields": [
+    "active and last (9b)",
+    "type and phase (6b)",
+    "decay and tie (7b)"
+   ],
+   "update": [
+    "demand hit: activate repeated hit bucket and save bucket",
+    "demand miss: advance tie origin past fill",
+    "every 16 accesses: clear rotating bucket in set"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line mask",
+   "kind": "line",
+   "size": "6 bits per line",
+   "index": null,
+   "fields": [
+    "hit buckets (6b)"
+   ],
+   "update": [
+    "demand hit: add transition bit",
+    "writeback hit: add transition bit",
+    "every 16 accesses: erase selected bucket in every way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "count resident representatives of each active bucket",
+  "minimize the number of sole representatives lost, scanning cyclically from the set cursor",
+  "restart after the selected way"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Per set active,prev,n,start,d = 0, last = 7. Per line mask M = 0.",
+  "victim": [
+   "if any invalid then",
+   "  return first invalid",
+   "for b in active do",
+   "  count[b] <- numberOfWaysWithBit(M,b)",
+   "for w in cyclic(start) do",
+   "  loss[w] <- countActiveBitsWithCountOne(M[w],active,count)",
+   "v <- firstMin(loss,start)",
+   "start <- (v + 1) mod 16",
+   "return v"
+  ],
+  "update": [
+   "t <- type",
+   "if hit then",
+   "  b <- (5 * prev + 3 * t + (prev xor t)) mod 6",
+   "  M[way] <- setBit(M[way],b)",
+   "  if b == last then",
+   "    active <- setBit(active,b)",
+   "  last <- b",
+   "else",
+   "  M[way],start <- 0,(way + 1) mod 16",
+   "prev,n <- t,(n + 1) mod 16",
+   "if n == 0 then",
+   "  active <- clearBit(active,d)",
+   "  M[all] <- clearBitEach(M[all],d)",
+   "  d <- (d + 1) mod 6"
+  ]
+ },
+ "storage_bits": 241664,
+ "storage_note": "Six mask bits per line and 22 assigned bits per set, including unreachable mask positions.",
+ "inert": [
+  "Odd mask positions never become set. Their decay turns clear nothing but still advance the cursor."
+ ],
+ "bugs": [
+  "The transition expression is always even, so only buckets 0, 2 and 4 are reachable."
+ ],
+ "confidence": "high"
+}

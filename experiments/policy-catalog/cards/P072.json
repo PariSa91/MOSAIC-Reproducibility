@@ -1,0 +1,95 @@
+{
+ "id": "P072",
+ "title": "Writeback-Cadence Window Scoring",
+ "family": "other:writeback cadence",
+ "summary": "Stores a 4-bit writeback timestamp and 4-bit state (2-bit cadence, demand-hit, confirmed) per line, plus a global 4-bit writeback clock, 4-bit tie cursor, and one-decision shield. Writeback hits classify recurrence intervals (<= 4 vs > 4 ticks) and shield that line for one eviction. Victim selection picks the lowest-scoring way from the rotating cursor.",
+ "novel_element": "Scores lines using a 4-bit global writeback-hit clock and a per-line 2-class writeback recurrence cadence (expected 3 or 10 ticks) plus a one-eviction writeback shield.",
+ "inputs": [
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Global writeback clock",
+   "kind": "global",
+   "size": "4b clock, 4b cursor, 16b shield",
+   "index": null,
+   "fields": [
+    "wb_count (4b)",
+    "tie_cursor (4b)",
+    "pending_line (15b) + valid (1b)"
+   ],
+   "update": [
+    "writeback hit: ++wb_count, set pending shield to line",
+    "eviction: clear pending shield, ++tie_cursor mod 16"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line cadence metadata",
+   "kind": "line",
+   "size": "8 bits per line (2048 x 16)",
+   "index": null,
+   "fields": [
+    "event_stamp (4b)",
+    "cadence (2b) + confirmed (1b)",
+    "demand_hit (1b)"
+   ],
+   "update": [
+    "demand hit: set demand_hit <- 1",
+    "writeback hit: classify interval (<= 4 vs > 4), update stamp",
+    "demand miss: clear state <- 0, stamp <- wb_count"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way and clear pending_valid",
+  "For each way starting at tie_cursor, compute cadence_score + 4*demand_hit + 64*shield",
+  "Evict the way with strictly lowest score (ties: first from tie_cursor)",
+  "Clear pending_valid and increment tie_cursor mod 16"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "uint4 wb_clk, cursor; uint15 pend_line; uint1 pend_v; per line: stamp(4b), state(4b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then pend_v <- 0; return w",
+   "best_w <- 0; best_s <- INF",
+   "for off in 0..15 do",
+   "  w <- (cursor + off) & 15; idx <- set * 16 + w",
+   "  age <- (wb_clk - stamp[idx]) & 15",
+   "  s <- cadence_score(state[idx], age) + 4 * bit2(state[idx])",
+   "  if pend_v and pend_line == idx then s <- s + 64",
+   "  if s < best_s then best_s <- s; best_w <- w",
+   "pend_v <- 0; cursor <- (cursor + 1) & 15; return best_w"
+  ],
+  "update": [
+   "idx <- set * 16 + way",
+   "if not hit then",
+   "  state[idx] <- 0; stamp[idx] <- wb_clk & 15; return",
+   "st <- state[idx]",
+   "if type == LOAD or type == RFO then st <- st | 4",
+   "if type == WRITEBACK then",
+   "  old_c <- st & 3; now <- (wb_clk + 1) & 15",
+   "  if old_c == 0 then st <- (st & 12) | 1",
+   "  else",
+   "    iv <- (now - stamp[idx]) & 15; if iv == 0 then iv <- 16",
+   "    new_c <- (iv <= 4) ? 2 : 3",
+   "    conf <- (old_c == new_c) ? 8 : 0 // old_c in 2..3",
+   "    st <- (st & 4) | new_c | conf",
+   "  wb_clk <- (wb_clk + 1) & 15; stamp[idx] <- wb_clk",
+   "  pend_line <- idx; pend_v <- 1",
+   "state[idx] <- st"
+  ]
+ },
+ "storage_bits": 262168,
+ "storage_note": "32768*(4b stamp + 4b state) + 4b wb_count + 4b tie_cursor + 15b pending_line + 1b pending_valid.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

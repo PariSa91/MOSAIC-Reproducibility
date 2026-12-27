@@ -1,0 +1,130 @@
+{
+ "id": "P075",
+ "title": "Evicted-Line Regret Ledger with LRU",
+ "family": "evicted-line feedback",
+ "summary": "Keeps 4-bit exact LRU recency per line, a 32-bit per-set demand counter, and an 8,192-entry 4-way hashed address ledger tracking demand regret, writeback regret, writeback risk, and eviction tick. Evicted lines returning on demand misses gain distance-weighted regret; writeback misses gain regret and risk. Eviction avoids risky and recent ways, picking lowest regret then oldest LRU.",
+ "novel_element": "Weights demand-miss regret on evicted ledger lines by set-local elapsed demand count (+3 within 4 demands, +2 within 16, else +1) and combines it with writeback regret.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Address regret ledger",
+   "kind": "table",
+   "size": "2,048 buckets x 4 ways x 108 bits",
+   "index": "mix64(line_addr) mod 2048",
+   "fields": [
+    "addr (64b), evict_tick (32b)",
+    "dem_reg (4b), wb_reg (4b)",
+    "valid/res (2b), risk (2b)"
+   ],
+   "update": [
+    "eviction: record addr, clear resident, save set_demand_count",
+    "demand miss: if non-resident, add 1..3 demand regret by elapsed",
+    "writeback fill: ++wb_reg, risk <- 3; every 262144: decay"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-line LRU recency",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "recency (4b)"
+   ],
+   "update": [
+    "demand hit: move way to MRU (0), age younger ways",
+    "demand miss: move way to MRU (0), age younger ways",
+    "writeback hit: move way to MRU (0), age younger ways"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-set demand clock",
+   "kind": "set",
+   "size": "32 bits per set",
+   "index": null,
+   "fields": [
+    "set_demand_count (32b)"
+   ],
+   "update": [
+    "demand hit: increment set_demand_count",
+    "demand miss: increment set_demand_count"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Bucket cursors and clocks",
+   "kind": "global",
+   "size": "2,048x2b cursors + three 64b decay clocks",
+   "index": null,
+   "fields": [
+    "bucket_next (2b each)",
+    "update/demand/decay clocks"
+   ],
+   "update": [
+    "eviction: advance bucket_next on ledger allocation",
+    "every 262144 accesses: decay wb_reg/risk or demand regret"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way if any exists.",
+  "Skip ways with writeback risk != 0 if any risk-0 way exists.",
+  "Skip ways with recency < 8 if any way has recency >= 8.",
+  "Among remaining ways, pick lowest (demand_regret + 2 * wb_regret), ties by largest recency."
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "ledger[2048][4](addr,dreg,wreg,val,res,risk,tick); per set: dcnt; per line: rec (4b)",
+  "victim": [
+   "if any way invalid then return first invalid way",
+   "has_unp <- exists w with risk(line[w]) == 0",
+   "has_old <- exists w with rec[set][w] >= 8",
+   "best_w <- 0; best_sc <- MAX_U32; best_age <- 0",
+   "for w in 0..15 do",
+   "  if (has_unp and risk(line[w]) != 0) or (has_old and rec[set][w] < 8) then continue",
+   "  sc <- ledger_dreg(line[w]) + 2 * ledger_wreg(line[w])",
+   "  if sc < best_sc or (sc == best_sc and rec[set][w] > best_age) then",
+   "    best_w <- w; best_sc <- sc; best_age <- rec[set][w]",
+   "return best_w"
+  ],
+  "update": [
+   "update_lru(rec[set], way)",
+   "if type == LOAD or type == RFO then demand_cnt++; dcnt[set]++",
+   "if (++upd_cnt mod 262144) == 0 then dec all valid wreg and risk",
+   "if demand_cnt - last_dec >= 262144 then dec all valid dreg; last_dec <- demand_cnt",
+   "if not hit and victim_addr != 0 then",
+   "  e <- find_or_alloc(victim_addr >> 6); e.res <- 0; e.tick <- dcnt[set]",
+   "e <- find(paddr >> 6)",
+   "if not hit and (type == LOAD or type == RFO) and e != null and not e.res then",
+   "  el <- dcnt[set] - e.tick",
+   "  inc <- (el <= 4) ? 3 : ((el <= 16) ? 2 : 1)",
+   "  e.dreg <- min(15, e.dreg + inc)",
+   "if type == WRITEBACK and (not hit or e != null) then",
+   "  if e == null then e <- alloc(paddr >> 6)",
+   "  if not hit then e.wreg <- min(15, e.wreg + 1)",
+   "  e.risk <- 3",
+   "if way < 16 and (e <- find(paddr >> 6)) != null then e.res <- 1"
+  ]
+ },
+ "storage_bits": 1085632,
+ "storage_note": "32768*4 LRU + 8192*(64+8+4+32) ledger + 2048*(2+32) bucket/set + 192 global bits.",
+ "inert": [
+  "tie_hash (and its PC input) can never trigger because per-set recency is always a permutation of 0..15, so age == best_age never occurs."
+ ],
+ "bugs": [
+  "Independent has_unprotected and has_old_candidate filters can have an empty intersection, skipping all 16 ways and silently evicting way 0."
+ ],
+ "confidence": "high"
+}

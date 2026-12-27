@@ -1,0 +1,132 @@
+{
+ "id": "P089",
+ "title": "Surviving-class ghost feedback",
+ "family": "evicted-line feedback",
+ "summary": "Demand replacements record the outgoing demand/writeback class and competing classes. A demand return rewards that class against recorded classes still represented elsewhere in the set. Eviction minimizes the preference row sum with demand-hit evidence breaking ties.",
+ "novel_element": "Return training intersects past and present class masks, without requiring the same physical competitors to survive.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Line history",
+   "kind": "line",
+   "size": "3 bits per line",
+   "index": null,
+   "fields": [
+    "demand (1b)",
+    "writeback (1b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "demand hit: set demand bit",
+    "writeback hit: set writeback bit",
+    "demand miss: replace history with demand bit"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Ghost pairs",
+   "kind": "table",
+   "size": "256 buckets x 2 x 65 bits plus 1 bit per bucket",
+   "index": "mixed block mod 256",
+   "fields": [
+    "block and valid (59b)",
+    "class and mask (6b)",
+    "bucket cursor (1b)"
+   ],
+   "update": [
+    "demand miss: record victim after return check unless filling invalid",
+    "writeback hit: discard matching record",
+    "writeback fill: discard matching record"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Class evidence",
+   "kind": "global",
+   "size": "100 bits",
+   "index": null,
+   "fields": [
+    "16 preferences (5b each)",
+    "4 counts (3b each)",
+    "phase (8b)"
+   ],
+   "update": [
+    "demand hit: count old class up to 7",
+    "demand miss: reward returning class against surviving opponents",
+    "every 256 accesses: count only demands, decrement hit evidence toward zero"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Set selection",
+   "kind": "set",
+   "size": "9 bits per set",
+   "index": null,
+   "fields": [
+    "tie start (4b)",
+    "empty code (5b)"
+   ],
+   "update": [
+    "eviction: remember invalid way or advance start modulo 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "remember and take the first invalid way",
+  "minimize eight times preference row sum plus hit count for the resident class",
+  "scan cyclically from set start and increment start by one on full sets"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Initially zero. G uses matching, first free, then alternating bucket slots.",
+  "victim": [
+   "empty <- 0",
+   "if any invalid then",
+   "  empty <- 1 + firstInvalid()",
+   "  return empty - 1",
+   "for w in cyclic(start) do",
+   "  c <- H[w]",
+   "  score[w] <- 8 * sum(P[c]) + E[c]",
+   "v <- firstMin(score,start)",
+   "start <- (start + 1) mod 16",
+   "return v"
+  ],
+  "update": [
+   "b,c <- paddr >> 6,H[way]",
+   "if demand then",
+   "  if G contains b then",
+   "    a <- G[b].class",
+   "    for d in intersect(G[b].mask,validOtherClasses(b mod 2048,way)) do",
+   "      if a != d then",
+   "        P[a,d],P[d,a] <- min(15,P[a,d] + 1),max(-15,P[d,a] - 1)",
+   "  E[c] <- min(7,E[c] + int(hit))",
+   "  phase <- (phase + 1) mod 256",
+   "  if phase == 0 then",
+   "    E[all] <- maxEach(0,E[all] - 1)",
+   "discardIfDemandOrWriteback(G,b)",
+   "if demand and not hit and empty != way + 1 then",
+   "  G[victim_addr >> 6] <- record(c,otherClasses(way))",
+   "H[way] <- bitOr(c * int(hit),int(demand) + 2 * int(writeback))",
+   "valid[way],empty <- 1,0"
+  ]
+ },
+ "storage_bits": 150372,
+ "storage_note": "Three bits per line, nine per set, 131 per ghost bucket and 100 global bits; exclude padding.",
+ "inert": [
+  "The survivor-count threshold has an empty body. Only the mask intersection determines which comparisons train.",
+  "With no prefetch fills, class zero is absent from filled lines and cannot receive hit or pair updates."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

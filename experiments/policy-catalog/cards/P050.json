@@ -1,0 +1,113 @@
+{
+ "id": "P050",
+ "title": "PLRU with Writeback-Transition Shielding",
+ "family": "recency + writeback",
+ "summary": "Maintains a 15-bit tree-PLRU, sixteen decaying 2-bit demand-hit counters, and a 2-outcome writeback-hit tag-transition model per set. Consecutive writeback hits train a source tag fingerprint and two Misra-Gries successor fingerprints. Evicts the PLRU victim unless it matches a confident successor of the last writeback hit, then picks the lowest demand-hit count and PLRU distance.",
+ "novel_element": "Maintains a per-set 2-outcome Misra-Gries predictor over consecutive writeback-hit tag fingerprints to shield predicted successors from tree-PLRU eviction, falling back to decaying 2-bit demand-hit counts and PLRU distance.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss"
+ ],
+ "structures": [
+  {
+   "name": "Tree-PLRU",
+   "kind": "set",
+   "size": "2,048 sets x 15 bits",
+   "index": null,
+   "fields": [
+    "plru bits (15b)"
+   ],
+   "update": [
+    "demand hit: steer path away from way",
+    "demand miss: steer path away from filled way",
+    "writeback hit: steer path away from way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "WB transition model",
+   "kind": "set",
+   "size": "2,048 sets x 70 bits",
+   "index": null,
+   "fields": [
+    "src/dst_a/dst_b/last_wb (4x16b)",
+    "counts/conf (6b)"
+   ],
+   "update": [
+    "writeback hit: train 2-slot Misra-Gries transition from last_wb",
+    "writeback fill: reset last_wb to INVALID_FP"
+   ],
+   "novel": true,
+   "read_at_eviction": false
+  },
+  {
+   "name": "Demand hit counters",
+   "kind": "line",
+   "size": "2 bits per line + 4b set epoch",
+   "index": null,
+   "fields": [
+    "demand_hits (2b)",
+    "epoch (4b/set)"
+   ],
+   "update": [
+    "demand hit: inc demand_hits (max 3)",
+    "demand miss: set demand_hits <- 0",
+    "every 16 accesses: right-shift all 16 counters in set"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  }
+ ],
+ "victim": [
+  "Take the first invalid way",
+  "Compute tree-PLRU victim base; return base if writeback context invalid or base not shielded",
+  "If base matches a confident (count >= 2) successor, scan unshielded ways; match needs a hash collision",
+  "Among unshielded ways, pick lowest demand_hits, ties by lowest PLRU distance then lowest way"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "set: plru(15b)=0, dhits[16](2b)=0, src/da/db/lwb(16b)=INV, ca/cb/conf(2b)=0, ep(4b)=0",
+  "victim": [
+   "for w in 0..15 do if not valid[w] then return w",
+   "base <- plru_victim(set)",
+   "ok <- (conf[set] >= 2 and src[set] != INV and lwb[set] == src[set])",
+   "pa <- (ok and ca[set] >= 2); pb <- (ok and cb[set] >= 2)",
+   "bfp <- fp15(tag[base])",
+   "if not ((pa and bfp == da[set]) or (pb and bfp == db[set])) then return base",
+   "best <- 16; b_dh <- 4; b_d <- 5",
+   "for w in 0..15 do // unshielded min (dhits, plru_dist)",
+   "  if not shielded(w) and (dh[set][w], pdist(w)) < (b_dh, b_d) then best <- w",
+   "return (best == 16 ? base : best)"
+  ],
+  "update": [
+   "ep[set] <- (ep[set] + 1) & 15",
+   "if ep[set] == 0 then for i in 0..15 do dh[set][i] >>= 1",
+   "if w < 16 then",
+   "  update_plru(set, w)",
+   "  if not hit then dh[set][w] <- 0",
+   "  else if demand and dh[set][w] < 3 then dh[set][w]++",
+   "if type != WRITEBACK then return",
+   "if not hit then lwb[set] <- INV; return",
+   "cur <- fp15(paddr >> 17)",
+   "if lwb[set] != INV then",
+   "  if conf[set] == 0 or (lwb[set] != src[set] and --conf[set] == 0) then",
+   "    reset_model(set, lwb[set], cur) // da<-cur, db<-INV, ca<-1, cb<-0, conf<-1",
+   "  else if lwb[set] == src[set] then",
+   "    if conf[set] < 3 then conf[set]++",
+   "    misra_gries_update(da, ca, db, cb, cur) // max count 3",
+   "lwb[set] <- cur"
+  ]
+ },
+ "storage_bits": 247808,
+ "storage_note": "2048 sets x (32b dhits + 15b plru + 4x16b fps + 10b meta) = 247808b.",
+ "inert": [
+  "WB transition model never changes the victim in practice; its successor fingerprints cannot match fp15 of a full line address except by collision.",
+  "Demand-hit counters are read only inside the shield branch, so they do not affect the victim in practice."
+ ],
+ "bugs": [
+  "Shield compares fp15(block tag), the full line address, with fp15(paddr shifted right 17); keys differ, so shielding fires only on hash collision."
+ ],
+ "confidence": "high"
+}

@@ -1,0 +1,129 @@
+{
+ "id": "P086",
+ "title": "Demand returns train truncated class preferences",
+ "family": "evicted-line feedback",
+ "summary": "Each line tracks demand rank and writeback history. Demand replacements save the victim line, its low two class bits and competing classes. Demand returns train global pair preferences; demand hits train prior-class evidence. Eviction minimizes eight times the preference row sum plus hit evidence, rotating ties.",
+ "novel_element": "Each demand return credits a truncated evicted class against every distinct different competitor class recorded at displacement. Both preferences and hit evidence decay every 256 demands.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "History class",
+   "kind": "line",
+   "size": "3 bits per line",
+   "index": null,
+   "fields": [
+    "demand rank (2b)",
+    "writeback seen (1b)"
+   ],
+   "update": [
+    "demand hit: increment rank up to 3",
+    "writeback hit: set writeback bit",
+    "demand miss: initialize class 1; writeback fills initialize class 4"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Set controls",
+   "kind": "set",
+   "size": "9 bits per set",
+   "index": null,
+   "fields": [
+    "cursor (4b)",
+    "empty way code (5b)"
+   ],
+   "update": [
+    "eviction: advance cursor on full set; otherwise record invalid way plus one",
+    "demand hit: clear empty code, as on all resident updates"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Ghosts",
+   "kind": "table",
+   "size": "256 buckets x two 69-bit records plus one bit per bucket",
+   "index": "mix64(line) modulo 256",
+   "fields": [
+    "line (58b)",
+    "class and valid (3b)",
+    "competitor mask (8b)"
+   ],
+   "update": [
+    "demand miss: consume matching record then save displaced line if set full",
+    "demand hit: consume matching record",
+    "writeback fill: clear matching record, including writeback hits"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Class feedback",
+   "kind": "global",
+   "size": "64 signed 5-bit entries, eight 3-bit counts, 8-bit phase",
+   "index": null,
+   "fields": [
+    "preferences",
+    "hit evidence",
+    "phase"
+   ],
+   "update": [
+    "demand hit: credit prior class and train any matching ghost",
+    "demand miss: credit returning ghost against distinct competitors",
+    "every 256 accesses: counting demands only, move all evidence toward zero"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "for each class sum preference row, multiply by 8 and add hit evidence",
+  "take first minimum starting at cursor, then advance cursor by one"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Zero: class S, empty code E, cursor k, ghosts G, P[8][8], H[8], phase T",
+  "victim": [
+   "E <- 0",
+   "if any invalid then E <- first invalid way + 1, return E - 1",
+   "for each class c do score[c] <- 8 * sum(P[c]) + H[c]",
+   "v <- first_min_from(k,score[S])",
+   "k <- (k + 1) mod 16",
+   "return v"
+  ],
+  "update": [
+   "if set >= 2048 or way >= 16 then return",
+   "g <- lookup(G,paddr div 64), empty <- E == way + 1, E <- 0",
+   "if demand then",
+   "  if valid(g) then",
+   "    a <- g.class",
+   "    for each b in g.mask with b != a do",
+   "      P[a,b] <- min(15,P[a,b] + 1), P[b,a] <- max(-15,P[b,a] - 1)",
+   "  if hit then H[S] <- min(7,H[S] + 1)",
+   "  T <- (T + 1) mod 256",
+   "  if T == 0 then move each P and H one step toward zero",
+   "if demand or type == WRITEBACK then invalidate matching g",
+   "if hit and demand then S <- S + int(S mod 4 < 3)",
+   "if hit and type == WRITEBACK then set bit 2 of S",
+   "if not hit and demand and not empty then",
+   "  save(victim_addr div 64,S mod 4,other_mask) // match, free, round-robin",
+   "if not hit then S <- int(demand) + 4 * int(type == WRITEBACK)"
+  ]
+ },
+ "storage_bits": 152672,
+ "storage_note": "Counts packed fields, 58-bit lines, two saved class bits, five empty-code bits, eight clock bits and full preference matrix.",
+ "inert": [
+  "Preference diagonal and pairs entirely within classes 4 to 7 remain zero. The upper 24 clock bits never affect decay."
+ ],
+ "bugs": [
+  "Saving evicted_class masked by 3 discards the writeback bit. Returning classes 4 through 7 credit classes 0 through 3 instead."
+ ],
+ "confidence": "high"
+}

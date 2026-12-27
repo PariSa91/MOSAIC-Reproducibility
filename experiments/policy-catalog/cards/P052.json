@@ -1,0 +1,92 @@
+{
+ "id": "P052",
+ "title": "Same-set successor fingerprint support count",
+ "family": "line-relation graph",
+ "summary": "Each line keeps a 4-bit fingerprint of hashed tags that were accessed next in its set; fills clear it. The victim is the way whose own hash bucket is set in the fewest other ways' fingerprints, scanning from one past the last filled way so ties rotate.",
+ "novel_element": "Victim choice counts how many other resident lines recorded the candidate as a same-set successor, a per-set successor graph compressed to 4-bit Bloom fingerprints.",
+ "inputs": [
+  "line address",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Last way",
+   "kind": "set",
+   "size": "5 bits per set (0..16, 16 = none)",
+   "index": null,
+   "fields": [
+    "previous accessed way"
+   ],
+   "update": [
+    "any access: last <- way"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Successor fingerprint",
+   "kind": "line",
+   "size": "4 bits per line",
+   "index": null,
+   "fields": [
+    "4 one-hot buckets, OR-accumulated"
+   ],
+   "update": [
+    "any access: fp[last] OR bit(hash(paddr >> 17) and 3)",
+    "fill: fp[way] <- 0"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tie start",
+   "kind": "set",
+   "size": "4 bits per set",
+   "index": null,
+   "fields": [
+    "scan start"
+   ],
+   "update": [
+    "fill: start <- way + 1 mod 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "for each way c: support = other ways whose fp has bit(hash(tag of c))",
+  "minimum support; ties: first in scan order from tie start"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per line: fp (4b); per set: last (5b), start (4b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "best <- 16; v <- start",
+   "for k in 0..15 do",
+   "  c <- (start + k) mod 16",
+   "  b <- bit(H(tag[c]) and 3) // tag = paddr >> 6",
+   "  sup <- count of s != c with (fp[s] and b) != 0",
+   "  if sup < best then best <- sup; v <- c",
+   "return v"
+  ],
+  "update": [
+   "if w == 16 then last <- 16; return",
+   "if last < 16 then fp[last] <- fp[last] or bit(H(paddr >> 17) and 3)",
+   "if not hit then fp[w] <- 0",
+   "last <- w",
+   "if not hit then start <- (w + 1) mod 16"
+  ]
+ },
+ "storage_bits": 149504,
+ "storage_note": "4 bits per line, plus per set a 5-bit last way and 4-bit start.",
+ "inert": [],
+ "bugs": [
+  "Training hashes paddr >> 17 but eviction hashes the replay tag, paddr >> 6. The same line can map to different buckets."
+ ],
+ "confidence": "high"
+}

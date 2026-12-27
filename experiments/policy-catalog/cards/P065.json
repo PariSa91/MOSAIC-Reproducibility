@@ -1,0 +1,128 @@
+{
+ "id": "P065",
+ "title": "Delta-Trajectory Grammar with WB Shield",
+ "family": "spatial/region",
+ "summary": "Keeps a 272x16 5-bit second-order delta-bin transition table, per-line 3-bit prediction evidence, 1-bit writeback hazard flag, 64-bit timestamp, and 8-bit set cursor. Demand accesses train the delta grammar and update line evidence; writeback hits set a 24-event eviction shield. Eviction skips shielded ways and picks the way with the highest trajectory plus evidence score.",
+ "novel_element": "Performs a 3-step beam rollout over a second-order signed log-delta Markov grammar to score resident lines by predicted proximity to the current demand address.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Delta transition table",
+   "kind": "table",
+   "size": "272 contexts x 16 bins x 5 bits",
+   "index": "older_delta*16 + prev_delta (or 256+prev / 271)",
+   "fields": [
+    "transition_count (5b)"
+   ],
+   "update": [
+    "demand hit: increment context-bin count (max 31)",
+    "demand miss: increment context-bin count (max 31)",
+    "every 65536 accesses: halve all transition counts"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Global demand state",
+   "kind": "global",
+   "size": "64b line, 10b history, 16b decay cnt, 64b clock",
+   "index": null,
+   "fields": [
+    "last_demand_line (64b)",
+    "prev/older delta (8b)",
+    "nonwb_events (64b)"
+   ],
+   "update": [
+    "demand hit: shift delta history, update last_demand_line, ++clock",
+    "demand miss: shift delta history, update last_demand_line, ++clock"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-line evidence and shield",
+   "kind": "line",
+   "size": "68 bits per line (3b evid, 1b hazard, 64b stamp)",
+   "index": null,
+   "fields": [
+    "evidence (3b)",
+    "wb_hazard (1b)",
+    "wb_stamp (64b)"
+   ],
+   "update": [
+    "demand hit: ++evidence if predicted else --, clear wb_hazard",
+    "demand miss: evidence <- predicted ? 1 : 0, clear wb_hazard",
+    "writeback hit: wb_hazard <- 1, wb_stamp <- nonwb_events"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Per-set tie cursor",
+   "kind": "set",
+   "size": "8 bits per set",
+   "index": null,
+   "fields": [
+    "set_cursor (8b)"
+   ],
+   "update": [
+    "eviction: increment set_cursor mod 256"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Return the first invalid way if any exists.",
+  "Exclude ways with active wb_hazard (< 24 non-writeback events) unless all ways are hazardous.",
+  "Score each candidate as trajectory_score(line - last_demand_line) + 24 * evidence.",
+  "Return the candidate with the highest score (ties: lowest hash tie_value) and increment set_cursor."
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "u5 tr[272][16]; u64 last_ln, clk; u4 d0, d1; per set: cur (8b); per line: ev (3b), hz (1b), st (64b)",
+  "victim": [
+   "if any way invalid then return first invalid way",
+   "has_safe <- exists w with not (hz[set][w] and clk - st[set][w] < 24)",
+   "best_w <- 0; best_sc <- 0; best_t <- MAX_U64",
+   "for w in 0..15 do",
+   "  if has_safe and hz[set][w] and clk - st[set][w] < 24 then continue",
+   "  off <- (hist != 0) ? (line[w] - last_ln) : 0",
+   "  sc <- rollout_3step(tr, off) + 24 * ev[set][w]",
+   "  t <- mix64(line[w], set, w, cur[set])",
+   "  if (sc, -t) > (best_sc, -best_t) then best_w <- w; best_sc <- sc; best_t <- t",
+   "cur[set]++; return best_w"
+  ],
+  "update": [
+   "if type != WRITEBACK then clk++",
+   "if type == LOAD or type == RFO then",
+   "  if hist != 0 then",
+   "    b <- delta_bin(line - last_ln); c <- ctx(hist, d1, d0)",
+   "    pred <- (sum(tr[c]) >= 3 and tr[c][b] >= 2 and 4 * tr[c][b] >= sum(tr[c]))",
+   "    if hit then ev[set][way] <- clamp(ev[set][way] + (pred ? 1 : -1), 0, 7)",
+   "    else ev[set][way] <- pred ? 1 : 0",
+   "    tr[c][b] <- min(31, tr[c][b] + 1); d1 <- d0; d0 <- b; hist <- min(2, hist + 1)",
+   "    if (++dem_tr and 65535) == 0 then halve all tr",
+   "  else if not hit then ev[set][way] <- 0",
+   "  last_ln <- line",
+   "  if hit then hz[set][way] <- 0",
+   "if type == WRITEBACK and hit then hz[set][way] <- 1; st[set][way] <- clk",
+   "if not hit then",
+   "  hz[set][way] <- 0; st[set][way] <- 0",
+   "  if type != LOAD and type != RFO then ev[set][way] <- 0"
+  ]
+ },
+ "storage_bits": 2266518,
+ "storage_note": "272*16*5 transition bits + 32768*(3+1+64) line bits + 2048*8 cursor + 154 global bits.",
+ "inert": [],
+ "bugs": [
+  "Victim is the highest-scoring way, so lines fitting the predicted next demand deltas and lines with predicted demand hits are evicted first."
+ ],
+ "confidence": "high"
+}

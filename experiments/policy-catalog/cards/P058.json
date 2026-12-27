@@ -1,0 +1,119 @@
+{
+ "id": "P058",
+ "title": "Writeback successor override of tree PLRU",
+ "family": "line-relation graph",
+ "summary": "Each set tracks tree PLRU, demand hit counts and one transition between writeback-hit fingerprints. A writeback miss breaks the sequence. When the PLRU victim matches a predicted successor at confidence two or more, alternatives minimize demand hits then tree-path disagreements.",
+ "novel_element": "A conflicting destination from the same source replaces the learned transition immediately; a different source first decrements confidence. Prediction can override tree PLRU.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Line demand",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "hits (2b)"
+   ],
+   "update": [
+    "demand hit: increment to 3",
+    "demand miss: reset to zero, also on writeback fill"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "PLRU tree",
+   "kind": "set",
+   "size": "15 bits per set",
+   "index": null,
+   "fields": [
+    "branch directions"
+   ],
+   "update": [
+    "demand hit: point path away from touched way, including writeback hits",
+    "demand miss: point path away from fill, including writeback fills"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Writeback context",
+   "kind": "set",
+   "size": "17 bits per set",
+   "index": null,
+   "fields": [
+    "fingerprint (16b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "writeback hit: save current fingerprint after training",
+    "writeback fill: clear valid"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Transition",
+   "kind": "set",
+   "size": "35 bits per set",
+   "index": null,
+   "fields": [
+    "source (16b)",
+    "destination (16b)",
+    "confidence (3b)"
+   ],
+   "update": [
+    "writeback hit: reinforce match or replace conflicting destination for same source",
+    "writeback hit: decrement on different source; replace at zero"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "follow four tree directions to base victim",
+  "override only for valid matching source and predicted base fingerprint with confidence at least 2",
+  "among nonmatching fingerprints minimize hits, path disagreements, then way; fallback to base"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Initially zero: H per way, tree T, last L, valid V, edge A,B, confidence C",
+  "victim": [
+   "if any invalid then return first invalid",
+   "b <- follow_tree(T,4)",
+   "if not V or C < 2 or L != A or hash16(tag[b]) != B then return b",
+   "E <- ways with hash16(tag) != B",
+   "if empty(E) then return b",
+   "for each way in E do",
+   "  d[way] <- count of path directions differing from T at visited nodes",
+   "return argmin(E,tuple(H,d,way))"
+  ],
+  "update": [
+   "if way < 16 then",
+   "  point all four path nodes in T away from way",
+   "  if not hit then H <- 0",
+   "  else if demand then H <- min(3,H + 1)",
+   "if type != WRITEBACK then return",
+   "if not hit then V <- 0, return",
+   "x <- hash16(paddr div 131072)",
+   "if V then",
+   "  if C == 0 then A <- L, B <- x, C <- 1",
+   "  else if L == A and x == B then C <- min(7,C + 1)",
+   "  else if L == A or C == 1 then A <- L, B <- x, C <- 1",
+   "  else C--",
+   "L <- x, V <- 1"
+  ]
+ },
+ "storage_bits": 202752,
+ "storage_note": "32 demand bits, 15 tree bits, 48 fingerprint bits, three confidence bits and one validity bit per set.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,106 @@
+{
+ "id": "P021",
+ "title": "Sampled SHiP with four-level insertion, bypass",
+ "family": "PC-indexed RRIP",
+ "summary": "Every line has a 2-bit RRPV; lines in 512 sampled sets also keep a 10-bit PC signature, demand-fill bit and reuse bit, which train a 1024-entry 2-bit counter table at eviction. Fill RRPV is 3 minus the counter; demand misses in unsampled full sets bypass when the counter is 0.",
+ "novel_element": "Fill RRPV equals 3 minus the 2-bit counter (four levels), and demand misses to full non-sampled sets bypass when the counter is 0.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "sampler line fields",
+   "kind": "line",
+   "size": "12 bits per line in 512 sampled sets (set mod 4 == 0)",
+   "index": null,
+   "fields": [
+    "sig (10b)",
+    "D (1b) demand fill",
+    "R (1b) demand hit"
+   ],
+   "update": [
+    "demand hit: R 1 if D",
+    "demand miss: sig hash(PC), D 1, R 0",
+    "writeback fill: sig hash(PC), D 0, R 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "signature counters",
+   "kind": "table",
+   "size": "1,024 entries x 2 bits",
+   "index": "hash(PC) mod 1024",
+   "fields": [
+    "ctr (2b), init 1"
+   ],
+   "update": [
+    "eviction: sampled set, D set: +1 if R, else -1"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "RRPV",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)"
+   ],
+   "update": [
+    "demand hit: rrpv 0; writeback hit: rrpv 0",
+    "demand miss: rrpv 3 - ctr[hash(PC)]",
+    "writeback fill: rrpv 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "demand miss, non-sampled set, ctr[hash(PC)] == 0: return 16 (bypass)",
+  "else the lowest-numbered way with rrpv 3",
+  "if none, increment all rrpv below 3 and repeat"
+ ],
+ "bypass": "demand miss to a full non-sampled set when ctr[hash(PC)] == 0",
+ "pseudocode": {
+  "state": "shct[1024] (2b); per line: rrpv (2b); per line in sampled sets: sig (10b), D (1b), R (1b)",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "if demand and set mod 4 != 0 and shct[h(PC)] == 0 then",
+   "  return 16  // bypass",
+   "for k <- 0 to 3 do",
+   "  for w <- 0 to 15 do",
+   "    if rrpv[w] == 3 then",
+   "      return w",
+   "  rrpv[x] <- min(rrpv[x] + 1, 3) for every way x"
+  ],
+  "update": [
+   "if hit then",
+   "  rrpv[w] <- 0",
+   "  if set mod 4 == 0 and demand and D[w] then",
+   "    R[w] <- 1",
+   "  return",
+   "if set mod 4 == 0 and D[w] then  // train on evicted line",
+   "  shct[sig[w]] <- clamp(shct[sig[w]] + 2 * R[w] - 1, 0, 3)",
+   "if type == WRITEBACK or type == PREFETCH then",
+   "  rrpv[w] <- 3",
+   "else",
+   "  rrpv[w] <- 3 - shct[h(PC)]",
+   "if set mod 4 == 0 then",
+   "  sig[w], D[w], R[w] <- h(PC), demand, 0"
+  ]
+ },
+ "storage_bits": 165888,
+ "storage_note": "RRPV 2b x 32768; sampler 12b x 8192 lines; 1024 x 2b counters.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

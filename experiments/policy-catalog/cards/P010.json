@@ -1,0 +1,107 @@
+{
+ "id": "P010",
+ "title": "Fixed half-split SHiP and SRRIP sets",
+ "family": "PC-indexed RRIP",
+ "summary": "Keeps a 2-bit RRPV, a 5-bit PC signature and a reuse bit per line, plus 31 3-bit reuse counters. Counters train at eviction from the reuse bit. Sets with (set mod 64) < 32 insert demand fills at RRPV 0 or 3 by counter; the rest insert at 2. Victim is the first RRPV-3 way after aging.",
+ "novel_element": "Nothing differs from SHiP plus SRRIP beyond parameters; the intended dueling never happens because every set is a fixed leader, so PSEL is never consulted.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Per-line metadata",
+   "kind": "line",
+   "size": "2-bit RRPV + 5-bit signature + 1 reuse bit per line",
+   "index": null,
+   "fields": [
+    "RRPV (2b)",
+    "sig (5b, 31 = untracked)",
+    "reused (1b)"
+   ],
+   "update": [
+    "demand or writeback hit: RRPV <- 0; reused <- 1 if sig != 31",
+    "demand fill: sig <- hash(PC) mod 31; reused <- 0",
+    "writeback fill: RRPV <- 3, sig <- 31, reused <- 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "SHCT",
+   "kind": "table",
+   "size": "31 entries x 3 bits",
+   "index": "hash(PC) mod 31",
+   "fields": [
+    "reuse counter (0..7)"
+   ],
+   "update": [
+    "eviction: ++ (max 7) if victim reused, else -- (min 0)",
+    "skipped when victim sig == 31"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "PSEL",
+   "kind": "global",
+   "size": "10-bit selector (0..1023)",
+   "index": null,
+   "fields": [
+    "psel"
+   ],
+   "update": [
+    "demand miss in set with (set mod 64) < 32: psel--",
+    "demand miss in other sets: psel++"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else first way with RRPV 3 in way order",
+  "else increment all RRPVs and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per line: rrpv (2b), sig (5b), reused (1b); shct[31] (3b); psel (10b)",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "loop",
+   "  for w in 0..15 do",
+   "    if rrpv[w] == 3 then return w",
+   "  for w in 0..15 do",
+   "    if rrpv[w] < 3 then rrpv[w]++"
+  ],
+  "update": [
+   "if hit then",
+   "  if sig[w] != 31 then reused[w] <- 1",
+   "  rrpv[w] <- 0",
+   "  return",
+   "if sig[w] != 31 then // train on evicted line",
+   "  if reused[w] then shct[sig[w]] <- min(7, shct[sig[w]] + 1)",
+   "  else shct[sig[w]] <- max(0, shct[sig[w]] - 1)",
+   "if demand then psel adjusted // never selects a policy",
+   "if not demand then",
+   "  rrpv[w] <- 3; sig[w] <- 31; reused[w] <- 0; return",
+   "s <- hash(PC) mod 31",
+   "if (set and 63) < 32 then rrpv[w] <- (shct[s] >= 4) ? 0 : 3",
+   "else rrpv[w] <- 2",
+   "sig[w] <- s; reused[w] <- 0"
+  ]
+ },
+ "storage_bits": 262247,
+ "storage_note": "32768 lines x 8 bits, plus 31 x 3-bit SHCT, plus 10-bit PSEL.",
+ "inert": [
+  "PSEL is read and updated on demand misses, but UseShip always returns before consulting it because set mod 64 is below 64."
+ ],
+ "bugs": [
+  "Leader test uses set and 63, so all sets are leaders: half always SHiP, half always SRRIP; follower sets never exist."
+ ],
+ "confidence": "high"
+}

@@ -1,0 +1,124 @@
+{
+ "id": "P068",
+ "title": "Cross-Set Demand-Transition Support",
+ "family": "line-relation graph",
+ "summary": "Stores incoming and outgoing transition classes (0..126 or 255) and an 8-bit address fingerprint per line, plus 128-entry 8-bit demand and writeback support tables. Consecutive demand accesses link lines via signed line-address deltas and increment demand support on hits; writeback hits increment writeback support. Evicts the way with lowest combined support from a rotating cursor.",
+ "novel_element": "Replaces PC signatures with a cross-set demand-transition graph (signed line-address deltas mapped to 127 classes), scoring lines by demand_support + 3*writeback_support of their incoming and outgoing classes.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Transition support tables",
+   "kind": "table",
+   "size": "128 entries x 16 bits (2 x 8b)",
+   "index": "signed delta class (0..62 exact, 63..126 hashed)",
+   "fields": [
+    "demand_support (8b)",
+    "writeback_support (8b)"
+   ],
+   "update": [
+    "demand hit: inc demand_support[transition] (max 255)",
+    "writeback hit: inc writeback_support[in, out] (max 255)"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Previous demand tracker",
+   "kind": "global",
+   "size": "83 bits",
+   "index": null,
+   "fields": [
+    "prev_line (58b)",
+    "prev_set/way/fp (23b)",
+    "flags (2b)"
+   ],
+   "update": [
+    "demand hit: record current line, set, way, fp, was_hit=1",
+    "demand miss: record current line, set, way, fp, was_hit=0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line transition metadata",
+   "kind": "line",
+   "size": "24 bits per line",
+   "index": null,
+   "fields": [
+    "incoming (8b)",
+    "outgoing (8b)",
+    "fingerprint (8b)"
+   ],
+   "update": [
+    "demand hit: set incoming; set prior line outgoing if fp matches",
+    "demand miss: clear incoming/outgoing to 255, set fingerprint"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Tie cursor",
+   "kind": "set",
+   "size": "2,048 sets x 4 bits",
+   "index": null,
+   "fields": [
+    "cursor (4b)"
+   ],
+   "update": [
+    "eviction: cursor <- (victim + 1) % 16"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "Take the first invalid way",
+  "Score each way as sum of demand_support + 3*writeback_support over distinct valid incoming/outgoing classes",
+  "Return the lowest-scoring way scanning cyclically from tie_cursor[set] and advance cursor"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "u8 d_sup[128]=0, wb_sup[128]=0; u4 cur[2048]=0; prev; line: in(8b)=255, out(8b)=255, fp(8b)=0",
+  "victim": [
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "best <- 0; low <- MAX_U32; st <- cur[set] % 16",
+   "for step in 0..15 do",
+   "  w <- (st + step) % 16; f <- in[set][w]; s <- out[set][w]; val <- 0",
+   "  if f < 128 then val <- val + d_sup[f] + 3 * wb_sup[f]",
+   "  if s < 128 and s != f then val <- val + d_sup[s] + 3 * wb_sup[s]",
+   "  if val < low then low <- val; best <- w",
+   "cur[set] <- (best + 1) % 16; return best"
+  ],
+  "update": [
+   "line <- paddr >> 6",
+   "if type == WRITEBACK then",
+   "  if hit then inc_sat(wb_sup[in[set][w]]); inc_sat(wb_sup[out[set][w]])",
+   "  return // writeback miss leaves stale metadata",
+   "if type != LOAD and type != RFO then return",
+   "cfp <- hash8(line); tr <- 255",
+   "if have_prev then",
+   "  tr <- delta_class(prev_line, line) // 0..62 exact, 63..126 hash",
+   "  if prev_hit and fp[prev_set][prev_way] == prev_fp then",
+   "    out[prev_set][prev_way] <- tr",
+   "  if hit then inc_sat(d_sup[tr])",
+   "if not hit then in[set][w] <- 255; out[set][w] <- 255",
+   "else if tr < 128 then in[set][w] <- tr",
+   "fp[set][w] <- cfp",
+   "prev <- (line, set, w, cfp, hit); have_prev <- 1"
+  ]
+ },
+ "storage_bits": 796755,
+ "storage_note": "32768 x 24b line + 256 x 8b support + 2048 x 4b cursor + 83b prev demand state.",
+ "inert": [],
+ "bugs": [
+  "Writeback misses return without clearing incoming_class, outgoing_class, or line_fingerprint, so writeback fills inherit the evicted line's transition state."
+ ],
+ "confidence": "high"
+}

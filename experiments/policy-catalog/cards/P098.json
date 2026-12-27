@@ -1,0 +1,108 @@
+{
+ "id": "P098",
+ "title": "Co-Resident Class Preference Tournament",
+ "family": "class preference",
+ "summary": "Tracks a 2-bit demand-recurrence rank and 1-bit writeback flag per line (8 classes), an antisymmetric 8x8 preference matrix, and 3-bit class hit evidence. Every demand hit increments preference for the hitting class against all 15 co-resident ways in the set, decaying every 256 demand hits. Evicts the lowest-scoring way from a rotating cursor.",
+ "novel_element": "Uses no PC signatures; classifies lines into 8 (demand-rank x writeback) classes and updates an antisymmetric 8x8 preference matrix on each demand hit against all 15 co-resident ways in the set.",
+ "inputs": [
+  "access type",
+  "hit/miss"
+ ],
+ "structures": [
+  {
+   "name": "Class preference matrix",
+   "kind": "global",
+   "size": "8x8 x 5b pref + 8 x 3b evid + 8b clock",
+   "index": null,
+   "fields": [
+    "preference[8][8] (5b)",
+    "hit_evidence[8] (3b)",
+    "clock (8b)"
+   ],
+   "update": [
+    "demand hit: inc pref[hit_cls][other] vs all 15 ways; inc evid",
+    "every 256 accesses: decay evid by 1 and pref by 1 toward 0"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line history & cursor",
+   "kind": "line",
+   "size": "3 active bits/line (4b alloc) + 4b cursor/set",
+   "index": null,
+   "fields": [
+    "demand_rank (2b)",
+    "W (1b)",
+    "tie_cursor (4b/set)"
+   ],
+   "update": [
+    "demand hit: inc rank (max 3)",
+    "demand miss: rank <- 1, W <- 0",
+    "writeback fill: rank <- 0, W <- 1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Pending empty way",
+   "kind": "set",
+   "size": "2,048 sets x 5 bits (inert)",
+   "index": null,
+   "fields": [
+    "pending_empty_way (5b)"
+   ],
+   "update": [
+    "eviction: record invalid way + 1 or 0",
+    "demand miss: read into unused was_empty and clear to 0"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  }
+ ],
+ "victim": [
+  "Take the first invalid way",
+  "Score each way: 8*sum_other(pref[cls][other]) + evid[cls] + 16*rank - (20 if W and rank==0)",
+  "Return the lowest-scoring way scanning cyclically from tie_cursor[set] and increment cursor"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "i5 pref[8][8]=0; u3 evid[8]=0; u8 clk=0; line: rank(2b)=0, W(1b)=0; set: cur(4b)=0",
+  "victim": [
+   "pend_empty[set] <- 0",
+   "for w in 0..15 do",
+   "  if not valid[w] then pend_empty[set] <- w + 1; return w",
+   "st <- cur[set] & 15; cur[set] <- (cur[set] + 1) & 15",
+   "best <- st; low <- val(hist[set][st])",
+   "for off in 1..15 do",
+   "  w <- (st + off) & 15; v <- val(hist[set][w])",
+   "  if v < low then low <- v; best <- w",
+   "return best // val = 8*sum(pref[c]) + evid[c] + 16*rank - (W and rank==0 ? 20 : 0)"
+  ],
+  "update": [
+   "if hit then",
+   "  pend_empty[set] <- 0; h <- hist[set][w]",
+   "  if demand then",
+   "    hc <- (h & 3) | (h & 4); if evid[hc] < 7 then evid[hc]++",
+   "    for o in 0..15 do",
+   "      if o == w then continue",
+   "      oc <- (hist[set][o] & 3) | (hist[set][o] & 4)",
+   "      if hc != oc then pref[hc][oc] <- min(15, +1); pref[oc][hc] <- max(-15, -1)",
+   "    clk++",
+   "    if (clk & 255) == 0 then decay_evid_and_pref_by_1_toward_0()",
+   "    if (h & 3) < 3 then h <- (h & 4) | ((h & 3) + 1)",
+   "  else if type == WRITEBACK then h <- h | 4",
+   "  hist[set][w] <- h; return",
+   "pend_empty[set] <- 0 // was_empty ignored",
+   "hist[set][w] <- (demand ? 1 : (type == WRITEBACK ? 4 : 0))"
+  ]
+ },
+ "storage_bits": 117088,
+ "storage_note": "32768 x 3b active line + 2048 x (4b cur + 5b inert pend) + 320b pref + 24b evid + 8b clk.",
+ "inert": [
+  "pending_empty_way (5b per set) is written on invalid-way selection and read into was_empty, which is cast to void and never used.",
+  "Bit 3 of each 4-bit line_history nibble is spare and always 0."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

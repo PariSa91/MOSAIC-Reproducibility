@@ -1,0 +1,112 @@
+{
+ "id": "P053",
+ "title": "Adjacent-line same-PC co-hit support",
+ "family": "spatial/region",
+ "summary": "Per line a 2-bit support value; per set a record of its last demand access (tag, way, 20-bit PC hash, hit bit) and PLRU bits. A demand hit raises support of itself and of an adjacent line (L-1 or L+1) whose set record shows a same-PC demand hit. Victim: lowest support, PLRU order breaks ties.",
+ "novel_element": "Support increases when a demand hit's adjacent line L-1 or L+1 was the last demand access in its set, also a hit, from the same PC hash.",
+ "inputs": [
+  "PC",
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "last-access record",
+   "kind": "set",
+   "size": "58 bits per set",
+   "index": null,
+   "fields": [
+    "tag (32b), way (4b)",
+    "pc hash (20b)",
+    "hit (1b), valid (1b)"
+   ],
+   "update": [
+    "demand hit: overwrite with this access",
+    "demand miss: overwrite with this access",
+    "eviction: invalidate if it names the victim"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "support",
+   "kind": "line",
+   "size": "2 bits per line",
+   "index": null,
+   "fields": [
+    "sup (0..3)"
+   ],
+   "update": [
+    "demand hit: +1 up to 2 on adjacent same-PC co-hit",
+    "writeback hit: set to 3; demand miss: 0",
+    "every 32768 accesses: all lines -1, floor 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "tree PLRU",
+   "kind": "set",
+   "size": "8 bits per set (7 node bits effective)",
+   "index": null,
+   "fields": [
+    "node bits 1..7"
+   ],
+   "update": [
+    "demand hit: point nodes away from way",
+    "demand miss: same",
+    "writeback hit: same"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "order ways by PLRU, oldest first",
+  "pick the first way with minimum support"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "per line: sup (2b); per set: rec (tag 32b, way 4b, pc 20b, hit, valid), plru (8b); cnt",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "order <- plru_order(set)  // even way first in each pair",
+   "v <- order[0]",
+   "for i <- 1 to 15 do",
+   "  if sup[order[i]] < sup[v] then",
+   "    v <- order[i]",
+   "return v"
+  ],
+  "update": [
+   "if ++cnt >= 32768 then",
+   "  sup[x] <- max(sup[x] - 1, 0) for all lines x, cnt <- 0",
+   "plru_touch(set, w)  // depth-3 node bits are lost",
+   "if not hit then",
+   "  sup[w] <- 0, invalidate rec[set] if it names the victim at w",
+   "else if type == WRITEBACK then",
+   "  sup[w] <- 3",
+   "if demand then",
+   "  co <- 0",
+   "  for N in (L - 1, L + 1) do  // L <- paddr div 64",
+   "    r <- rec[N mod 2048]",
+   "    if hit and match(r, N, h(PC)) then  // valid, hit bit, tag, PC",
+   "      inc2(sup[N mod 2048][r.way]), co <- 1  // +1 if below 2",
+   "  if co then",
+   "    inc2(sup[w])",
+   "  rec[set] <- (L div 2048, w, h(PC), hit, valid)"
+  ]
+ },
+ "storage_bits": 198671,
+ "storage_note": "2b x 32768 support, 58b record and 7 effective PLRU bits per set, 15-bit access counter.",
+ "inert": [],
+ "bugs": [
+  "PLRU state is uint8_t but nodes reach index 15; depth-3 bits are dropped, so within each way pair the even way always ranks older."
+ ],
+ "confidence": "high"
+}

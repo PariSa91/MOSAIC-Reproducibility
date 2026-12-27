@@ -1,0 +1,108 @@
+{
+ "id": "P001",
+ "title": "SHiP versus BRRIP inverted dueling",
+ "family": "set-dueling RRIP",
+ "summary": "Per line it keeps a 2-bit RRPV, a 4-bit PC signature and a reuse bit; evicted lines train a 15-entry, 3-bit counter table. A 10-bit selector picks SHiP or BRRIP insertion for follower sets. Victim is the first way with RRPV 3 after aging.",
+ "novel_element": "Nothing beyond parameters: 15-entry signature table, three-level SHiP insertion, SHiP-vs-BRRIP dueling. The selector direction is inverted, so followers adopt the leader with more misses.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "signature counters",
+   "kind": "table",
+   "size": "15 entries x 3 bits",
+   "index": "hash(PC) mod 15",
+   "fields": [
+    "ctr (3b), init 2"
+   ],
+   "update": [
+    "eviction: +1 if victim was reused, else -1, range 0..7"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "dueling selector",
+   "kind": "global",
+   "size": "10-bit selector plus 5-bit BRRIP counter",
+   "index": null,
+   "fields": [
+    "psel (10b), init 512",
+    "bcnt (low 5b used)"
+   ],
+   "update": [
+    "demand miss: leader set mod 64 == 0 decrements psel",
+    "demand miss: leader set mod 64 == 1 increments psel"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "line metadata",
+   "kind": "line",
+   "size": "7 bits per line",
+   "index": null,
+   "fields": [
+    "rrpv (2b)",
+    "sig (4b), 15 = untracked",
+    "R (1b)"
+   ],
+   "update": [
+    "any hit: rrpv 0, R 1 if sig != 15",
+    "demand miss: rrpv by SHiP or BRRIP rule, sig hash(PC), R 0",
+    "writeback fill: rrpv 3, sig 15, R 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "else the lowest-numbered way with rrpv 3",
+  "if none, increment all rrpv below 3 and repeat"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "shct[15] (3b), psel (10b), bcnt; per line: rrpv (2b), sig (4b), R (1b)",
+  "victim": [
+   "for w <- 0 to 15 do",
+   "  if not valid[w] then",
+   "    return w",
+   "for k <- 0 to 3 do  // at most 3 aging rounds",
+   "  for w <- 0 to 15 do",
+   "    if rrpv[w] == 3 then",
+   "      return w",
+   "  rrpv[x] <- min(rrpv[x] + 1, 3) for every way x"
+  ],
+  "update": [
+   "if hit then",
+   "  R[w] <- R[w] or (sig[w] != 15)",
+   "  rrpv[w] <- 0",
+   "  return",
+   "if sig[w] != 15 then  // train on evicted line",
+   "  shct[sig[w]] <- clamp(shct[sig[w]] + 2 * R[w] - 1, 0, 7)",
+   "c <- shct[h(PC)]  // h(PC) in 0..14",
+   "if demand then",
+   "  psel <- clamp(psel - (set mod 64 == 0) + (set mod 64 == 1), 0, 1023)",
+   "if not demand then",
+   "  rrpv[w], sig[w], R[w] <- 3, 15, 0",
+   "else if set mod 64 == 0 or (set mod 64 != 1 and psel < 512) then",
+   "  rrpv[w], sig[w], R[w] <- sel(c >= 5, 0, sel(c >= 3, 2, 3)), h(PC), 0",
+   "else  // BRRIP",
+   "  bcnt++",
+   "  rrpv[w], sig[w], R[w] <- sel(bcnt mod 32 == 0, 2, 3), h(PC), 0"
+  ]
+ },
+ "storage_bits": 229436,
+ "storage_note": "Line 7b x 32768, 15 x 3b counters, 10b psel, 5 used bits of BRRIP counter.",
+ "inert": [],
+ "bugs": [
+  "Selector is inverted: SHiP-leader misses lower psel and psel < 512 selects SHiP, so followers favour the leader policy with more misses."
+ ],
+ "confidence": "high"
+}

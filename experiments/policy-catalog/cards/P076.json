@@ -1,0 +1,121 @@
+{
+ "id": "P076",
+ "title": "Page writeback bursts and demand decay",
+ "family": "spatial/region",
+ "summary": "A four-way page table tracks writeback hit bursts, recurrence and decayed demand hits. Non-writeback accesses time burst expiry, while demand hits advance the decay epoch. Eviction minimizes active status, recurrence, decayed hits, active burst size and a changing hash, in order.",
+ "novel_element": "A page accumulates recurrence only when a new writeback hit follows an expired burst of at least two hits. Recurrence outranks demand yield even after expiry.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss",
+  "set index"
+ ],
+ "structures": [
+  {
+   "name": "Event clocks",
+   "kind": "global",
+   "size": "48 bits",
+   "index": null,
+   "fields": [
+    "non-writebacks (32b)",
+    "hit phase (8b)",
+    "epoch (8b)"
+   ],
+   "update": [
+    "demand miss: advance non-writeback clock, also on prefetches",
+    "demand hit: advance clock and phase; advance epoch on phase wrap"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Page history",
+   "kind": "table",
+   "size": "448 buckets x 4 entries x 109 bits",
+   "index": "mix64(page) modulo 448",
+   "fields": [
+    "page and valid (53b)",
+    "time and bursts (40b)",
+    "yield and epoch (16b)"
+   ],
+   "update": [
+    "writeback hit: renew burst; count qualifying expired burst on restart",
+    "demand hit: normalize and increment yield; clear all yields on epoch wrap"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Bucket cursor",
+   "kind": "table",
+   "size": "448 entries x 2 bits",
+   "index": "mix64(page) modulo 448",
+   "fields": [
+    "next slot"
+   ],
+   "update": [
+    "demand hit: advance past allocated slot, also on writeback hit allocation"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Hash cursor",
+   "kind": "set",
+   "size": "8 bits per set",
+   "index": null,
+   "fields": [
+    "cursor"
+   ],
+   "update": [
+    "eviction: increment modulo 256"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take first invalid way",
+  "prefer inactive pages, then lower recurrence, then lower decayed demand yield; absent entries score zero",
+  "among active ties prefer fewer current writeback hits",
+  "prefer lower page and set hash salted and rotated by cursor, then first way"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Zero initially: clock T, phase H, epoch E, page fields L,B,R,Y,e, cursors k,j",
+  "victim": [
+   "if any invalid then return first invalid",
+   "for each way do",
+   "  p <- full_addr div 4096, entry <- lookup_or_zero(p)",
+   "  active <- B > 0 and uint32(T - L) < 64",
+   "  y <- floor(Y / pow(2,uint8(E - e)))",
+   "  tie <- rotate64left(salted_mix64(p,set,k),k mod 64)",
+   "  key[way] <- tuple(active,R,y,active * B,tie,way)",
+   "k <- uint8(k + 1)",
+   "return argmin(key)"
+  ],
+  "update": [
+   "if type != WRITEBACK then T <- uint32(T + 1)",
+   "if not hit or type == PREFETCH then return",
+   "if demand then",
+   "  H <- uint8(H + 1)",
+   "  if H == 0 then E <- uint8(E + 1)",
+   "  if H == 0 and E == 0 then clear all Y and e",
+   "p <- paddr div 4096, j <- cursor for bucket mix64(p) mod 448",
+   "if page absent then",
+   "  i <- first invalid else first inactive from j else j",
+   "  install p at i with zero fields, e <- E, cursor <- (i + 1) mod 4",
+   "if demand then",
+   "  Y <- min(255,floor(Y / pow(2,uint8(E - e))) + 1), e <- E",
+   "else",
+   "  if B == 0 or uint32(T - L) >= 64 then",
+   "    R <- min(15,R + int(B >= 2)), B <- 0",
+   "  B <- min(15,B + 1), L <- T"
+  ]
+ },
+ "storage_bits": 212656,
+ "storage_note": "52-bit page, valid bit, 32-bit time, three bytes per entry; packed cursors and clocks, excluding container padding.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

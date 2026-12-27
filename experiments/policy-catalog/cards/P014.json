@@ -1,0 +1,121 @@
+{
+ "id": "P014",
+ "title": "Three-way duel: SRRIP, BRRIP, SHiP",
+ "family": "set-dueling RRIP",
+ "summary": "Lines keep a 2-bit RRPV, a 4-bit PC signature and a demand-reuse bit. A 16-entry 2-bit counter table is trained at eviction from the reuse bit. Two 10-bit selectors pick SRRIP, BRRIP or signature-guided insertion for followers; the victim is always the first RRPV-3 way.",
+ "novel_element": "Two chained selectors choose among three insertion arms; the SHiP arm uses only 16 signatures, trained only at eviction, inserting at RRPV 2 or 3.",
+ "inputs": [
+  "PC",
+  "access type",
+  "hit/miss",
+  "set index",
+  "way"
+ ],
+ "structures": [
+  {
+   "name": "Two selectors",
+   "kind": "global",
+   "size": "two 10-bit selectors (0..1023), init 512",
+   "index": null,
+   "fields": [
+    "psel_drrip (10b)",
+    "psel_ship (10b)"
+   ],
+   "update": [
+    "miss in SRRIP leader: psel_drrip--, psel_ship++",
+    "miss in BRRIP leader: psel_drrip++",
+    "miss in SHiP leader: psel_ship--"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Signature counters",
+   "kind": "table",
+   "size": "16 entries x 2 bits (0..3), init 1",
+   "index": "4-bit xor-fold of PC, 0 remapped to 1",
+   "fields": [
+    "reuse counter (2b)"
+   ],
+   "update": [
+    "eviction of demand-filled line: +1 if reuse bit set, else -1"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line metadata",
+   "kind": "line",
+   "size": "5 bits per line",
+   "index": null,
+   "fields": [
+    "sig (4b), 0 for non-demand fill",
+    "reuse (1b)"
+   ],
+   "update": [
+    "demand hit: reuse <- 1 if sig != 0",
+    "miss fill: sig <- demand ? hash(PC) : 0, reuse <- 0"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "RRPV",
+   "kind": "line",
+   "size": "2 bits per line, init 3",
+   "index": null,
+   "fields": [
+    "rrpv (2b)"
+   ],
+   "update": [
+    "any hit: rrpv 0",
+    "writeback or prefetch fill: rrpv 3",
+    "demand fill: SRRIP 2; BRRIP 3 (2 w.p. 1/32); SHiP ctr>=2 ? 2 : 3"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  }
+ ],
+ "victim": [
+  "take the first invalid way",
+  "train selectors if the set is a leader (any access type)",
+  "first way with RRPV 3; else age all ways +1 and repeat",
+  "train the victim's signature counter from its reuse bit"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "int ctr[16] (2b), psel_d, psel_s (10b); per line: rrpv, sig, reuse",
+  "victim": [
+   "if some way w invalid then return first such w",
+   "k <- leader_kind(set mod 128) // 0-3 SRRIP, 4-7 BRRIP, 8-11 SHiP",
+   "if k == SRRIP then psel_d--; psel_s++ // saturating 0..1023",
+   "else if k == BRRIP then psel_d++",
+   "else if k == SHIP then psel_s--",
+   "for ever do",
+   "  if some w has rrpv[w] == 3 then",
+   "    if sig[w] != 0 then ctr[sig[w]] +- 1 by reuse[w] // sat 0..3",
+   "    return first such w",
+   "  for each w with rrpv[w] < 3 do rrpv[w]++"
+  ],
+  "update": [
+   "if hit then",
+   "  rrpv[way] <- 0",
+   "  if demand and sig[way] != 0 then reuse[way] <- 1",
+   "  return",
+   "p <- k",
+   "if k == 0 and psel_s > 512 then p <- SHIP",
+   "else if k == 0 and psel_d >= 512 then p <- SRRIP",
+   "else if k == 0 then p <- BRRIP",
+   "sig[way] <- hash4(PC) if demand else 0; reuse[way] <- 0",
+   "if not demand then rrpv[way] <- 3",
+   "else if p == SRRIP then rrpv[way] <- 2",
+   "else if p == BRRIP then rrpv[way] <- 2 if rand() mod 32 == 0 else 3",
+   "else rrpv[way] <- 2 if ctr[sig[way]] >= 2 else 3"
+  ]
+ },
+ "storage_bits": 229460,
+ "storage_note": "32768 lines x (2+5) bits; 16 x 2-bit counters; two 10-bit selectors; 32-bit LCG state.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

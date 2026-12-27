@@ -1,0 +1,128 @@
+{
+ "id": "P088",
+ "title": "Pairwise Eviction-Return Audit by Class",
+ "family": "evicted-line feedback",
+ "summary": "Assigns each line a 2-bit class (0 demand-fill, 1 demand-hit, 2 writeback, 3 both), records 1024 victim-vs-runner-up line pairs in an associative audit table, and trains a 4x4 pairwise win/trial matrix when audited lines return on demand accesses. Evicts the way with the lowest average pairwise class score from a rotating tie pointer.",
+ "novel_element": "Logs full victim and runner-up line addresses in a 1024-entry associative return-audit table to train a 4x4 pairwise Bayesian win-rate matrix over 4 access-history classes.",
+ "inputs": [
+  "line address",
+  "access type",
+  "hit/miss"
+ ],
+ "structures": [
+  {
+   "name": "Audit & ref tables",
+   "kind": "table",
+   "size": "1,024 audits x 169b + 8,192 refs x 32b",
+   "index": "hash(line_addr) & 2047 (4-way buckets)",
+   "fields": [
+    "victim/runner lines (116b)",
+    "born/gen/classes (52b)",
+    "active (1b)"
+   ],
+   "update": [
+    "eviction: log victim and runner lines/classes on demand fill",
+    "demand hit: resolve matching line, update pair matrix, deactivate",
+    "demand miss: resolve matching line, update pair matrix, deactivate"
+   ],
+   "novel": true,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Pairwise win matrix",
+   "kind": "global",
+   "size": "4x4 wins + 4x4 trials (32b) + clocks",
+   "index": null,
+   "fields": [
+    "pair_wins[4][4] (32b)",
+    "pair_trials[4][4] (32b)",
+    "clocks (64b)"
+   ],
+   "update": [
+    "demand hit: inc winner trials/wins on audit resolution",
+    "every 4096 accesses: right-shift all pair wins and trials"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Line class & cursor",
+   "kind": "line",
+   "size": "2 bits per line + 4b tie_pointer/set",
+   "index": null,
+   "fields": [
+    "class (2b)",
+    "tie_pointer (4b/set)"
+   ],
+   "update": [
+    "demand hit: class <- 3 if class in (2,3) else 1",
+    "demand miss: class <- 0",
+    "writeback fill: class <- 3 if old==3 else 2 (bug)"
+   ],
+   "novel": false,
+   "read_at_eviction": true
+  },
+  {
+   "name": "Recency rank",
+   "kind": "line",
+   "size": "4 bits per line (inert)",
+   "index": null,
+   "fields": [
+    "recency_rank (4b)"
+   ],
+   "update": [
+    "demand hit: LRU stack update (way -> 0)",
+    "demand miss: LRU stack update (way -> 0)"
+   ],
+   "novel": false,
+   "read_at_eviction": false
+  }
+ ],
+ "victim": [
+  "Take the first invalid way",
+  "Score each way by average posterior win rate of its 2-bit class against the other 3 classes",
+  "Pick lowest-scoring way as victim and second-lowest as runner scanning from tie_pointer[set]",
+  "Advance tie_pointer[set] and latch victim/runner lines for audit if demand access"
+ ],
+ "bypass": null,
+ "pseudocode": {
+  "state": "Audit audits[1024]; Ref refs[8192]; u32 pw/pt[4][4]; line: cls(2b)=0, rank(4b)=way; set: tp(4b)=0",
+  "victim": [
+   "pend_v <- 0",
+   "for w in 0..15 do",
+   "  if not valid[w] then return w",
+   "st <- tp[set] & 15; vic <- st; v_sc <- MAX_U32",
+   "for off in 0..15 do // rank < 0 filter is always false",
+   "  w <- (st + off) & 15; sc[w] <- class_score(cls[set][w])",
+   "  if sc[w] < v_sc then v_sc <- sc[w]; vic <- w",
+   "run <- find_second_lowest(sc, st, vic); tp[set] <- (vic + 1) & 15",
+   "if demand then pend <- (1, set, vic, addr[vic], addr[run], cls[vic], cls[run])",
+   "return vic"
+  ],
+  "update": [
+   "line <- paddr >> 6",
+   "if demand then",
+   "  resolve_demand_return(line) // credits returning class vs partner if age <= 16384",
+   "  if not hit then",
+   "    fill_clk++",
+   "    if fill_clk - decay_clk >= 4096 then pw >>= 1; pt >>= 1; decay_clk <- fill_clk",
+   "if not hit and demand and pend_v and pend_set == set and pend_way == w then",
+   "  record_audit(pend_v_line, pend_r_line, pend_v_cls, pend_r_cls)",
+   "pend_v <- 0",
+   "if type == WRITEBACK then cls[set][w] <- (cls[set][w] == 3 ? 3 : 2)",
+   "else if demand and hit then cls[set][w] <- (cls[set][w] >= 2 ? 3 : 1)",
+   "else if not hit then cls[set][w] <- 0",
+   "lru_update(rank[set], w) // inert: never filters candidates"
+  ]
+ },
+ "storage_bits": 641234,
+ "storage_note": "32768 x 6b line + 2048 x 4b tp + 1024 x 169b audit + 8192 x 32b ref + 1234b globals.",
+ "inert": [
+  "recency_rank is updated on every access but only tested as rank < LLC_WAYS - RECENCY_CANDIDATES, i.e. rank < 0, which is never true."
+ ],
+ "bugs": [
+  "Ref packs the 10-bit audit index with role at bit 9 and masks with 0x1ff; audits 512 to 1023 resolve to the wrong entry and rarely train.",
+  "Writeback misses hit the type==WRITEBACK branch before !hit, inheriting class 3 if the evicted line had class 3 instead of resetting to 2."
+ ],
+ "confidence": "high"
+}

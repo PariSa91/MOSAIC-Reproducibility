@@ -1,0 +1,14 @@
+{
+ "chain": "runs/v3_n3_r7_t1",
+ "it": 7,
+ "name": "RQT-6: Recurrence-Qualified Transition Coverage",
+ "src": "runs/v3_n3_r7_t1/code/007_0.cc",
+ "gsrc": "runs/v3_n3_r7_t1/code/007_0_g.cc",
+ "R_g": 2.772144303317922,
+ "gain_g": 2.772144434836734,
+ "R_raw": 2.8621388725880115,
+ "gain_raw": 2.8621390097481485,
+ "overlap_loop": 0.4,
+ "qualified": true,
+ "rule": "max guarded robust score, overlap<=0.50"
+}

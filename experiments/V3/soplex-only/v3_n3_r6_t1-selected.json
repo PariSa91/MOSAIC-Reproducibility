@@ -1,0 +1,14 @@
+{
+ "chain": "runs/v3_n3_r6_t1",
+ "it": 20,
+ "name": "Temporally Validated Writeback-Transition Cut",
+ "src": "runs/v3_n3_r6_t1/code/020_0.cc",
+ "gsrc": "runs/v3_n3_r6_t1/code/020_0_g.cc",
+ "R_g": 5.67127712216851,
+ "gain_g": 5.6712773429486045,
+ "R_raw": 5.857189387337297,
+ "gain_raw": 5.857189615556539,
+ "overlap_loop": 0.4,
+ "qualified": true,
+ "rule": "max guarded robust score, overlap<=0.50"
+}

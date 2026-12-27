@@ -1,0 +1,14 @@
+{
+ "chain": "runs/v3_n3_r8_t1",
+ "it": 22,
+ "name": "Hit-Persistent Temporal Co-Hit Adjacency (HPTCA)",
+ "src": "runs/v3_n3_r8_t1/code/022_0.cc",
+ "gsrc": "runs/v3_n3_r8_t1/code/022_0_g.cc",
+ "R_g": 2.9142582334211458,
+ "gain_g": 2.9142583912101676,
+ "R_raw": 3.029318474769176,
+ "gain_raw": 3.029318637976891,
+ "overlap_loop": 0.4,
+ "qualified": true,
+ "rule": "max guarded robust score, overlap<=0.50"
+}

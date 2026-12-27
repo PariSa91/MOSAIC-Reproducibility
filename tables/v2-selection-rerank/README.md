@@ -1,0 +1,5 @@
+# MOSAIC V2: final selection and measured-IPC reranking
+
+Supports both final-selection tables, including the exact measured-IPC reranking comparison. The original archive uses the same 75 V2 proposals and three runs; the exact reranking compares 375 candidate training measurements across five methods and 116 distinct transfer measurements. Search and ranking are distinct. Four transfer workloads are mcf, soplex, lbm, and milc; training is omnetpp. Reranking is exploratory using previously studied workloads. Extract the archive preserving paths. In `versions/v2test/`, read PLAN.md and RESULTS.md, use the build, trace and run scripts, and reconstruct the measurements from counters and logs. The `exact/` subdirectory contains the measured-IPC reranking source, frozen plan, records, and summary scripts.
+
+Original full public release: https://github.com/PariSa91/MOSAIC-Reproducibility/releases/tag/artifacts-2026-12-26 . The files here are copied from that release. Refer to the original archive for shared simulator dependencies and any omitted common inputs. No restricted trace binaries or compiled executables are included.

@@ -1,0 +1,37 @@
+{
+  "omnetpp": {
+    "path": "inputs/471.omnetpp-188B.champsimtrace.gz",
+    "input": "realtrace/omnet.prefix",
+    "input_sha256": "5ee0f9b4c96b622c1745cc315e400ca23b9830317610807f972e3b2da701cbd5",
+    "raw_sha256": "3fe751086f488fa38eef53b066c717448415f5a332bb997e095c70644a9820d1",
+    "instructions": 2000000
+  },
+  "mcf": {
+    "path": "inputs/429.mcf-22B.champsimtrace.gz",
+    "input": "extra/429.mcf-22B.champsimtrace.xz",
+    "input_sha256": "3e9dd3a572e42bf651629266507897d0cfc4111cd52eb218bc57196fc1d18d34",
+    "raw_sha256": "d5f602c7874975d816a90c7ec4c06a7c9d16d3873c2d7d6fd6c9291af21eb9f8",
+    "instructions": 2000000
+  },
+  "soplex": {
+    "path": "inputs/450.soplex-92B.champsimtrace.gz",
+    "input": "realtrace/soplex.prefix",
+    "input_sha256": "ab3a2c4fbdd8fd87c2b93d3acaa1fe1f60d4be31f47b8d359f9651a513bebfa8",
+    "raw_sha256": "205d1840045f60a3f4683d912aabc6e3f0c6b2928d99d25105c29aee91b14ec8",
+    "instructions": 2000000
+  },
+  "lbm": {
+    "path": "inputs/470.lbm-1274B.champsimtrace.gz",
+    "input": "extra/470.lbm-1274B.champsimtrace.xz",
+    "input_sha256": "459787593ab77ae2582ae6c7a8ed43d383018fdf4e4ee30babd75d584dd4e459",
+    "raw_sha256": "a90dcf700c29b489115888eeaa6b79bfeac41c64bda8ea657880920c6b0d94a7",
+    "instructions": 2000000
+  },
+  "milc": {
+    "path": "inputs/433.milc-127B.champsimtrace.gz",
+    "input": "extra/433.milc-127B.champsimtrace.xz",
+    "input_sha256": "f823b106158d8a4c2b4002a2423905bd76142eacc743893b4370530e29fa0e6b",
+    "raw_sha256": "03578ca0424744e72122c54da72361744d1c5c9a6bf038d0a6e4ae6582699e24",
+    "instructions": 2000000
+  }
+}

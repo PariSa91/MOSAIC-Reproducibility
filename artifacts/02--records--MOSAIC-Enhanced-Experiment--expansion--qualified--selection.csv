@@ -1,0 +1,13 @@
+model,seed,workload,arm,step,policy,training_hits,eligible,tied_best,initial,unrestricted,from_initial,from_unrestricted,median_grade,X_grade,Y_grade,Z_grade
+qwen,811,omnetpp,MOSAIC,50,102001332,267,9,1,233,359,34,-92,2,1,2,2
+qwen,811,omnetpp,Uniform,28,201000231,254,5,1,233,352,21,-98,2,1,2,2
+qwen,811,soplex,MOSAIC,11,214010230,1620,11,1,1619,1648,1,-28,2,1,2,2
+qwen,811,soplex,Uniform,45,214000032,1588,8,1,1619,1645,-31,-57,2,1,2,2
+smol,811,omnetpp,MOSAIC,50,213000130,274,11,1,233,356,41,-82,2,1,2,2
+smol,811,omnetpp,Uniform,19,201020130,236,6,1,233,353,3,-117,2,1,2,2
+smol,811,soplex,MOSAIC,23,214011431,1583,14,1,1619,1643,-36,-60,2,1,2,2
+smol,811,soplex,Uniform,6,130430,1413,9,1,1619,1620,-206,-207,2,2,3,2
+smol,982,omnetpp,MOSAIC,27,103010332,275,10,1,233,357,42,-82,2,1,2,2
+smol,982,omnetpp,Uniform,19,203001132,290,6,1,233,360,57,-70,2,1,2,2
+smol,982,soplex,MOSAIC,26,130032,1409,9,1,1619,1637,-210,-228,2,2,3,2
+smol,982,soplex,Uniform,18,000032,1404,5,1,1619,1620,-215,-216,2,1,2,2

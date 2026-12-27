@@ -1,0 +1,2 @@
+policy,workload,ipc,ipc_change_pct,total_hit_pct,demand_hit_pct,novelty,model_calls,storage_KiB,transistors_million,power_mW,victim_ps,update_ps
+AlphaEvolve-style chain 7,soplex,0.3043,10.17,50.4,41.7,2.0,25,9.0,0.56,0.39,636,932

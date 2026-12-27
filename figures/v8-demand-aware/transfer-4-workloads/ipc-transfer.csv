@@ -1,0 +1,67 @@
+policy,fallback,workload,trace,ipc_change_pct,source,search_workload
+MOSAIC V8 chain 7,none,soplex,450.soplex-247B,9.36,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,LRU,soplex,450.soplex-247B,9.24,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,SHiP++,soplex,450.soplex-247B,11.04,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,none,omnetpp,471.omnetpp-188B,-3.71,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,LRU,omnetpp,471.omnetpp-188B,-0.34,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,SHiP++,omnetpp,471.omnetpp-188B,0.16,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,none,lbm,470.lbm-1274B,4.46,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,LRU,lbm,470.lbm-1274B,4.23,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,SHiP++,lbm,470.lbm-1274B,9.01,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,none,mcf,429.mcf-217B,0.13,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,LRU,mcf,429.mcf-217B,0.02,"report v12, four-workload table",soplex
+MOSAIC V8 chain 7,SHiP++,mcf,429.mcf-217B,25.24,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,none,soplex,450.soplex-247B,9.23,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,LRU,soplex,450.soplex-247B,8.46,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,SHiP++,soplex,450.soplex-247B,10.81,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,none,omnetpp,471.omnetpp-188B,0.37,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,LRU,omnetpp,471.omnetpp-188B,0.51,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,SHiP++,omnetpp,471.omnetpp-188B,0.31,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,none,lbm,470.lbm-1274B,0.0,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,LRU,lbm,470.lbm-1274B,0.0,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,SHiP++,lbm,470.lbm-1274B,8.42,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,none,mcf,429.mcf-217B,0.0,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,LRU,mcf,429.mcf-217B,0.0,"report v12, four-workload table",soplex
+MOSAIC V8 chain 6,SHiP++,mcf,429.mcf-217B,25.23,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,none,soplex,450.soplex-247B,-1.01,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,LRU,soplex,450.soplex-247B,-0.97,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,SHiP++,soplex,450.soplex-247B,10.72,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,none,omnetpp,471.omnetpp-188B,-2.61,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,LRU,omnetpp,471.omnetpp-188B,-0.08,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,SHiP++,omnetpp,471.omnetpp-188B,0.19,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,none,lbm,470.lbm-1274B,0.56,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,LRU,lbm,470.lbm-1274B,0.5,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,SHiP++,lbm,470.lbm-1274B,8.9,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,none,mcf,429.mcf-217B,7.53,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,LRU,mcf,429.mcf-217B,7.3,"report v12, four-workload table",soplex
+MOSAIC V8 chain 8,SHiP++,mcf,429.mcf-217B,25.6,"report v12, four-workload table",soplex
+MOSAIC V8 lean,none,soplex,450.soplex-247B,7.67,"report v12, four-workload table",soplex
+MOSAIC V8 lean,LRU,soplex,450.soplex-247B,7.6,"report v12, four-workload table",soplex
+MOSAIC V8 lean,none,omnetpp,471.omnetpp-188B,-4.01,"report v12, four-workload table",soplex
+MOSAIC V8 lean,LRU,omnetpp,471.omnetpp-188B,-0.29,"report v12, four-workload table",soplex
+MOSAIC V8 lean,none,lbm,470.lbm-1274B,4.9,"report v12, four-workload table",soplex
+MOSAIC V8 lean,LRU,lbm,470.lbm-1274B,4.67,"report v12, four-workload table",soplex
+MOSAIC V8 lean,none,mcf,429.mcf-217B,7.93,"report v12, four-workload table",soplex
+MOSAIC V8 lean,LRU,mcf,429.mcf-217B,7.7,"report v12, four-workload table",soplex
+AlphaEvolve-style chain 8,native,soplex,450.soplex-247B,7.42,"report v12, four-workload table",soplex
+AlphaEvolve-style chain 8,native,omnetpp,471.omnetpp-188B,0.35,"report v12, four-workload table",soplex
+AlphaEvolve-style chain 8,native,lbm,470.lbm-1274B,-1.72,"report v12, four-workload table",soplex
+AlphaEvolve-style chain 8,native,mcf,429.mcf-217B,13.68,"report v12, four-workload table",soplex
+AlphaEvolve-style chain 7,native,soplex,450.soplex-247B,10.17,"report v12, four-workload table",soplex
+AlphaEvolve-style chain 7,native,omnetpp,471.omnetpp-188B,-1.74,"report v12, four-workload table",soplex
+AlphaEvolve-style chain 7,native,lbm,470.lbm-1274B,8.53,"report v12, four-workload table",soplex
+AlphaEvolve-style chain 7,native,mcf,429.mcf-217B,26.29,"report v12, four-workload table",soplex
+GoT chain 8,native,soplex,450.soplex-247B,6.29,"report v12, four-workload table",soplex
+GoT chain 8,native,omnetpp,471.omnetpp-188B,0.26,"report v12, four-workload table",soplex
+GoT chain 8,native,lbm,470.lbm-1274B,-1.83,"report v12, four-workload table",soplex
+GoT chain 8,native,mcf,429.mcf-217B,5.94,"report v12, four-workload table",soplex
+SHiP++ (official),native,soplex,450.soplex-247B,11.16,"report v12, four-workload table",not applicable
+SHiP++ (official),native,omnetpp,471.omnetpp-188B,0.2,"report v12, four-workload table",not applicable
+SHiP++ (official),native,lbm,470.lbm-1274B,8.49,"report v12, four-workload table",not applicable
+SHiP++ (official),native,mcf,429.mcf-217B,28.32,"report v12, four-workload table",not applicable
+Hawkeye (official),native,soplex,450.soplex-247B,11.94,"report v12, official-source ten-workload table",not applicable
+Hawkeye (official),native,omnetpp,471.omnetpp-188B,0.1,"report v12, official-source ten-workload table",not applicable
+Hawkeye (official),native,lbm,470.lbm-1274B,14.03,"report v12, official-source ten-workload table",not applicable
+Hawkeye (official),native,mcf,429.mcf-217B,18.08,"report v12, official-source ten-workload table",not applicable
+MOSAIC V8 omnetpp chain 6,none,omnetpp,471.omnetpp-188B,-0.08,"report v12, omnetpp-only IPC check",omnetpp
+MOSAIC V8 omnetpp chain 6,LRU,omnetpp,471.omnetpp-188B,-0.01,"report v12, omnetpp-only IPC check",omnetpp

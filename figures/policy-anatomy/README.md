@@ -1,3 +1,5 @@
+> **Availability.** This directory currently contains the index only. The files described below are in the separate analysis package and have not been uploaded here. The original scatterplot uses a horizontal display offset of up to 0.035 novelty units (seed 1). Demand gains are unchanged.
+
 # Anatomy of the generated replacement policies
 
 The standalone section uses the original experiment labels. The demand-aware chains labeled MOSAIC V5 in the plots correspond to V8 in the manuscript (chains 6–8). Hybrid corresponds to V4. The manuscript uses V5 for a separate opponent-feedback experiment.

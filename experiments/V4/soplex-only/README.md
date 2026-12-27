@@ -1,0 +1,6 @@
+# MOSAIC V4/soplex-only
+
+Original generated C++ and retained search records for this configuration, not regenerated policies. The source records are drawn from the published non-SPEC artifact. Each chain has its complete available candidate code and evaluation panel files in a JSONL bundle and separate selection, state and log files. The depicted selected policies are also provided as individual C++ source files, including the guarded variants when present. See the frozen protocol and controller code for prompts and settings. The complete original archive is linked from [the experiment artifact](https://github.com/PariSa91/MOSAIC-Reproducibility/blob/main/artifacts/06-v3-v4-nonspec-results.md).
+
+To restore the original candidate source tree from a chain JSONL, run `python restore_candidates.py` in this folder. The original replay harness and trace acquisition details are in the complete artifact. No trace binaries are included. Original per-call prompts are not all retained; controller source and the available run logs should not be mistaken for a complete prompt transcript.
+The retained V4 freeze document specifies hybrid orchestration; the complete V4 controller and all per-call prompt texts were not recovered.

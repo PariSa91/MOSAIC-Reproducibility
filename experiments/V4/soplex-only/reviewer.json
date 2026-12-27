@@ -1,0 +1,41 @@
+{
+ "prior": [
+  ["LRU", 1965, "Evict the line whose last access is oldest; recency stack per set."],
+  ["DIP / LIP / BIP", 2007, "Insert at LRU position for thrashing; choose between insertion policies with set dueling."],
+  ["SRRIP / DRRIP", 2010, "2-3 bit re-reference prediction values per line; insert at long interval, promote on hit; set dueling between static and bimodal insertion."],
+  ["Sampling dead block prediction (SDBP)", 2010, "PC-indexed skewed predictor trained on a few sampled sets predicts dead blocks for replacement and bypass."],
+  ["SHiP", 2011, "PC, memory-region or instruction-sequence signature indexes saturating counters that learn whether inserted lines get reused; sets RRIP insertion position."],
+  ["Evicted-address filter (EAF)", 2012, "Bloom filter of recently evicted addresses separates pollution from thrashing and sets insertion priority."],
+  ["Protecting distance policy (PDP)", 2012, "Protects a line for a computed number of set accesses derived from the measured reuse-distance distribution; bypass if all are protected."],
+  ["Hawkeye", 2016, "Reconstructs what Belady's OPT would have done on sampled sets (OPTgen occupancy vectors) and trains a PC predictor: cache-friendly or cache-averse."],
+  ["Perceptron reuse prediction / MPPPB", 2016, "Perceptron over several features (PCs, address bits, burst, offset) predicts reuse; drives placement, promotion and bypass."],
+  ["EVA", 2017, "Ranks lines by expected hits minus opportunity cost by age, from measured hit and eviction age distributions."],
+  ["Leeway", 2017, "Live distance per PC (largest stack position with a hit) predicts dead blocks, with variability-tolerant update."],
+  ["SHiP++", 2017, "SHiP with better training: first-hit-only training, RRPV 0 insertion for strong signatures, writeback- and prefetch-aware insertion."],
+  ["Harmony", 2018, "Hawkeye-style learning from Demand-MIN, separating prefetches from demands."],
+  ["Glider", 2019, "Offline LSTM insight distilled to an integer SVM over a history of unordered unique PCs, trained on OPT labels."],
+  ["Reinforcement-learned replacement (RLR)", 2021, "Priority from age since access, hit count, access type and recency, features distilled from an RL agent."],
+  ["Mockingjay", 2022, "Predicts multi-valued reuse distance per PC from a sampled cache and evicts by estimated time remaining, mimicking OPT."],
+  ["CARE / concurrency-aware replacement", 2023, "Miss cost (pure miss contribution / MLP) combined with reuse signature to set insertion and eviction priority."],
+  ["CHROME", 2024, "Online reinforcement learning (Q-values over PC and page features) for bypass, insertion and prefetch-aware caching with concurrency-aware reward."]
+ ],
+ "canon": ["LRU", "SHiP++", "Hawkeye"],
+ "instruction": "You are an experienced ISCA / HPCA / MICRO program committee member. Score the NOVELTY OF THE IDEA in a last-level-cache replacement policy, exactly as you would for the novelty field of a review form. Do not score performance, code quality, naming, or writing. Procedure: (1) Read the CODE and work out the mechanism it actually implements. Ignore the author's names, comments and claims; if a claimed mechanism is not in the code or can never take effect, it does not count. (2) Compare that mechanism with every listed prior work, judging the idea, not the text: renaming, different table sizes, thresholds, hash functions, bit widths, packing or helper functions are not differences. (3) For each prior work named in the overlap fields, give the fraction (0 to 1) of the policy's core idea already present in it. 1.00 = same idea; 0.8 = same idea with routine tuning; 0.6 = same principle with one real mechanism change; 0.4 = shares a building block but a different principle; 0.2 = only shares generic elements such as per-line state; 0 = nothing. (4) Give the review score. 1 = known idea; 2 = incremental, obvious extension or a combination a reviewer would expect; 3 = some new idea, a non-obvious mechanism beyond the prior work; 4 = clearly new principle, signal or objective; 5 = opens a new direction. Most combinations of known pieces are 2. Use one decimal. Be calibrated and consistent.",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "mechanism": {"type": "string", "description": "What the code really does, two sentences, no invented names"},
+   "signal": {"type": "string", "description": "Information used to predict reuse or value"},
+   "learning": {"type": "string", "description": "What it learns and from what feedback, or none"},
+   "decision": {"type": "string", "description": "How it chooses insertion, promotion, eviction, bypass"},
+   "nearest_prior": {"type": "string"},
+   "delta": {"type": "string", "description": "The one real difference from the nearest prior work, or none"},
+   "overlap_LRU": {"type": "number"},
+   "overlap_SHiPpp": {"type": "number"},
+   "overlap_Hawkeye": {"type": "number"},
+   "overlap_nearest": {"type": "number", "description": "Overlap with the nearest work in the whole list"},
+   "novelty": {"type": "number", "description": "Review-form novelty score, 1.0 to 5.0"}
+  },
+  "required": ["mechanism","signal","learning","decision","nearest_prior","delta","overlap_LRU","overlap_SHiPpp","overlap_Hawkeye","overlap_nearest","novelty"]
+ }
+}

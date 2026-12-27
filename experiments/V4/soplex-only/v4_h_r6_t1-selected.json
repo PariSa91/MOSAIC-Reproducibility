@@ -1,0 +1,14 @@
+{
+ "chain": "runs/v4_h_r6_t1",
+ "it": 1015,
+ "name": "Demand-Opportunity Salvage Auction (tuned)",
+ "src": "runs/v4_h_r6_t1/code/015_t.cc",
+ "gsrc": "runs/v4_h_r6_t1/code/015_t_g.cc",
+ "R_g": 3.767905277984285,
+ "gain_g": 3.767905405474646,
+ "R_raw": 3.912786076752798,
+ "gain_raw": 3.9127862185124025,
+ "overlap_loop": 0.5,
+ "qualified": true,
+ "rule": "max guarded robust score, overlap<=0.50"
+}

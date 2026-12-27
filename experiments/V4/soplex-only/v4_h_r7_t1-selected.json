@@ -1,0 +1,14 @@
+{
+ "chain": "runs/v4_h_r7_t1",
+ "it": 12,
+ "name": "Page-Cohort Writeback Drain",
+ "src": "runs/v4_h_r7_t1/code/012_0.cc",
+ "gsrc": "runs/v4_h_r7_t1/code/012_0_g.cc",
+ "R_g": 0.6300234551740673,
+ "gain_g": 0.630023510083553,
+ "R_raw": 0.7339547753694068,
+ "gain_raw": 0.7339548444893336,
+ "overlap_loop": 0.3,
+ "qualified": true,
+ "rule": "max guarded robust score, overlap<=0.50"
+}

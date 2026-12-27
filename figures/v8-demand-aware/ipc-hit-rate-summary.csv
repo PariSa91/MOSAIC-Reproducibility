@@ -1,0 +1,6 @@
+Measure,soplex (search workload),lbm (chosen afterwards)
+"Rank correlation, IPC vs total hit rate",+0.71,-0.60
+"Rank correlation, IPC vs demand hit rate",+0.97,+0.52
+"Top-10 IPC policies, median total-hit-rate percentile",90th,8th
+Policies with IPC above LRU and total hit rate below LRU,12,26
+Best IPC change against LRU,+8.4% (not the selected policy),+11.3%

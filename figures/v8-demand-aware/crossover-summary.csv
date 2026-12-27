@@ -1,0 +1,7 @@
+Outcome,Measured (code / category)
+Child has Parent A's exact fingerprint,11 of 30 (37%) / 2 of 30 (7%)
+Child has Parent B's exact fingerprint,12 of 30 / 0 of 30
+Child has a category unique to each parent,3 of 30 / 16 of 30
+New categories per child,0.10 / 0.03
+New categories as share of those neither parent has (supplemental),6.7% / 4.4%
+"Median soplex hit rate of children, total / demand",48.7% / 32.4% vs 42.7% / 32.7%

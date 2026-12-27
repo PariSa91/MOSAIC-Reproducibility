@@ -1,0 +1,5 @@
+Strategy,Setup A (of 50),Setup B (of 50)
+S1 single-shot,0 (0%),11 (22%)
+S2 targeted checklist retry,48 (96%),19 (38%)
+S3 full error-log retry,34 (68%),50 (100%)
+"S4 error log + ""fix only, no restructuring""",25 (50%),49 (98%)

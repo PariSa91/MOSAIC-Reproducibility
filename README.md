@@ -1,6 +1,10 @@
 # MOSAIC: reproducibility
 
-This reproducibility release covers the updated MOSAIC manuscript's 22 figures. It preserves the experiment records and source code, including unsuccessful outcomes and guard/selection controls. All local paths below are relative to the extracted repository root.
+This reproducibility release covers the updated MOSAIC manuscript's 22 figures and the V7 IPC table. It preserves the experiment records and source code, including unsuccessful outcomes and guard/selection controls. All local paths below are relative to the extracted repository root.
+
+## Latest experiment: MOSAIC V7
+
+[Experiment folder (source, frozen plans, workloads and complete records)](figures/v7-round07-ipc). The V7 archive includes 504 full ChampSim runs, matched controls, all seven additional windows, unsuccessful ablations, and the iteration trajectories. Follow its README to validate the logs and rebuild the simulator using the listed trace sources. Table results: +2.808% geometric-mean IPC over LRU, +1.511% over the archived SHiP++ port, +1.143% over the archived Hawkeye port, and a tie with the matched performance-only search on those seven windows.
 
 ## Quick start
 
@@ -21,6 +25,8 @@ This reproducibility release covers the updated MOSAIC manuscript's 22 figures. 
 - [V5](VERSIONS.md#mosaic-v5): Fixed-grammar opponent-specific credit assignment. Three seeds; primary ChampSim evaluations.
 - [V6](VERSIONS.md#mosaic-v6): V5 with supplied streaming eviction fallback. Exploratory post-primary evaluation, with matched controls.
 
+
+- [V7](figures/v7-round07-ipc): Delayed eviction feedback and write-queue-aware victim selection; four matched controllers, three seeds, and a frozen full-simulator evaluation.
 
 ## Download the code and data
 

@@ -1,0 +1,62 @@
+{
+  "lbm": {
+    "filename": "470.lbm-1274B.champsimtrace.xz",
+    "source_url": "https://zenodo.org/api/records/10959705/files/470.lbm-1274B.champsimtrace.xz/content",
+    "compressed_prefix_bytes": 8388608,
+    "compressed_prefix_sha256": "2faaab78ff55c381d0e562ef456ce2d2b31185a95355cc12f97118c3d06614f3",
+    "skipped_instructions": 0,
+    "window_instructions": 5000000,
+    "window_uncompressed_bytes": 320000000,
+    "window_raw_sha256": "0a4320e3c12fd3ed0110de406bc334ee5a7a45945a6dd12ef6fdb2b944ec3fb8",
+    "requested_warmup": 500000,
+    "requested_measurement": 4400000
+  },
+  "mcf": {
+    "filename": "429.mcf-22B.champsimtrace.xz",
+    "source_url": "https://zenodo.org/api/records/10959705/files/429.mcf-22B.champsimtrace.xz/content",
+    "compressed_prefix_bytes": 8388608,
+    "compressed_prefix_sha256": "f3f4eafc225c9f6c00d69046e95609b9cd87da61f4024f4630d8687820c48526",
+    "skipped_instructions": 0,
+    "window_instructions": 5000000,
+    "window_uncompressed_bytes": 320000000,
+    "window_raw_sha256": "9d0a55add4d2d86a1cc8c9ff88fc56fa1d079740733bc230f3f68668debfb902",
+    "requested_warmup": 500000,
+    "requested_measurement": 4400000
+  },
+  "namd": {
+    "filename": "444.namd-23B.champsimtrace.xz",
+    "source_url": "https://zenodo.org/api/records/10959705/files/444.namd-23B.champsimtrace.xz/content",
+    "compressed_prefix_bytes": 8388608,
+    "compressed_prefix_sha256": "4dd6880a42497332de352b915a5dcc99b858a581b149de3b72e73a32729e184b",
+    "skipped_instructions": 0,
+    "window_instructions": 5000000,
+    "window_uncompressed_bytes": 320000000,
+    "window_raw_sha256": "b151503acc04aa1cc36d19ec3eacc409bd6877915e3caee02d1638d4d23f93b4",
+    "requested_warmup": 500000,
+    "requested_measurement": 4400000
+  },
+  "zeusmp": {
+    "filename": "434.zeusmp-10B.champsimtrace.xz",
+    "source_url": "https://zenodo.org/api/records/10959705/files/434.zeusmp-10B.champsimtrace.xz/content",
+    "compressed_prefix_bytes": 8388608,
+    "compressed_prefix_sha256": "01b58a82018652500e834b260cf4d0fd2d87f66a79bec16f66878ac39d115e64",
+    "skipped_instructions": 0,
+    "window_instructions": 5000000,
+    "window_uncompressed_bytes": 320000000,
+    "window_raw_sha256": "ba571b8be6e4bec853fe3e7bae46c98d9a04af67e0c06c8993537c66842cf929",
+    "requested_warmup": 500000,
+    "requested_measurement": 4400000
+  },
+  "milc": {
+    "filename": "433.milc-127B.champsimtrace.xz",
+    "source_url": "https://zenodo.org/api/records/10959705/files/433.milc-127B.champsimtrace.xz/content",
+    "compressed_prefix_bytes": 8388608,
+    "compressed_prefix_sha256": "646430574552c80e2141b3949655cf558f57e54c75785d5a4dbef2d8783a276e",
+    "skipped_instructions": 0,
+    "window_instructions": 5000000,
+    "window_uncompressed_bytes": 320000000,
+    "window_raw_sha256": "ff1d7cbdcca6ac758b4fe4c1835fc92a202a77b67c94d1d2d25476ac8e5ac70d",
+    "requested_warmup": 500000,
+    "requested_measurement": 4400000
+  }
+}

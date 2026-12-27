@@ -1,0 +1,18 @@
+{
+  "app": "xalancbmk_s",
+  "source": {
+    "id": "7c105b68-50f9-4ccd-969f-7cc0ab6dfd53",
+    "key": "623.xalancbmk_s-700B.champsimtrace.xz",
+    "size": 160985836,
+    "checksum": "md5:8b312cfaa596cd2abb16ff6a25f9f737",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/623.xalancbmk_s-700B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 140000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "25fee44d36e429a7a425ce49d1326134f1ab7393f33f6f8eb0ad0adc46f9836a",
+  "trace_sha256": "775b19f37ac70b85d206d5d388795b5655e1b34699f659ab0fd92a1a041ef928",
+  "filename": "623.xalancbmk_s-700B.champsimtrace.xz"
+}

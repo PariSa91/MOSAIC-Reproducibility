@@ -1,0 +1,18 @@
+{
+  "app": "BFS",
+  "source": {
+    "id": "d19e43e8-4476-4f05-a7d9-d02d7412603e",
+    "key": "ligra_BFS.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz",
+    "size": 46207608,
+    "checksum": "md5:ebda63593b0b1b5ed167add117d8f2ae",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_BFS.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 140000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "f7bb01bb5f3170c13159c230bf20ab0fc8fb5f71c15e8a5baecbfa09f336fb71",
+  "trace_sha256": "74e04de05910e318a7ef13fdb30e9f0e8e7a783bb93e761e616b3b25aa9b4226",
+  "filename": "ligra_BFS.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz"
+}

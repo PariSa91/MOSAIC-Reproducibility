@@ -1,0 +1,261 @@
+// B S K M H W J, mode M = 0 ordinary, 1 one, 2 three, 3 four.
+// Ordinary signature updates and local rank adapted from Round 01.
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
+using U=unsigned long long;
+struct Line{U tag=0,last=0,born=0;int age=0,hits=0,key=0;};
+struct Ticket{U tag;int src,left,n,pending,ways[4],keys[4];};
+struct Set{Line line[16];Ticket q[32];U fills=0,lastpc=0;int pressure=0;};
+struct Policy{
+ Set sets[512]{};
+ int B,S,K,N,H,W,J,C,ord[512]{},credit[512]{},choice=-1;bool freeze=false;
+ U now=0,choices=0,opened=0,resolved=0,multi=0,changed=0,censor=0,expiry=0,lower=0,upper=0,clipped=0,read=0,writes=0,pairVictim=0,pairAlt=0,pairCensor=0,pairExpire=0,transferAbs=0;
+ signed char duel[4096]{};
+ U tests=0,swaps=0,trained=0,saturated=0;
+ bool solo=false;
+ int idx(int x,int y){return ((std::min(x,y)*2654435761u)^(std::max(x,y)*40503u))&4095;}
+ void learn(int x,int y){
+  if(C!=3)return;
+  auto& v=duel[idx(x,y)]; int u=v+(x<y?3:-3);v=std::clamp(u,-12,12);++trained;saturated+=(u!=v);
+ }
+ unsigned char streak[512]{}; U fallback=0; Ticket draft{};
+ int gate=0, scale=3000, incoming=0; unsigned dirty=0, occupancy=0;
+ struct Pending { int set=-1, parent=-1, alt=-1, chosen=-1, ctx=0; bool eligible=false; } pending;
+ int8_t priceCredit[8]{};
+ U probe=0, commits=0, committedDirty=0, priceOffers=0, priceAccept=0, priceReject=0, pressureSum=0, pressureBins[4]{}, fullPressure=0, priceCensored=0, regretPlus=0, regretMinus=0, regretUpdates=0, sameNominee=0, noClean=0, noncommitHits=0;
+ struct GateTicket { U victim=0, retained=0, generation=0; unsigned char way=0,left=0,ctx=0; int8_t direction=0; };
+ GateTicket gt[512][4]{}; unsigned char samplePhase[512]{}; bool demandSeen[512][16]{};
+ unsigned horizon=1, sample=1;
+ U ticketOpened=0,ticketSkipped=0,ticketOverflow=0,ticketExpired=0,ticketRetainedEvicted=0,ticketReinserted=0,ticketGeneration=0,ticketScans=0,probationNoCold=0;
+ bool adaptive_price() const {return gate==5||gate==6||gate==8;}
+ U gateChecks=0,gateOverrides=0,gateResolved=0,gateCensor=0,gateAgainst=0,gateFor=0,dirtyVictims=0,cleanAvailable=0,wbHits=0;
+
+ void init(const char* id,char mode){
+  assert(strlen(id)==8);
+ const char* g=getenv("PRICE"); if(g){assert(strlen(g)==2); gate=g[0]-48;scale=g[1]=='0'?3000:9000;assert(gate>=0&&gate<=8);}
+ const char* h=getenv("HORIZON");if(h)horizon=atoi(h);assert(horizon==1||horizon==8||horizon==32);
+ const char* q=getenv("SAMPLE");if(q)sample=atoi(q);assert(sample==1||sample==4);
+ for(unsigned i=0;i<512;i++)samplePhase[i]=i%4;
+  B=id[0]-48;S=id[1]-48;K=id[2]-48;N=std::array<int,4>{0,1,3,4}.at(id[3]-48);
+  H=std::array<int,4>{1,4,16,32}.at(id[4]-48);W=id[5]-48;J=1+3*(id[6]-48);
+  C=id[7]-48;assert(C>=0&&C<=3&&K<=5);if(mode=='s')N=1;
+  if(mode=='o')N=0;
+  solo=mode=='d';freeze=mode=='z'||solo;assert(B<=2&&S<=2&&K<=5&&W<=2&&J<=7);
+ }
+ static int fold(U x){x^=x>>32;x^=x>>16;x^=x>>9;return x&511;}
+ static bool better(int u,int v,Set& s,int* scores){
+  return scores[u]>scores[v]||(scores[u]==scores[v]&&s.line[u].last<s.line[v].last);
+ }
+ int pick(unsigned i){
+  Set& s=sets[i];int normal[16],scores[16],a=0,b=0;
+  for(int j=0;j<16;j++){
+   const Line& l=s.line[j];assert(l.last);int r=0;
+   if(!B){for(auto& e:s.line)r+=(e.last>l.last);r*=14;}
+   else r=B==1?l.age*30:(7+l.age-l.hits)*15; // max 210
+   int u=ord[l.key]*12,v=freeze?0:credit[l.key]; // max 36
+   int mix=!N?4*u:!S?4*v:W==0?2*(u+v):W==1?u+3*v:4*(l.hits?u:v);
+   normal[j]=r*96-91*4*u;scores[j]=r*96-91*mix;
+   if(better(j,a,s,normal))a=j;
+   if(better(j,b,s,scores))b=j;
+  }
+  if(C==3){
+   int r=-1,x=s.line[b].key;
+   for(int j=0;j<16;j++) if(s.line[j].key!=x&&(r<0||better(j,r,s,scores)))r=j;
+   if(r>=0 && scores[b]-scores[r]<=2880){
+    int y=s.line[r].key; ++tests;
+    if((x<y?1:-1)*duel[idx(x,y)]>=6){b=r;++swaps;}
+   }
+  }
+  int parent=b, alternative=-1; ++probe;
+  int bin=std::min(3,int(occupancy/12));
+  int ctx=bin+4*(incoming==3);
+  pending={int(i),parent,-1,parent,ctx,false};
+  bool dirtyParent=(dirty>>parent)&1;
+  bool offer=dirtyParent && (gate==1?streak[i]>=8:gate==2||((gate>=3)&&occupancy>=12));
+  if(offer){
+    for(int j=0;j<16;j++)if(!(dirty>>j&1)){
+      if(gate>=7 && demandSeen[i][j])continue;
+      if(alternative<0||((gate==1||gate==3||gate==5||gate>=7)?s.line[j].born>s.line[alternative].born:better(j,alternative,s,scores)))alternative=j;
+    }
+    if(alternative>=0 && alternative!=parent){
+      int margin=std::max(0,scores[parent]-scores[alternative]);
+      int price=scale*(int(occupancy)-12)/24;
+      if(adaptive_price()) price+=500*priceCredit[ctx];
+      bool use=gate<=2||margin<=std::max(0,price);
+      if(use)b=alternative;
+      pending={int(i),parent,alternative,b,ctx,true};
+    }
+  }
+  ++choices;changed+=a!=b;choice=b;draft={};if(!N)return b;
+  draft.src=s.line[b].key;draft.tag=s.line[b].tag;
+  for(int k=0;k<N;k++){
+   int w=-1;
+   for(int j=0;j<16;j++){
+    int key=s.line[j].key;if(key==draft.src)continue;
+    bool seen=false;for(int m=0;m<k;m++)seen|=draft.keys[m]==key;
+    if(!seen&&(w<0||better(j,w,s,scores)))w=j;
+   }
+   if(w<0)break;
+   draft.keys[k]=s.line[w].key;draft.ways[k]=w;draft.n++;
+  }
+  draft.pending=(1<<draft.n)-1;draft.left=H;return b;
+ }
+ void pay(int k,int d){if(freeze)return;int u=credit[k]+d;credit[k]=std::clamp(u,-36,36);clipped+=credit[k]!=u;++writes;transferAbs+=std::abs(d);}
+ void pair_settle(Set& s,U tag,int way,bool hit){
+  for(int t=0;t<H;t++){
+   auto& r=s.q[t];if(!r.left)continue;read++;
+   bool back=tag==r.tag;int payunit=12/r.n;assert(r.n==1||r.n==2||r.n==3||r.n==4);
+   if(C==2&&r.left*2<=H)payunit=std::max(1,payunit/2);
+   int nsettled=0;
+   for(int j=0;j<r.n;j++)if(r.pending>>j&1){
+    if(back){learn(r.src,r.keys[j]);pay(r.src,payunit);pay(r.keys[j],-payunit);r.pending^=1<<j;++pairVictim;++nsettled;}
+    else if(r.ways[j]==way){
+      if(hit){learn(r.keys[j],r.src);pay(r.src,-payunit);pay(r.keys[j],payunit);++pairAlt;++nsettled;}
+      else ++pairCensor;
+      r.pending^=1<<j;
+    }
+   }
+   multi+=nsettled>1;
+   if(!r.pending){r.left=0;++resolved;if(back)++lower;else ++upper;}
+   else if(!hit&&!--r.left){++expiry;pairExpire+=__builtin_popcount((unsigned)r.pending);}
+  }
+ }
+ void settle(Set& s,U tag,int way,bool hit){
+  if(!N)return;
+  if(C){pair_settle(s,tag,way,hit);return;}
+  for(int t=0;t<H;t++){
+   auto& r=s.q[t];if(!r.left)continue;read++;
+   bool back=tag==r.tag;
+   if(!back)for(int j=0;j<r.n;j++)if((r.pending>>j&1)&&r.ways[j]==way){
+    if(hit)r.pending^=1<<j;
+    else {r.left=0;++censor;}
+   }
+   if(!r.left)continue;
+   if(back||!r.pending){
+    int mask=back?r.pending:(1<<r.n)-1;int count=__builtin_popcount(mask);assert(count>0&&12%count==0);
+    int d=back?12:-12;pay(r.src,d);
+    for(int j=0;j<r.n;j++)if(mask>>j&1)pay(r.keys[j],-d/count);
+    ++resolved;multi+=count>1;lower+=back;upper+=!back;r.left=0;
+   }else if(!hit&&!--r.left)++expiry;
+  }
+ }
+ void touch(unsigned i,int w,U addr,U pc,bool hit){
+  Set& s=sets[i];Line& l=s.line[w];U tag=addr>>6;
+  streak[i]=hit?(incoming<2?0:streak[i]):std::min(32,1+streak[i]);
+  settle(s,tag,w,hit);
+  auto bump=[&](int d){int& a=ord[l.key];a=std::clamp(a+d,-3,3);};
+  if(hit){
+   assert(l.last&&l.tag==tag);
+   if(S==1)bump(1);
+   if(S==2&&!l.hits)bump(s.fills-l.born<=16?1:-1);
+   l.hits=std::min(l.hits+1,7);l.age=0;s.pressure=std::max(0,s.pressure-1);
+  }else{
+   if(l.last){
+    assert(w==choice);
+    if(draft.n){auto& r=s.q[s.fills%H];assert(!r.left);r=draft;++opened;}
+    if(S&&!l.hits)bump(-1);
+   }
+   choice=-1;
+   U page=addr>>12;
+   int key=fold(K==0?pc:K==1?page:K==2?pc*131+page:K==3?pc*131+s.lastpc:K==4?pc*131+(s.pressure>>2)*83:page*131+(s.pressure>>2)*83);
+   for(auto& o:s.line)o.age=std::min(7,o.age+1);
+   l=Line{tag,0,++s.fills,J,0,key};s.lastpc=pc;s.pressure=std::min(15,s.pressure+1);
+  }
+  l.last=++now;
+ }
+} p;
+extern "C" void pilot_init(int n,int ways){assert(n==512&&ways==16);p.init(getenv("PROGRAM_ID"),getenv("ROUND_MODE")?getenv("ROUND_MODE")[0]:'x');}
+extern "C" int pilot_pick(unsigned i){return p.pick(i);}
+static void feedback(unsigned i,int w,U addr,unsigned type,bool fill){
+ if(!p.adaptive_price())return;
+ auto &s=p.sets[i];U tag=addr>>6;
+ for(auto& t:p.gt[i]){
+  if(!t.left)continue;
+  ++p.ticketScans;
+  if(s.line[t.way].born!=t.generation||s.line[t.way].tag!=t.retained){++p.ticketGeneration;t.left=0;continue;}
+  int d=0;
+  if(type<2){if(tag==t.victim)d=-t.direction;else if(tag==t.retained)d=t.direction;}
+  if(d){
+   auto& q=p.priceCredit[t.ctx]; int step=(t.ctx%4>=2?2:1);
+   q=std::clamp(int(q)+d*step,-7,7); ++p.regretUpdates;p.regretPlus+=d>0;p.regretMinus+=d<0;t.left=0;
+  }else if(fill){
+   if(w==t.way){++p.ticketRetainedEvicted;t.left=0;}
+   else if(tag==t.victim){++p.ticketReinserted;t.left=0;}
+   else if(!--t.left)++p.ticketExpired;
+  }
+ }
+}
+static void open_ticket(unsigned i,int w,int retain,int ctx,bool use){
+ auto& s=p.sets[i];
+ unsigned phase=p.samplePhase[i]++;
+ if(phase%p.sample){++p.ticketSkipped;return;}
+ for(auto& t:p.gt[i])if(!t.left){
+  t={s.line[w].tag,s.line[retain].tag,s.line[retain].born,(unsigned char)retain,(unsigned char)p.horizon,(unsigned char)ctx,(int8_t)(use?1:-1)};
+  ++p.ticketOpened;return;
+ }
+ ++p.ticketOverflow;
+}
+extern "C" int typed_pick(unsigned i,U address,unsigned type,unsigned mask,unsigned q){
+ (void)address;p.incoming=type;p.dirty=mask;p.occupancy=q;return p.pick(i);
+}
+extern "C" void typed_touch(unsigned i,int w,U addr,U ip,bool hit,unsigned type){
+ p.incoming=type;
+ if(hit){feedback(i,w,addr,type,false);if(type<2)p.demandSeen[i][w]=true;if(type==3){++p.wbHits;return;}}
+ else{
+  feedback(i,w,addr,type,true);p.demandSeen[i][w]=false;
+  if(p.sets[i].line[w].last){
+   auto& d=p.pending;assert(d.set==int(i)&&d.chosen==w);++p.commits;
+   p.committedDirty+=(p.dirty>>w)&1;p.pressureSum+=p.occupancy;
+   ++p.pressureBins[std::min(3u,p.occupancy/12)];p.fullPressure+=p.occupancy>=48;
+   if(d.eligible){
+    ++p.priceOffers;bool use=d.chosen!=d.parent;p.priceAccept+=use;p.priceReject+=!use;
+    if(p.adaptive_price())open_ticket(i,w,use?d.parent:d.alt,d.ctx,use);
+   }else{
+    bool dirty=(p.dirty>>d.parent)&1;p.sameNominee+=!dirty;p.noClean+=dirty&&p.dirty==65535;p.probationNoCold+=p.gate>=7&&dirty&&p.dirty!=65535&&p.occupancy>=12;
+   }
+  }
+  p.pending={};
+ }
+ p.touch(i,w,addr,ip,hit);
+}
+extern "C" void pilot_touch(unsigned i,int w,U addr,U ip,bool hit){p.touch(i,w,addr,ip,hit);}
+#ifdef TRAIN
+struct Rec{uint64_t addr,ip,old,id;uint32_t set,way,kind,op;};
+static_assert(sizeof(Rec)==48);
+static std::vector<Rec> trace[2];
+extern "C" int load(int t,const char* name){
+ FILE* f=fopen(name,"rb");assert(f);Rec r;trace[t].clear();int n=0;
+ while(fread(&r,sizeof r,1,f)==1){
+  if(!r.op)continue;
+  assert(r.op<=2&&r.kind<4&&r.set==((r.addr>>6)&511));trace[t].push_back(r);n+=r.kind<2;
+ }
+ assert(feof(f)&&!ferror(f));fclose(f);return n;
+}
+extern "C" int replay(int t,const char* id,int off,U* info){
+ std::fill_n(reinterpret_cast<unsigned char*>(&p),sizeof(p),0);p.choice=-1;p.init(id,off?char(off):char(120));int hits=0;
+ for(auto& r:trace[t]){
+  auto& s=p.sets[r.set];int i=0;
+  while(i<16&&s.line[i].last&&s.line[i].tag!=(r.addr>>6))++i;
+  bool h=i<16&&s.line[i].last;
+  if(i==16)i=p.pick(r.set);
+  if(!strcmp(id,"00000010"))assert(h==(r.op==2)&&unsigned(i)==r.way);
+  hits+=h&&r.kind<2;
+  if(!h||r.kind!=3)p.touch(r.set,i,r.addr,r.ip,h);
+ }
+ U values[]={p.choices,p.opened,p.resolved,p.multi,p.changed,p.censor,p.expiry,p.lower,p.upper,p.clipped,p.read,p.writes,p.pairVictim,p.pairAlt,p.pairCensor,p.pairExpire,p.transferAbs,p.tests,p.swaps,p.trained,p.saturated};std::copy(values,values+21,info);return hits;
+}
+#else
+__attribute__((destructor)) static void report(){
+ fprintf(stderr,"Round05 choices=%llu opened=%llu resolved=%llu multi=%llu changed=%llu censored=%llu expired=%llu victimFirst=%llu allFirst=%llu clipped=%llu scans=%llu writes=%llu pairVictim=%llu pairAlt=%llu pairCensor=%llu pairExpire=%llu transferAbs=%llu tests=%llu swaps=%llu trained=%llu saturated=%llu fallback=%llu bytes=%zu\n",p.choices,p.opened,p.resolved,p.multi,p.changed,p.censor,p.expiry,p.lower,p.upper,p.clipped,p.read,p.writes,p.pairVictim,p.pairAlt,p.pairCensor,p.pairExpire,p.transferAbs,p.tests,p.swaps,p.trained,p.saturated,p.fallback,sizeof(p));
+ fprintf(stderr,"Round06 probes=%llu commits=%llu committedDirty=%llu offers=%llu accept=%llu reject=%llu pressureSum=%llu q0=%llu q1=%llu q2=%llu q3=%llu fullPressure=%llu regretUpdates=%llu regretPlus=%llu regretMinus=%llu censored=%llu sameNominee=%llu noClean=%llu bytes=%zu\n",p.probe,p.commits,p.committedDirty,p.priceOffers,p.priceAccept,p.priceReject,p.pressureSum,p.pressureBins[0],p.pressureBins[1],p.pressureBins[2],p.pressureBins[3],p.fullPressure,p.regretUpdates,p.regretPlus,p.regretMinus,p.priceCensored,p.sameNominee,p.noClean,sizeof(p));
+ for(int c=0;c<8;c++)fprintf(stderr,"Round06 credit%d=%d\n",c,p.priceCredit[c]);
+ U live=0;for(auto& set:p.gt)for(auto& t:set)live+=t.left!=0;
+ fprintf(stderr,"Round07 ticketOpened=%llu ticketSkipped=%llu ticketOverflow=%llu ticketExpired=%llu ticketRetainedEvicted=%llu ticketReinserted=%llu ticketGeneration=%llu ticketScans=%llu ticketLive=%llu probationNoCold=%llu horizon=%u sample=%u bytes=%zu\n",p.ticketOpened,p.ticketSkipped,p.ticketOverflow,p.ticketExpired,p.ticketRetainedEvicted,p.ticketReinserted,p.ticketGeneration,p.ticketScans,live,p.probationNoCold,p.horizon,p.sample,sizeof(p));
+}
+#endif

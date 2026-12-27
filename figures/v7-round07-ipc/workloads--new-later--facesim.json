@@ -1,0 +1,18 @@
+{
+  "app": "facesim",
+  "source": {
+    "id": "d6433de7-4c4e-4dbd-9435-ac25dfef5163",
+    "key": "parsec_2.1.facesim.simlarge.prebuilt.drop_750M.length_250M.champsimtrace.xz",
+    "size": 14474844,
+    "checksum": "md5:fcc57734f2a61e76e6407f05414a5d6d",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.facesim.simlarge.prebuilt.drop_750M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 140000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "f68fabd9c3a5b47fa2cdc6a0138d33954cff995c0c312d5d456877fd9866ff61",
+  "trace_sha256": "6240653a403c16bfcd83021723195a1615d152d3a9a510fc3c6904bb7923ac79",
+  "filename": "parsec_2.1.facesim.simlarge.prebuilt.drop_750M.length_250M.champsimtrace.xz"
+}

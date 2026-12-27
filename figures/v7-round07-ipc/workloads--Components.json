@@ -1,0 +1,18 @@
+{
+  "app": "Components",
+  "source": {
+    "id": "acf5d360-0fda-47b8-a2ae-c6391c1560c8",
+    "key": "ligra_Components.com-lj.ungraph.gcc_6.3.0_O3.drop_15750M.length_250M.champsimtrace.xz",
+    "size": 101179100,
+    "checksum": "md5:0ebf25890372b652a7e2bc9ca362ec3d",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_Components.com-lj.ungraph.gcc_6.3.0_O3.drop_15750M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 120000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "51f3bd5884945c33372566b75d793e6faa33bb4c52255f1f6d5e98e32c7cc527",
+  "trace_sha256": "9f33e5bf136b3ad17d9c933a2c3b82a1a4e47adf8fcbcad699c35cbfaff23d04",
+  "filename": "ligra_Components.com-lj.ungraph.gcc_6.3.0_O3.drop_15750M.length_250M.champsimtrace.xz"
+}

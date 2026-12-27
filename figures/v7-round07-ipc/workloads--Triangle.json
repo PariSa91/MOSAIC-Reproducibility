@@ -1,0 +1,18 @@
+{
+  "app": "Triangle",
+  "source": {
+    "id": "1d5df892-e20c-49c6-a689-797d03ee3867",
+    "key": "ligra_Triangle.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz",
+    "size": 46090220,
+    "checksum": "md5:2e2fef6e91f973cd4456ccd46aec2ce5",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_Triangle.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 120000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "fcd957e34423d5c9104d38eebb9e540888d47098c262ee915a60edf99d40fcab",
+  "trace_sha256": "2fa803d6fcf7962d3798958699fb245ace3fcea528d71e8325f075e9308a9e1f",
+  "filename": "ligra_Triangle.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz"
+}

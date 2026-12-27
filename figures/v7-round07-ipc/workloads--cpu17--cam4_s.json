@@ -1,0 +1,18 @@
+{
+  "app": "cam4_s",
+  "source": {
+    "id": "2a087389-80ac-49df-a2ee-479b865860eb",
+    "key": "627.cam4_s-573B.champsimtrace.xz",
+    "size": 151870320,
+    "checksum": "md5:bb01996fa95878bd70a909a99e4135f0",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/627.cam4_s-573B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 140000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "1da8356868cfd4528e00bcf8c64ee0f719c4893e983b37af0b7abf6eb5113116",
+  "trace_sha256": "8c825cc82ee56d1806904740fa3a9b492188f082b036fa11e5254789ddac9e3e",
+  "filename": "627.cam4_s-573B.champsimtrace.xz"
+}

@@ -1,0 +1,18 @@
+{
+  "app": "streamcluster",
+  "source": {
+    "id": "613c48ad-8c27-446c-bc9d-a6a0068baf86",
+    "key": "parsec_2.1.streamcluster.simlarge.prebuilt.drop_0M.length_250M.champsimtrace.xz",
+    "size": 54809580,
+    "checksum": "md5:d89959dbda6084844f96d0aab6aeb875",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.streamcluster.simlarge.prebuilt.drop_0M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 120000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "36b21f0a08dc5fa6dd0de210898326239276d75d70b9bea86094cdf5395e0bba",
+  "trace_sha256": "81f9a5166f42b30503e53bcccab0a9fedfe22f4e7debc6edfd754d6a282ee15f",
+  "filename": "parsec_2.1.streamcluster.simlarge.prebuilt.drop_0M.length_250M.champsimtrace.xz"
+}

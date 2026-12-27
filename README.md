@@ -15,6 +15,15 @@ This reproducibility release covers the updated MOSAIC manuscript's 22 figures a
 5. For the completed non-SPEC V3/V4 evaluation, in the extracted `extracted/MOSAIC-V3-V4-NonSPEC/repro/` directory run `HS=ns python held/allprop.py t1` and `HS=ns python held/allprop.py t2`; compare outputs with the saved aggregate JSONs. Then run `python figures/06-v3-v4-nonspec/reproduce.py` from this repository root to regenerate the plotted measured summary. For Figure 12, run `python figures/12-v5-v6-ipc/reproduce.py`. Other figure-specific procedures and source paths are documented in each folder; historical raw-data gaps are not represented as reproducible full experiments.
 6. To rerun full ChampSim, retrieve the exact permitted trace files from the sources cited in the relevant experiment, configure the frozen cache size/associativity, core count and prefetch settings, use the recorded seeds, nomination plan and instruction windows, and inspect the saved commands/logs before execution. Compute IPC from retired instructions divided by cycles. Total LLC hit rates include writebacks; they are not IPC. Guarded and unguarded variants must remain distinct.
 
+## Table experiments
+
+- [V1 voting and feedback](tables/v1-voting)
+- [V2 final selection and measured-IPC reranking](tables/v2-selection-rerank)
+- [V3/V4 matched SPEC guard comparison](tables/v3-v4-spec-guard)
+- [V7 full-simulator IPC comparison](figures/v7-round07-ipc)
+
+Additional table records are linked from their corresponding figure result pages.
+
 ## MOSAIC versions
 
 - [V0](VERSIONS.md#mosaic-v0): Summary memory and embedding-based crossover; historical experiments and V0 baseline in V2.

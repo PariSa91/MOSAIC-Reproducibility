@@ -1,0 +1,7 @@
+# MOSAIC — matched V7-derived randomized eviction feedback, Search Round 08
+
+Read the frozen [PLAN](PLAN.md), [RESULTS](RESULTS.md), [mechanism assessment](REVIEW.md) and [build/reproduction instructions](REPRODUCE.md). The complete [source, raw logs, search histories, counters, failures, pilot code and measurement records](../round-08-records.zip) are retained with their [file-by-file checksums](../round-08-contents.csv).
+
+This folder provides direct access to the core [policy](policy.cc), [search controller](search.py), [timing evaluator](run.py), [frozen menu](menus.json), [environment](environment.txt), and [input trace identifiers/hashes](input-sha256.txt). No language-model inference was used during this round. The [geometric-mean table](geomean.csv), [per-workload IPC and hit-rate data](by-workload.csv), [per-seed results](by-seed.csv), [selected policy history](selected.csv), [parity checks](parity.csv), and [follow-up feedback pilot](pilot-comparison.csv) support the matched V7-derived study. To rerun, extract the complete record archive and follow REPRODUCE.md; local predecessor paths and independently acquired traces and baseline dependencies must be available.
+
+All 441 timing attempts were completed. The selection was frozen, all outcomes are retained, and the selected policy was identical to the performance-only control. The new feedback channels were supplied mechanism experiments, not claims of independent invention.

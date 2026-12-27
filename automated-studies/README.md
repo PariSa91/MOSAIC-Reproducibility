@@ -1,0 +1,29 @@
+# Automated MOSAIC study register — December 27, 2026
+
+This register complements [figure-specific records](../FIGURE-INDEX.md) and the [version history](../VERSIONS.md). Search-round numbering is chronological and is not the manuscript version number. A round that returns no improvement remains part of the record. The public archive preserves captured prompts, model identifiers or static model priors, seed and policy histories, source configuration, input hashes, raw counters, successful and unsuccessful outcomes, and reproduction instructions where available. No new data are inferred where the original records are missing.
+
+| Study | Protocol & results | Source, history and counters | SHA-256 file inventory |
+|---|---|---|---|
+| controller-operator-study | [Study](controller-operator-study-study.md) | [Records](controller-operator-study-records.zip) | [Manifest](controller-operator-study-contents.csv) |
+| five-domain-study | [Study](five-domain-study-study.md) | [Records](five-domain-study-records.zip) | [Manifest](five-domain-study-contents.csv) |
+| round-01 | [Study](round-01-study.md) | [Records](round-01-records.zip) | [Manifest](round-01-contents.csv) |
+| round-02 | [Study](round-02-study.md) | [Records](round-02-records.zip) | [Manifest](round-02-contents.csv) |
+| round-03 | [Study](round-03-study.md) | [Records](round-03-records.zip) | [Manifest](round-03-contents.csv) |
+| round-04 | [Study](round-04-study.md) | [Records](round-04-records.zip) | [Manifest](round-04-contents.csv) |
+| round-05 | [Study](round-05-study.md) | [Records](round-05-records.zip) | [Manifest](round-05-contents.csv) |
+| round-06 | [Study](round-06-study.md) | [Records](round-06-records.zip) | [Manifest](round-06-contents.csv) |
+| round-07 | [Study](round-07-study.md) | [Records](round-07-records.zip) | [Manifest](round-07-contents.csv) |
+| round-08 | [Study](round-08-study.md) | [Records](round-08-records.zip) | [Manifest](round-08-contents.csv) |
+| v4-soplex-omnetpp | [Study](v4-soplex-omnetpp-study.md) | [Records](v4-soplex-omnetpp-records.zip) | [Manifest](v4-soplex-omnetpp-contents.csv) |
+
+## Reproduction and interpretation
+
+1. Download the relevant records ZIP, extract it into a fresh directory and validate its individual files against the study contents CSV. Read its frozen plan first. The manifest records original byte hashes of the distributed records. The original experiment may reference additional independently obtained input or reference files.
+2. Acquire permitted traces using the specified sources, verify the trace/slice hash, rebuild the exact ChampSim revision and configuration where required, and reuse the frozen search seeds and selection rule. Run the recorded build/search/simulation/analysis scripts from their expected directory structure. The full nested continuation archives are retained separately by the research team; source paths may need to be restored. No trace binary, weight, credential, executable or third-party reference-source copy is included.
+3. Check simulator IPC against instructions/cycles, keep total and demand LLC hit rate distinct, and keep replay-only studies separate from timed simulator results. Use the matched controls and all recorded trial outcomes. Do not treat reused evaluation windows as fresh tests.
+
+## Scope and missing records
+
+The V0–V8 manuscript experiment families also have the existing figure/table folders and original release assets listed in the repository README. Round 1 records actual local model prompts and logits; rounds 2–4 save static prior prompts/logits and model specifications; later rounds use scripted search with no per-proposal language model call. The controller/operator study reanalyzes recorded proposals; the five-domain study adds replay and synthetic-value experiments. V4 records include the available combined soplex/omnetpp policies, reviewer records and histories; exact per-call prompts and some original controller details were not retained. No assertion is made that all preprint-era claims or all external-session messages have been independently recovered.
+
+[Inventory and record counts](inventory.csv).

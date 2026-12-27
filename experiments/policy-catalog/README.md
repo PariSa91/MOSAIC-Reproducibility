@@ -28,7 +28,7 @@ Within each search, proposals of chains 6 to 8 on soplex are ranked by the revie
 
 ## Measurements
 
-- Novelty: mean rating of the frozen reviewer panel (1 to 4) on the source.
+- Novelty: mean rating of the frozen reviewer panel (1 to 5) on the source.
 - Hit rates: LLC stream of 450.soplex-247B used by the search; LRU is 46.35% total and 25.14% demand.
 - IPC: ChampSim CRC-2 configuration 1, one core, 2 MiB LLC, no prefetcher, 20M warm-up and 80M measured instructions on 450.soplex-247B, relative to LRU measured in the same setup. All 100 policies were simulated. Two simulator builds were used; each policy is divided by the LRU run of its own build (IPC 0.276244 and 0.276137).
 - Declared state: bits the source declares for the 2 MiB cache. It is not a synthesized cost.

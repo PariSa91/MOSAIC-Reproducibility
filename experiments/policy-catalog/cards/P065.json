@@ -122,7 +122,7 @@
  "storage_note": "272*16*5 transition bits + 32768*(3+1+64) line bits + 2048*8 cursor + 154 global bits.",
  "inert": [],
  "bugs": [
-  "Victim selection maximizes trajectory_score + 24*evidence, evicting lines with the highest predicted reuse and hit evidence instead of the lowest."
+  "Victim is the highest-scoring way, so lines fitting the predicted next demand deltas and lines with predicted demand hits are evicted first."
  ],
  "confidence": "high"
 }

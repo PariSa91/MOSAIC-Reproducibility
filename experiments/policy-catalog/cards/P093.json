@@ -130,7 +130,7 @@
  ],
  "bugs": [
   "Writeback fills read the evicted line's class, installing class 3 rather than 1 when the displaced class is 2 or 3.",
-  "Initial rank pairs are (2i+1,i), duplicating ranks. Touching every way restores a permutation before normal full-set selection."
+  "Initial rank pairs are (2i+1, i), duplicating ranks; after cold fills 0..15, five ways tie at rank 11 and ranks 12..15 become unreachable."
  ],
  "confidence": "high"
 }

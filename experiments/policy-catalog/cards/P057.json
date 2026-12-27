@@ -104,7 +104,11 @@
  },
  "storage_bits": 233472,
  "storage_note": "32768*2 demand_hits + 2048*(15 PLRU + 13 last_wb + 2*27 transition bits).",
- "inert": [],
- "bugs": [],
+ "inert": [
+  "Because of that mismatch the shield path, and with it the demand-hit counters and PLRU distance, almost never runs; eviction is almost always plain Tree-PLRU."
+ ],
+ "bugs": [
+  "Transitions store fingerprints of paddr shr 17, but residents are fingerprinted from the line-address tag, so the shield fires only on 12-bit hash collisions."
+ ],
  "confidence": "high"
 }

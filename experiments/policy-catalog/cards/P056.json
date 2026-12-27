@@ -2,8 +2,8 @@
  "id": "P056",
  "title": "Oldest unhit line among 10 LRU",
  "family": "recency + writeback",
- "summary": "Each set keeps LRU ranks, a per-way hit-this-residency bit, and two edges between 8-bit region fingerprints learned from consecutive writeback hits. Among the 10 least recent ways, the victim has the lowest edge cost, then no hit seen, then the oldest rank. Edge cost almost never applies because residents are fingerprinted from a different address field.",
- "novel_element": "Intended: a cost from writeback-hit region transitions. As coded, fingerprints mismatch, so the policy reduces to LRU-window choice preferring lines without hits.",
+ "summary": "Each set keeps LRU ranks, a per-way hit-this-residency bit, and two edges between 8-bit region fingerprints learned from consecutive writeback hits. Among the 10 least recent ways, the victim has the lowest edge cost, then no hit seen, then the oldest rank. Resident fingerprints use line addresses rather than region numbers.",
+ "novel_element": "The cost sums weights of writeback-hit region transitions whose endpoint fingerprints match a resident line-address fingerprint.",
  "inputs": [
   "line address",
   "access type",
@@ -95,11 +95,9 @@
  },
  "storage_bits": 262144,
  "storage_note": "16 bytes per set as declared (64b ranks, 2x8b src, 2x8b dst, 8b weights, 8b last fp, 16b mask).",
- "inert": [
-  "The edge cost term is almost always 0 for every candidate, because of the fingerprint mismatch listed under bugs; matches occur only by 8-bit hash collision."
- ],
+ "inert": [],
  "bugs": [
-  "Edges store fingerprints of paddr shr 17 (128 KB regions), but candidates are fingerprinted from the line-address tag, so they rarely match."
+  "Training hashes paddr shifted right 17 bits, but victim selection hashes the replay tag, which is paddr shifted right 6 bits."
  ],
  "confidence": "high"
 }

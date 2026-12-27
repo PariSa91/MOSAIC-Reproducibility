@@ -21,7 +21,7 @@
    ],
    "update": [
     "demand hit: move to rank 0",
-    "demand miss: fill at rank 0",
+    "any fill: move to rank 0",
     "writeback hit: move to rank 0"
    ],
    "novel": false,
@@ -36,7 +36,7 @@
     "wbs (1b per way)"
    ],
    "update": [
-    "demand miss: clear bit for filled way",
+    "any fill: clear bit for filled way",
     "writeback hit: set bit for the way"
    ],
    "novel": false,

@@ -93,7 +93,7 @@
  "storage_bits": 104465,
  "storage_note": "2b x 32768 lines; per set 3 x 5b counts and 4b cursor; 17b pending victim record.",
  "inert": [
-  "Fallback candidate rules apply only when cold writeback fills dominate a set's first full-set decision; the final fallback scan is unreachable."
+  "The final fallback scan is unreachable; the two alternative candidate rules can apply only at a set's first full-set decision."
  ],
  "bugs": [],
  "confidence": "high"

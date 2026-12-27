@@ -113,7 +113,7 @@
  "storage_note": "3b x 32768 lines, 2048 x (4b cursor + 5b pending), 64 x (384b pref + 24b ev + 8b clock).",
  "inert": [
   "pending_empty_way is written on every victim selection and update but its only read result is discarded.",
-  "Bit 3 of each 4-bit line history is never set or read."
+  "History bit 3 is fetched with the other bits but stays zero and does not enter the class or score."
  ],
  "bugs": [],
  "confidence": "high"

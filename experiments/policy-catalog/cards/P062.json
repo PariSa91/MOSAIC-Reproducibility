@@ -2,8 +2,8 @@
  "id": "P062",
  "title": "Demand-hit count with PLRU tiebreak",
  "family": "frequency/hit count",
- "summary": "Per set: 2-bit demand-hit counters per line, a tree-PLRU, and a 3-entry table of weighted edges between fingerprints of consecutive writeback hits. Victim minimizes hit count plus the weight of edges touching the candidate fingerprint, ties by PLRU distance; fingerprint mismatch makes the edge term almost always 0.",
- "novel_element": "A 3-entry per-set graph of transitions between consecutive writeback-hit region fingerprints adds an edge-cut cost to each candidate; as coded it almost never matches a resident line.",
+ "summary": "Per set: 2-bit demand-hit counters per line, a tree-PLRU, and a 3-entry table of weighted edges between fingerprints of consecutive writeback hits. Victim minimizes hit count plus the weight of edges touching the candidate fingerprint, ties by PLRU distance; training and eviction fingerprint different address fields.",
+ "novel_element": "A 3-entry per-set graph of transitions between consecutive writeback-hit region fingerprints adds an edge-cut cost to each candidate whose tag fingerprint matches an edge endpoint.",
  "inputs": [
   "line address",
   "access type",
@@ -99,7 +99,7 @@
  "storage_note": "Per set 92 bits: 32 hit bits, 15 PLRU, 24 edge fps, 12 weights, 9 last; times 2048.",
  "inert": [],
  "bugs": [
-  "Eviction fingerprints BLOCK tag (paddr >> 6) while training fingerprints paddr >> 17, so the cut cost is nearly always 0."
+  "Eviction fingerprints the replay tag (paddr >> 6) while training fingerprints paddr >> 17. A line need not match its own recorded endpoint."
  ],
  "confidence": "high"
 }

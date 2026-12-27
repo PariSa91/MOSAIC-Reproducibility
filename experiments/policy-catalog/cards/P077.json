@@ -68,7 +68,7 @@
   "take the first invalid way",
   "if any way lacks grace, consider only those ways",
   "lowest score: pooled + 2 x conditioned support + (3 - rank) + 5 if D and W",
-  "ties: first scanned from a global 4-bit cursor; then clear all grace bits"
+  "ties: first scanned from global 4-bit cursor; clear grace bits in this set"
  ],
  "bypass": null,
  "pseudocode": {
@@ -83,7 +83,7 @@
    "  cond <- top4sum over o of G[ctx[w]][s][o]",
    "  sc <- pooled + 2 cond + (3 - rank[w]) + (D[w] and W[w] ? 5 : 0)",
    "  keep first w with lowest sc",
-   "cur <- (cur + 1) mod 16; grace[all] <- 0; return best"
+   "cur <- (cur + 1) mod 16; grace[set] <- 0; return best"
   ],
   "update": [
    "c <- last context",

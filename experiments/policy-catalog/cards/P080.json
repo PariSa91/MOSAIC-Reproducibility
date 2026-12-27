@@ -92,7 +92,9 @@
    "  if not valid[w] then return w",
    "C <- ways with rank >= 8; if C empty then C <- all ways",
    "for w in C do",
-   "  aff <- sum(T[hist[a]][cls(w)] * (6 - a)) / sum(6 - a) // a = age",
+   "  aff <- 0",
+   "  if history_count > 0 then",
+   "    aff <- floor(sum(T[hist[a]][cls(w)] * (6 - a)) / sum(6 - a)) // a = age",
    "  d, h, m <- ghost evidence of line w, else 0",
    "  val[w] <- (16 + aff) * (16 + 2 d + 3 h + m + 2 hold[w])",
    "return argmin val[w], ties by smallest hash"
@@ -121,7 +123,7 @@
  ],
  "bugs": [
   "Rank and hold are packed as 8 bits per line into a 4-bit-per-line array, so even ways share bytes with odd neighbours.",
-  "Even-way hold reads the odd neighbour's rank, and hold writes OR into that rank, inflating odd-way ranks and biasing eviction toward odd ways."
+  "Even-way hold reads the odd neighbour's rank. Hold writes OR into that rank and can raise it across the eligibility threshold."
  ],
  "confidence": "medium"
 }

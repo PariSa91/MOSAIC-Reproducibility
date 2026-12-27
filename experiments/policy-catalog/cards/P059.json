@@ -2,11 +2,14 @@
  "id": "P059",
  "title": "Tree PLRU with non-firing writeback shield",
  "family": "recency + writeback",
- "summary": "Each set keeps a 15-bit tree PLRU, 2-bit demand-hit counters per way, and fingerprints of the last writeback-hit region and a learned source-to-successor writeback-hit pair with 3-bit confidence. The shield should spare the PLRU victim when it matches the predicted successor, but it compares fingerprints of different address fields, so the victim is the tree PLRU way.",
- "novel_element": "Per-set learned pair of consecutive writeback-hit 128 KB regions, used to protect the predicted next writeback target; the comparison is mis-keyed and does not fire.",
+ "summary": "Each set keeps a 15-bit tree PLRU, 2-bit demand-hit counters per way, and fingerprints of the last writeback-hit region and a learned source-to-successor writeback-hit pair with 3-bit confidence. A matching prediction can redirect eviction to a nonmatching way, although replay uses different address fields for training and comparison.",
+ "novel_element": "Per-set learned pair of consecutive writeback-hit 128 KB regions, used to protect the predicted next writeback target; replay compares the region fingerprint against a hashed line address.",
  "inputs": [
   "way",
-  "set index"
+  "set index",
+  "line address",
+  "access type",
+  "hit/miss"
  ],
  "structures": [
   {
@@ -40,7 +43,7 @@
     "writeback fill: clear valid bit"
    ],
    "novel": true,
-   "read_at_eviction": false
+   "read_at_eviction": true
   },
   {
    "name": "Demand hit counts",
@@ -55,13 +58,14 @@
     "demand miss: clear to 0 on fill"
    ],
    "novel": false,
-   "read_at_eviction": false
+   "read_at_eviction": true
   }
  ],
  "victim": [
   "take the first invalid way",
-  "tree PLRU victim",
-  "shield branch (needs hash(line address) == hash(addr / 128K)) does not fire in practice"
+  "start with tree PLRU victim",
+  "override only if valid last source matches, confidence >= 2 and base fingerprint matches destination",
+  "among nonmatching ways minimize demand hits, PLRU distance, then way; if none keep base"
  ],
  "bypass": null,
  "pseudocode": {
@@ -71,8 +75,10 @@
    "  if not valid[w] then return w",
    "b <- plru_victim(set)",
    "if not have or conf < 2 or fp[2] != fp[0] or H(tag[b]) != fp[1] then",
-   "  return b // tag is line addr: always taken",
-   "return way with H(tag) != fp[1], min dh, then min plru distance"
+   "  return b",
+   "E <- ways with H(tag) != fp[1]",
+   "if E empty then return b",
+   "return argmin over E of (dh, plru_distance, way)"
   ],
   "update": [
    "if w != 16 then",
@@ -92,12 +98,9 @@
  },
  "storage_bits": 251904,
  "storage_note": "per set 32b hit counts, 15b PLRU, 72b fingerprints, 3b confidence, 1b flag; x 2048",
- "inert": [
-  "Writeback transition fingerprints and confidence never change the victim, because the shield condition fails except on a 24-bit hash collision.",
-  "Demand-hit counters are read only inside the shield branch, so they do not affect the victim."
- ],
+ "inert": [],
  "bugs": [
-  "Shield compares H(block tag), the full line address, with H(paddr shifted right 17); the values differ, so the policy is plain tree PLRU."
+  "Replay hashes the full line address at eviction but trains on the address shifted right 17. The 24-bit fingerprints can still match."
  ],
  "confidence": "high"
 }

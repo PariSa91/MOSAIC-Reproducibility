@@ -118,10 +118,10 @@
  "storage_bits": 641234,
  "storage_note": "32768 x 6b line + 2048 x 4b tp + 1024 x 169b audit + 8192 x 32b ref + 1234b globals.",
  "inert": [
-  "recency_rank (4b per line) is updated on every access but tested against LLC_WAYS - RECENCY_CANDIDATES == 0, which is always false for uint8_t."
+  "recency_rank is updated on every access but only tested as rank < LLC_WAYS - RECENCY_CANDIDATES, i.e. rank < 0, which is never true."
  ],
  "bugs": [
-  "RefEntry packs 10-bit audit index (0..1023) with role << 9 and masks with 0x1ff, corrupting all audits at index 512..1023.",
+  "Ref packs the 10-bit audit index with role at bit 9 and masks with 0x1ff; audits 512 to 1023 resolve to the wrong entry and rarely train.",
   "Writeback misses hit the type==WRITEBACK branch before !hit, inheriting class 3 if the evicted line had class 3 instead of resetting to 2."
  ],
  "confidence": "high"

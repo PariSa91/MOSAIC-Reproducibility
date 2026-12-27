@@ -72,16 +72,16 @@
  "pseudocode": {
   "state": "uint2 ctr[16]; per set: cur (4b); per line: rrpv (2b), R (1b), sig (4b)",
   "victim": [
-   "for w in 0..15 do",
-   "  if not valid[w] then return w",
+   "if set >= 2048 then return 0",
+   "if any invalid then return first invalid way",
    "if type != WRITEBACK and ctr[h(PC) mod 15] == 0 then",
    "  x <- h2(PC, addr)",
    "  if type == LOAD and (x mod 4) != 0 then return 16",
    "  if type == PREFETCH and (x mod 8) != 0 then return 16",
    "  if type == RFO and (x mod 2) != 0 then return 16",
-   "loop",
-   "  for i in 0..15 do w <- (cur[set] + i) mod 16; if rrpv[w] == 3 then",
-   "    cur[set] <- (w + 1) mod 16; return w // else age all"
+   "rrpv[all] <- rrpv[all] + 3 - max(rrpv)",
+   "w <- first way with rrpv == 3 circularly from cur[set]",
+   "cur[set] <- (w + 1) mod 16; return w"
   ],
   "update": [
    "if w == 16 then return",

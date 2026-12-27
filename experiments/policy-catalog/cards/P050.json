@@ -40,7 +40,7 @@
     "writeback fill: reset last_wb to INVALID_FP"
    ],
    "novel": true,
-   "read_at_eviction": true
+   "read_at_eviction": false
   },
   {
    "name": "Demand hit counters",
@@ -57,13 +57,13 @@
     "every 16 accesses: right-shift all 16 counters in set"
    ],
    "novel": false,
-   "read_at_eviction": true
+   "read_at_eviction": false
   }
  ],
  "victim": [
   "Take the first invalid way",
   "Compute tree-PLRU victim base; return base if writeback context invalid or base not shielded",
-  "If base matches a confident (count >= 2) successor of source == last_wb, scan unshielded ways",
+  "If base matches a confident (count >= 2) successor, scan unshielded ways; match needs a hash collision",
   "Among unshielded ways, pick lowest demand_hits, ties by lowest PLRU distance then lowest way"
  ],
  "bypass": null,
@@ -102,7 +102,12 @@
  },
  "storage_bits": 247808,
  "storage_note": "2048 sets x (32b dhits + 15b plru + 4x16b fps + 10b meta) = 247808b.",
- "inert": [],
- "bugs": [],
+ "inert": [
+  "WB transition model never changes the victim in practice; its successor fingerprints cannot match fp15 of a full line address except by collision.",
+  "Demand-hit counters are read only inside the shield branch, so they do not affect the victim in practice."
+ ],
+ "bugs": [
+  "Shield compares fp15(block tag), the full line address, with fp15(paddr shifted right 17); keys differ, so shielding fires only on hash collision."
+ ],
  "confidence": "high"
 }

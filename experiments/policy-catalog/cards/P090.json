@@ -115,7 +115,7 @@
  "storage_note": "3b per line, 4b cursor and 5b pending way per set, 6b pref, 3b evid, 10b clock.",
  "inert": [
   "pending_empty_way is written at eviction and fill but its only use (was_empty) is discarded.",
-  "The fourth bit of each per-line nibble is never set or read."
+  "The fourth bit is read with the history nibble but remains zero and contributes neither to class nor score."
  ],
  "bugs": [],
  "confidence": "high"

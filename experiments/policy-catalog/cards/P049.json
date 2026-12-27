@@ -2,7 +2,7 @@
  "id": "P049",
  "title": "Per-line hit type-transition coverage count",
  "family": "other:type-transition coverage",
- "summary": "Each line keeps a 6-bit mask of access-type transition buckets (previous access type in the set, current type) under which it hit. A per-set active mask enables a bucket when two consecutive set hits fall in it. The victim has the fewest active buckets covered; ties go to the first way after the last filled way.",
+ "summary": "Each line keeps a 6-bit mask of access-type transition buckets (previous access type in the set, current type) under which it hit. A per-set active mask enables a bucket when two consecutive set hits fall in it. The victim has the fewest active buckets covered; ties use a scan pointer sharing a counter bit.",
  "novel_element": "Per-line record of which previous-type to current-type transitions produced hits, filtered by a per-set mask of recurring transitions; no recency or PC state.",
  "inputs": [
   "access type",
@@ -23,8 +23,8 @@
    ],
    "update": [
     "demand hit: bucket from (prev type, type); activate if equals last bucket",
-    "demand miss: tie start <- filled way + 1",
-    "every 16 updates to the set: clear one bucket bit, rotating 0-5"
+    "demand miss: tie start gets way plus one, sharing counter bit 3",
+    "every set update: clear rotating bucket if incremented count wraps"
    ],
    "novel": false,
    "read_at_eviction": true
@@ -49,7 +49,7 @@
  "victim": [
   "take the first invalid way",
   "lowest popcount of line sketch AND set active mask",
-  "ties: first way scanned circularly from tie start (way after last fill)"
+  "ties: scan circularly from tie start, whose low bit overlaps the access count"
  ],
  "bypass": null,
  "pseudocode": {
@@ -76,7 +76,9 @@
    "prevT <- type; cnt <- (cnt + 1) mod 16",
    "if cnt == 0 then",
    "  clear bit(dB) in act and in sk of all 16 ways",
-   "  dB <- (dB + 1) mod 6"
+   "  dB <- (dB + 1) mod 6",
+   "shared <- max(cnt div 8,tie mod 2)",
+   "cnt <- cnt mod 8 + 8 * shared; tie <- 2 * (tie div 2) + shared"
   ]
  },
  "storage_bits": 239616,
@@ -85,7 +87,8 @@
   "Bucket bits 1, 3 and 5 are never set; the decay steps that target them clear nothing."
  ],
  "bugs": [
-  "Transition fold 5p + 3t + (p xor t) is always even, so 16 transitions map to only buckets 0, 2, 4."
+  "Transition fold 5p + 3t + (p xor t) is always even, so 16 transitions map to only buckets 0, 2, 4.",
+  "Bit 14 stores both the high count bit and low tie bit. Packing ORs them, changing scan starts and decay timing."
  ],
  "confidence": "high"
 }

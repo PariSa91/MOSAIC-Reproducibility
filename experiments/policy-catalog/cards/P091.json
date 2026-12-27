@@ -123,11 +123,10 @@
  "storage_bits": 185508,
  "storage_note": "Line 5b x 32768; cursor 4b x 2048; matrices 9216b; ledger 4192b; recent list, counters 68b.",
  "inert": [
-  "rv (resident valid) is never cleared; after each way's first fill it is always 1 and only excludes cold ways from training."
+  "rv is never cleared, and training needs a prior full-set eviction in that set, so every rv bit read is 1."
  ],
  "bugs": [
-  "A demand miss whose victim has the incoming class matches its own new ledger record, trains nothing, and invalidates it, hiding older matching records.",
-  "Returns are matched by 4-bit address class and set only, so any same-class fill counts as the evicted line returning."
+  "A demand miss whose victim has the incoming class selects its own new ledger record, trains nothing, and invalidates it; older matches go unused."
  ],
  "confidence": "medium"
 }

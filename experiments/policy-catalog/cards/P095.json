@@ -23,7 +23,7 @@
    ],
    "update": [
     "demand hit: ++evid[cls]; pref[cls][other]++, pref[other][cls]--",
-    "every 256 accesses: decay evid by 1 and pref toward 0 by 1"
+    "every 256 demand accesses: decay evid by 1 and pref toward 0 by 1"
    ],
    "novel": true,
    "read_at_eviction": true

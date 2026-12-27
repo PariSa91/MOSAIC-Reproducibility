@@ -89,7 +89,7 @@
    "  if hz(meta[w]) < best then best <- hz(meta[w]); v <- w",
    "cur <- (v + 1) mod 16",
    "return v",
-   "// hz: exposed = bins with d > age; 255 * soon(d <= age+8) / exposed"
+   "// hz: round(255 * samples(age < d <= age+8) / samples(d > age))"
   ],
   "update": [
    "if type == LOAD or type == RFO then",
@@ -114,6 +114,8 @@
   "The histogram never decays; once all four bins reach 15, further samples do not change any hazard value.",
   "Lines with age 12 or more get hazard 0, the same as lines with no RFO exposure."
  ],
- "bugs": [],
+ "bugs": [
+  "Initialization writes four bytes to each two-byte delay_hist row, extending past the array on the final set."
+ ],
  "confidence": "high"
 }

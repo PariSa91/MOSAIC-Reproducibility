@@ -86,7 +86,7 @@
  "storage_note": "4 bits per line, plus per set a 5-bit last way and 4-bit start.",
  "inert": [],
  "bugs": [
-  "Training hashes paddr >> 17 but eviction hashes BLOCK tag, which equals paddr >> 6, so learned buckets do not match candidates."
+  "Training hashes paddr >> 17 but eviction hashes the replay tag, paddr >> 6. The same line can map to different buckets."
  ],
  "confidence": "high"
 }

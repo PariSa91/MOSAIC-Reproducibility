@@ -3,7 +3,7 @@
  "title": "Set-dueling LRU versus BRRIP",
  "family": "set-dueling RRIP",
  "summary": "Every line keeps a 4-bit LRU rank and a 2-bit RRPV, both updated in all sets. A 10-bit selector trained by demand misses in two groups of 32 leader sets picks LRU or BRRIP victim selection for follower sets. BRRIP fills insert at RRPV 3, or 2 with probability 1/32.",
- "novel_element": "The duel is between true LRU and BRRIP instead of SRRIP and BRRIP; both LRU ranks and RRPVs are maintained in every set.",
+ "novel_element": "The duel is between saturating recency ranks and BRRIP instead of SRRIP and BRRIP; both ranks and RRPVs are maintained in every set.",
  "inputs": [
   "access type",
   "hit/miss",
@@ -106,10 +106,10 @@
  "storage_bits": 229418,
  "storage_note": "32768 lines x (4+2+1) bits, plus 10-bit selector and 32-bit xorshift state.",
  "inert": [
-  "The policy's own valid bits are never cleared and only gate rank updates before a set first fills; afterwards they are always 1."
+  "Validity checks skip rank changes only for unfilled ways. Their first fill resets rank to zero before rank can select a victim."
  ],
  "bugs": [
-  "After a BRRIP-mode eviction of a non-oldest line, saturating ranks collide at 15, so LRU mode then evicts the lowest-numbered way among ties."
+  "A BRRIP fill replacing rank 13 or below can merge ranks 14 and 15 at 15. LRU mode breaks ties by lowest way."
  ],
  "confidence": "high"
 }

@@ -65,7 +65,7 @@
  "victim": [
   "take the first invalid way",
   "if any way has safety 0, consider only those ways",
-  "lowest page class: 0 behind frontier unrevisited, 1 other or no evidence, 2 revisited",
+  "lowest class: 0 touched behind frontier unrevisited, 1 other or insufficient evidence, 2 revisited with evidence",
   "ties: lowest hash of line address, set, cursor and way"
  ],
  "bypass": null,

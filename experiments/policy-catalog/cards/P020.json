@@ -3,7 +3,7 @@
  "title": "Sampled SHiP-RRIP with demand bypass",
  "family": "PC-indexed RRIP",
  "summary": "Keeps a 2-bit RRPV per line, 4096 2-bit PC counters, and signatures plus reuse bits for lines in every 4th set. Sampled-line evictions and bypassed demand misses train counters. Demand misses to full sets bypass when the counter is 0; otherwise counter sets insertion RRPV and the first RRPV-3 way is evicted.",
- "novel_element": "A demand miss whose PC counter is 0 bypasses the LLC, and each bypass decrements that counter again as negative training.",
+ "novel_element": "A demand miss to a full set bypasses the LLC when its PC counter is 0. Negative training at bypass leaves that counter unchanged.",
  "inputs": [
   "PC",
   "access type",
@@ -102,10 +102,10 @@
  "storage_note": "RRPV 32768x2, reuse bits 32768x1 as declared, 8192 sampled sigs x 12, 4096 counters x 2.",
  "inert": [
   "Reuse bits outside sampled sets (3 of 4 sets) are written at fills but never read.",
-  "Demand insertion at RRPV 3 only reaches invalid ways; counter-0 demand misses to full sets bypass instead."
+  "Bypass training attempts to decrement an already-zero counter. PC hash result 4095 maps to 4094, so counter 4095 is unused."
  ],
  "bugs": [
-  "Once a PC counter reaches 0 its demand misses bypass and decrement it again, so it recovers only through aliasing or already-resident sampled lines."
+  "Once all sampled sets are full, a zero counter cannot recover unless a sampled line with that signature remains resident and earns reuse credit."
  ],
  "confidence": "high"
 }

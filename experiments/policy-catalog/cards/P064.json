@@ -124,11 +124,10 @@
  "storage_note": "1024 x 49-bit pair entries (pad excluded) plus 2048 sets x (60-bit history + 32-bit state).",
  "inert": [
   "Price is added to every nonzero cost and never to zero costs, so it cannot change which way has the minimum; its training is inert.",
-  "Writeback protection duration only decreases; after three writeback misses in a set, protection is disabled there permanently.",
   "Sample cursor is 4 bits but only its low bit selects the slot."
  ],
  "bugs": [
-  "Pair age is an 8-bit wrapped difference, so pairs not refreshed for 256 to 383 demand events reappear with nonzero decayed scores."
+  "Pair age wraps modulo 256. After 256 demand events in the set, an untouched surviving entry again contributes its full stored score."
  ],
  "confidence": "medium"
 }

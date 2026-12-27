@@ -95,7 +95,8 @@
  "storage_note": "112 bits per set: 64 ranks, 40 transitions and 8 previous fingerprint; excludes alignment padding.",
  "inert": [],
  "bugs": [
-  "A valid zero fingerprint doubles as the empty sentinel, suppressing the transition after any writeback hit that hashes to zero."
+  "A valid zero fingerprint doubles as the empty sentinel, suppressing the transition after any writeback hit that hashes to zero.",
+  "Update hashes paddr >> 17 while GetVictimInSet hashes current_set.tag (paddr >> 6 in CRC-2), so edge lookups only match by hash collision."
  ],
  "confidence": "high"
 }

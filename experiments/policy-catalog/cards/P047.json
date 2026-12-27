@@ -22,7 +22,7 @@
     "win_cnt (5b), tie_start (4b)"
    ],
    "update": [
-    "demand hit: hash (prev_type,type) to bucket; update seen/recurrent",
+    "any hit: hash (prev_type,type) to bucket; update seen/recurrent",
     "every 32 accesses: clear seen, recurrent, and all 16 line sketches",
     "eviction: tie_start <- (victim + 1) mod 16"
    ],
@@ -38,8 +38,8 @@
     "sketch (6b)"
    ],
    "update": [
-    "demand hit: set bucket bit in line sketch",
-    "demand miss: clear line sketch to 0",
+    "any hit: set bucket bit in line sketch",
+    "any miss fill: clear line sketch to 0",
     "every 32 accesses: clear all 16 line sketches in set"
    ],
    "novel": false,
@@ -84,7 +84,9 @@
  },
  "storage_bits": 245760,
  "storage_note": "32768*6 packed line sketch bits + 2048*24 active set_state bits.",
- "inert": [],
+ "inert": [
+  "Only buckets 0, 2 and 4 are reachable: the bucket formula never yields 1, 3 or 5, so half the sketch bits are always 0."
+ ],
  "bugs": [],
  "confidence": "high"
 }

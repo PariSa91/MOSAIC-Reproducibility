@@ -40,8 +40,8 @@
     "pair_trials[4][4] (32b)"
    ],
    "update": [
-    "demand hit: ++wins[winner][loser] and trials on audit resolution",
-    "every 4096 accesses: halve all pair_wins and pair_trials"
+    "demand access resolving an audit: ++wins[winner][loser], ++trials both ways",
+    "every 4096 demand misses: halve all pair_wins and pair_trials"
    ],
    "novel": false,
    "read_at_eviction": true
@@ -119,8 +119,8 @@
   "tie_pointer[LLC_SETS] cannot affect victim or runner selection because recency_rank is always a strict permutation of 0..15."
  ],
  "bugs": [
-  "AddRef packs 10-bit audit index with role << 9, colliding on bit 9; audits[512..1023] truncate to 0..511 and can never resolve.",
-  "Writeback misses enter the type == WRITEBACK branch and read the evicted victim's class, promoting new writebacks to class 3 if the victim was class 3."
+  "Role sits at bit 9, overlapping the 10-bit audit index; refs to audits 512..1023 decode as runner refs of audits 0..511, almost never resolving.",
+  "Writeback misses take the type == WRITEBACK branch, reading the evicted line's class, so a fill becomes class 3 if the victim was class 3."
  ],
  "confidence": "high"
 }

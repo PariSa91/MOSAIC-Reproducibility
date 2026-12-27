@@ -75,7 +75,6 @@
  "storage_bits": 196616,
  "storage_note": "Line 6b x 32768 (rrpv, class, reused, resident) plus 4 x 2b counters.",
  "inert": [
-  "Resident bit is never cleared; after each way's first fill it is always 1 and only skips training on cold fills.",
   "util[PREFETCH] is never trained or read because no prefetch accesses occur."
  ],
  "bugs": [],

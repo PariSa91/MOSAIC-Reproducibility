@@ -86,7 +86,7 @@
    "if sig[w] != 31 then // train on evicted line",
    "  if reused[w] then shct[sig[w]] <- min(7, shct[sig[w]] + 1)",
    "  else shct[sig[w]] <- max(0, shct[sig[w]] - 1)",
-   "if demand then psel adjusted // never read",
+   "if demand then psel adjusted // never selects a policy",
    "if not demand then",
    "  rrpv[w] <- 3; sig[w] <- 31; reused[w] <- 0; return",
    "s <- hash(PC) mod 31",
@@ -98,7 +98,7 @@
  "storage_bits": 262247,
  "storage_note": "32768 lines x 8 bits, plus 31 x 3-bit SHCT, plus 10-bit PSEL.",
  "inert": [
-  "PSEL is updated on demand misses but never read: UseShip returns before the psel test because set and 63 is always below 64."
+  "PSEL is read and updated on demand misses, but UseShip always returns before consulting it because set mod 64 is below 64."
  ],
  "bugs": [
   "Leader test uses set and 63, so all sets are leaders: half always SHiP, half always SRRIP; follower sets never exist."

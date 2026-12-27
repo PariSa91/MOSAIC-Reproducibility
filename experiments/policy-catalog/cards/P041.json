@@ -96,7 +96,7 @@
  "storage_bits": 262138,
  "storage_note": "Line 7b x 32768; 2047 sets x 16b counters; 10b selector.",
  "inert": [
-  "Resident bit is never cleared; after each way's first fill it is always 1 and only skips training and selector updates on cold fills."
+  "SHCTs of SRRIP-leader sets (set mod 64 == 0, except set 0) are trained at eviction but never read; those sets always insert demand at RRPV 2."
  ],
  "bugs": [],
  "confidence": "high"

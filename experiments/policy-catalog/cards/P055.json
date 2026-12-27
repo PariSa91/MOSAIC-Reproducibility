@@ -99,6 +99,8 @@
  "storage_bits": 262144,
  "storage_note": "128 bits per set: 64 ranks, 40 transitions, 8 previous fingerprint, 16 residency flags.",
  "inert": [],
- "bugs": [],
+ "bugs": [
+  "Update hashes paddr >> 17 while GetVictimInSet hashes current_set.tag (paddr >> 6 in CRC-2), so edge lookups only match by hash collision."
+ ],
  "confidence": "high"
 }

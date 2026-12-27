@@ -171,7 +171,7 @@ def card(d):
     ipc=(sgn(d['ipc_pct'],2)+'\\%') if d['ipc_pct'] is not None and d['ipc_status']=='measured' else ('failed' if d['ipc_status'].startswith('run failed') else 'n.m.')
     bits=sp.get('storage_bits') if sp else None
     kib=(f"{bits/8192:.1f} KiB" if isinstance(bits,(int,float)) and bits else 'n.d.')
-    o.append("\\par\\vspace{3pt}\\noindent{\\footnotesize\\setlength{\\tabcolsep}{4.5pt}\\begin{tabular}{@{}lllllll@{}}\\toprule\n"
+    o.append("\\par\\vspace{3pt}\\noindent{\\footnotesize\\setlength{\\tabcolsep}{3.1pt}\\begin{tabular}{@{}lllllll@{}}\\toprule\n"
              "Novelty & Nearest prior work & Total hit rate & Demand hit rate & Demand vs LRU & IPC vs LRU & State in code\\\\\\midrule\n"
              f"{d['nov']:.2f} & {near} & {d['hr']:.1f}\\% & {d['dhr']:.1f}\\% & {sgn(d['dgain'])} pts & {ipc} & {kib}\\\\\\bottomrule\\end{{tabular}}}}\\par")
     if sp:
@@ -244,9 +244,17 @@ def facts(x):
            ipn=len(ip),ipmed=(sgn(med(ip),1)+'\\%') if ip else 'n.m.',ipmin=(sgn(min(ip),1)+'\\%') if ip else '',ipmax=(sgn(max(ip),1)+'\\%') if ip else '',
            best=max(x,key=lambda d:(d['ipc_pct'] if d['ipc_pct'] is not None and d['ipc_status']=='measured' else -99))['id'] if ip else '')
     return f
+def ipcsum(base,mos):
+    mb=[d for d in base+mos if d['ipc_pct'] is not None and d['ipc_status']=='measured']
+    if len(mb)<len(base+mos): return ''
+    SH={'FunSearch-style':'FunSearch-style','AlphaEvolve-style':'AlphaEvolve-style','GoT':'GoT','MOSAIC V3':'V3','Hybrid':'V4','MOSAIC V5':'V8'}
+    tb=max(base+mos,key=lambda d:d['ipc_pct']); tm=max(mos,key=lambda d:d['ipc_pct'])
+    nb=sum(1 for d in base if d['ipc_pct']<0); nm=sum(1 for d in mos if d['ipc_pct']<0)
+    return (f" The highest IPC in the catalog is {tb['id']} from the {SH[tb['method']]} search ({sgn(tb['ipc_pct'],2)}\\% over LRU); the highest among the \\cfn{{}} variants is {tm['id']} from {SH[tm['method']]} ({sgn(tm['ipc_pct'],2)}\\%). "
+            f"{nm} of the {len(mos)} \\cfn{{}} policies run slower than LRU, and {'none' if nb==0 else nb} of the {len(base)} baseline policies {'does' if nb<=1 else 'do'}.")
 def ipcsent(f):
     if not f['ipn']: return "IPC was not measured for this group."
-    return f"Measured IPC on \\texttt{{soplex}} for {f['ipn']} of the {f['n']} ranges from {f['ipmin']} to {f['ipmax']} over LRU (median {f['ipmed']}; best {f['best']})."
+    return (f"Measured IPC on \\texttt{{soplex}} ranges from" if f['ipn']==f['n'] else f"Measured IPC on \\texttt{{soplex}} for {f['ipn']} of the {f['n']} ranges from")+f" {f['ipmin']} to {f['ipmax']} over LRU (median {f['ipmed']}; best {f['best']})."
 def para(m):
     x=[d for d in S if d['method']==m]; f=facts(x); F=lambda k: fc(x,k)
     if m=='FunSearch-style':
@@ -256,7 +264,7 @@ def para(m):
     elif m=='AlphaEvolve-style':
         t=(f"The search replays earlier programs with their scores and asks for an edit of the sampled parent. {F('PC-indexed RRIP')} of {f['n']} selected policies are PC-indexed RRIP and {F('set-dueling RRIP')} are set-dueling RRIP. "
            f"{f['byp']} policies refuse to insert some misses, a step no other search reaches in more than two selected policies, and in {f['nt']} the furthest element is a PC-indexed table that gates insertion or bypass. "
-           f"Novelty is {f['nov']} for all. This group has the largest median demand gain, {f['gmed']} points (range {f['gmin']} to {f['gmax']}), and contains the best policy found by any search ({NEW['P015']}).")
+           f"Novelty is {f['nov']} for all. This group has the largest median demand gain, {f['gmed']} points (range {f['gmin']} to {f['gmax']}), and contains the policy with the highest demand hit rate of any search ({NEW['P015']}).")
     elif m=='GoT':
         t=(f"The search alternates exploring new thoughts with exploiting the best ones. {F('set-dueling RRIP')} of {f['n']} selected policies are set-dueling RRIP and {F('PC-indexed RRIP')} are PC-indexed RRIP; the remaining {f['n']-F('set-dueling RRIP')-F('PC-indexed RRIP')} leave the family "
            f"but score the same novelty, {f['nov']}. {f['pc']} read the PC and {f['byp']} bypass. The furthest element is spread across kinds of state (table {f['nt']}, global {f['ng']}, per line {f['nl']}, per set {f['ns']}), which matches a search with no pressure toward one direction. "
@@ -293,11 +301,11 @@ if __name__=='__main__':
     out.append("\\clearpage\n\\section{Catalog of generated policies}\\label{app:catalog}\n")
     out.append(f"""This appendix documents {len(S)} policies written by the six searches on \\texttt{{soplex}}, one page each. The policies were chosen by one rule fixed before the pages were written: within each search, proposals are ranked by the panel's novelty rating and then by demand hit-rate gain, and the top 14 are taken from each baseline search, 20 from V3, 18 from V4 and 20 from V8. One V8 policy ({NEW['P100']}, policy A of the anatomy section) is included by hand in place of the twentieth-ranked one. Policies are ordered by search, then by the operator that produced them, then by novelty.
 
-Each page gives the policy's structure as a diagram, its pseudocode, a description written from the generated C++ source, and its measurements. In the diagram, an access updates each state structure through the rule in the thin box above it, and the structures feed the victim rule at the bottom; the structure drawn in blue holds the element the panel ranks furthest from prior work, and a dashed gray structure is written but cannot change any victim. Novelty is the mean rating of the frozen reviewer panel (1 to 4). Hit rates are measured on the \\texttt{{soplex}} LLC stream used by the search (LRU: 46.4\\% total, 25.1\\% demand). IPC is from ChampSim on \\texttt{{soplex}} with 20M warm-up and 80M measured instructions and is reported for {nip} of the {len(S)} policies{f'; {nfail} did not complete' if nfail else ''}. ``State in code'' counts the bits the source declares for the 2\\,MiB cache and is not a synthesized cost. The descriptions report the code as written, including state that has no effect and coding errors; where a name given by the model promises more than the code does, the description follows the code.
+Each page gives the policy's structure as a diagram, its pseudocode, a description written from the generated C++ source, and its measurements. In the diagram, an access updates each state structure through the rule in the thin box above it, and the structures feed the victim rule at the bottom; the structure drawn in blue holds the element the panel ranks furthest from prior work, and a dashed gray structure is written but cannot change any victim. Novelty is the mean rating of the frozen reviewer panel (1 to 4). Hit rates are measured on the \\texttt{{soplex}} LLC stream used by the search (LRU: 46.4\\% total, 25.1\\% demand). IPC is from ChampSim on \\texttt{{soplex}} with 20M warm-up and 80M measured instructions and is reported {('for all '+str(len(S))) if nip==len(S) else ('for '+str(nip)+' of the '+str(len(S)))} policies, each against the LRU run of the same simulator build{f'; {nfail} did not complete' if nfail else ''}. ``State in code'' counts the bits the source declares for the 2\\,MiB cache and is not a synthesized cost. The descriptions report the code as written, including state that has no effect and coding errors; where a name given by the model promises more than the code does, the description follows the code.
 
-Table~\\ref{{tab:catalog-overview}} summarizes the catalog. The three baseline searches score novelty {max(d['nov'] for d in base):.2f} in every selected policy and stay with RRIP insertion, PC signatures and set dueling; what differs among them is which part they vary. The three \\cfn{{}} variants score {min(d['nov'] for d in mos):.2f} to {max(d['nov'] for d in mos):.2f} and replace those parts: V3 moves the new state into the set, V4 into hashed tables keyed by line address, and V8 into global tables that learn from demand outcomes.
+Table~\\ref{{tab:catalog-overview}} summarizes the catalog. The three baseline searches score novelty {max(d['nov'] for d in base):.2f} in every selected policy and stay with RRIP insertion, PC signatures and set dueling; what differs among them is which part they vary. The three \\cfn{{}} variants score {min(d['nov'] for d in mos):.2f} to {max(d['nov'] for d in mos):.2f} and replace those parts: V3 moves the new state into the set, V4 into hashed tables keyed by line address, and V8 into global tables that learn from demand outcomes.{ipcsum(base,mos)}
 """)
-    out.append("\\begin{table}[h]\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}llrlp{4.9cm}rrrrr@{}}\\toprule\n"
+    out.append("\\begin{table}[h]\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}llrlp{4.3cm}rrrrr@{}}\\toprule\n"
                "Search & Operator & $n$ & Novelty & Most frequent strategies & Gain & IPC ($n$) & KiB & Unused & Errors \\\\\\midrule\n"+'\n'.join(overview())+
                "\n\\bottomrule\\end{tabular}\n\\caption{Catalog by search and operator: median demand hit-rate gain (points) and median IPC change (\\%) over LRU on \\texttt{soplex}, median declared state, and counts of policies with unused state and with coding errors.}\\label{tab:catalog-overview}\\end{table}\n")
     for m in MO:

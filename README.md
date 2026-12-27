@@ -1,2 +1,38 @@
-# MOSAIC-Reproducibility
-Versioned MOSAIC research artifacts: source, experiment configurations, measurement records, and figure-specific reproducibility instructions.
+# MOSAIC: reproducibility
+
+This reproducibility release covers the updated MOSAIC manuscript's 22 figures. It preserves the experiment records and source code, including unsuccessful outcomes and guard/selection controls. All local paths below are relative to the extracted repository root.
+
+## Quick start
+
+1. Download or clone the repository. Download [MOSAIC-Figure-Folders.zip](MOSAIC-Figure-Folders.zip) and extract it at the repository root. Download all six [release assets](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/tag/artifacts-2026-12-26) into the extracted `artifacts/` directory. Use Python 3.10+ with NumPy, pandas and Matplotlib; full-simulator rebuilds additionally require the ChampSim toolchain and the matching trace inputs. Use the original experiment README and frozen plans for exact build commands.
+2. Verify archive integrity: `python scripts/verify_release.py`.
+3. Find the desired experiment in the [figure index](FIGURE-INDEX.md). Each figure folder contains **SETUP.md** (version, workload IDs where recovered, trace windows, cache configuration, trial counts, selection and metrics), **README.md** (procedure and exact archive member paths), and compact available records. The same setup descriptions are browsable online in the figure index.
+4. Run `python scripts/extract_artifacts.py` to extract the source and full record archives under `extracted/`. Do not merge unrelated experiments' trees. Read the original plans and record files in the precise paths in each figure README.
+5. For the completed non-SPEC V3/V4 evaluation, in the extracted `extracted/MOSAIC-V3-V4-NonSPEC/repro/` directory run `HS=ns python held/allprop.py t1` and `HS=ns python held/allprop.py t2`; compare outputs with the saved aggregate JSONs. Then run `python figures/06-v3-v4-nonspec/reproduce.py` from this repository root to regenerate the plotted measured summary. For Figure 12, run `python figures/12-v5-v6-ipc/reproduce.py`. Other figure-specific procedures and source paths are documented in each folder; historical raw-data gaps are not represented as reproducible full experiments.
+6. To rerun full ChampSim, retrieve the exact permitted trace files from the sources cited in the relevant experiment, configure the frozen cache size/associativity, core count and prefetch settings, use the recorded seeds, nomination plan and instruction windows, and inspect the saved commands/logs before execution. Compute IPC from retired instructions divided by cycles. Total LLC hit rates include writebacks; they are not IPC. Guarded and unguarded variants must remain distinct.
+
+## MOSAIC versions
+
+- [V0](VERSIONS.md#mosaic-v0): Summary memory and embedding-based crossover; historical experiments and V0 baseline in V2.
+- [V1](VERSIONS.md#mosaic-v1): Fixed mechanism grammar, novelty-ranked edits and paired feedback. Controller and catalogue experiments are V1-derived studies, not extra independent versions.
+- [V2](VERSIONS.md#mosaic-v2): Reviewer-guided idea selection and adaptive reuse-aware eviction transfer experiment.
+- [V3](VERSIONS.md#mosaic-v3): Phase-aware search with LRU guard; both search configurations and guard ablation.
+- [V4](VERSIONS.md#mosaic-v4): Hybrid of V3 with GoT-style generation/refinement/aggregation, differential edits, program grid and staged screening.
+- [V5](VERSIONS.md#mosaic-v5): Fixed-grammar opponent-specific credit assignment. Three seeds; primary ChampSim evaluations.
+- [V6](VERSIONS.md#mosaic-v6): V5 with supplied streaming eviction fallback. Exploratory post-primary evaluation, with matched controls.
+
+
+## Download the code and data
+
+- [MOSAIC-Earlier-Experiments.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Earlier-Experiments.zip)
+- [MOSAIC-Enhanced-Code-and-Records.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Enhanced-Code-and-Records.zip)
+- [MOSAIC-Feedback-Code-and-Records.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Feedback-Code-and-Records.zip)
+- [MOSAIC-Opponent-Feedback-Round04.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Opponent-Feedback-Round04.zip)
+- [MOSAIC-Prior-Artifact.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Prior-Artifact.zip)
+- [MOSAIC-V3-V4-NonSPEC.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-V3-V4-NonSPEC.zip)
+
+## Data and scope
+
+The archive assets retain original relative paths and licensing notices. Restricted trace binaries, private drafts, model weights and compiled executables are not distributed. Trace sources include the [CRC-2 SPEC CPU2006 archive](https://zenodo.org/records/10959705) and [Athena-Workloads](https://zenodo.org/records/17850673). No claim is made that every historical figure has recovered raw logs; see the figure-specific evidence notes. V5/V6 and V3/V4 evaluate different simulator configurations and should not be combined into a single matched benchmark ranking.
+
+[Figure and artifact index](FIGURE-INDEX.md)

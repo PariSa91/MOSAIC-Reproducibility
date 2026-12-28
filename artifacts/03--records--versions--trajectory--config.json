@@ -1,0 +1,63 @@
+{
+  "workload": "471.omnetpp-188B",
+  "input_sha256": "3dd1a55ff4830354f7b3d8db074a413ea815f43d456ae110ba1f2530982253f2",
+  "simulator_sha256": "3ec602d7d886a1d3bb41c745e44f1e47b74269d3b9ae3d1b0390beca28ee0679",
+  "seeds": [
+    10427,
+    20549,
+    30661,
+    40787,
+    50891,
+    60937
+  ],
+  "arms": [
+    "Random",
+    "Local",
+    "Archive",
+    "MOSAIC"
+  ],
+  "evaluations": 275,
+  "types": [
+    "load",
+    "rfo",
+    "prefetch",
+    "writeback"
+  ],
+  "accesses_by_type": [
+    21198,
+    2349,
+    0,
+    10115
+  ],
+  "accesses": 33662,
+  "demand_accesses": 23547,
+  "lru": {
+    "policy": "LRU",
+    "description": "LRU",
+    "hits": 10177,
+    "demand_hits": 89,
+    "hits_by_type": [
+      82,
+      7,
+      0,
+      10088
+    ]
+  },
+  "source": "100000",
+  "anchors": [
+    "000000",
+    "100000",
+    "100100",
+    "110010",
+    "200000",
+    "120000",
+    "100020",
+    "100030"
+  ],
+  "proposals": 16,
+  "python": "3.12.16",
+  "language_sha256": "4682aec80ce4d1887ffc909807f0754676bf5616262fcd251980e4e8274cf812",
+  "engine_sha256": "b1fb466169878ad610a5728351b3e40e908f7c54a5b997da7f1b6395c8a29c10",
+  "search_sha256": "9a41433653e291d55203fd65089c9afde3315e3fbbf7913a7be420a3c7adde81",
+  "protocol_sha256": "3db00f4b0a27185eff1b509a708e57e96e2bd055a6964884cb11be637a793a00"
+}

@@ -30,7 +30,7 @@ Fixed mechanism grammar, novelty-ranked edits and paired feedback. Controller an
 
 ## Figure-specific protocols
 - [Figure 2: Six V1 runs; reviewer ratings and novelty-qualified selection](FIGURE-INDEX.md#figure-02)
-- [Figure 3: Fixed omnetpp trace replay trajectory](FIGURE-INDEX.md#figure-03)
+- [Figure 3. Ablation Study of MOSAIC Search and Eviction Mechanisms](FIGURE-INDEX.md#figure-03)
 - [Figure 7: Seven controller configurations](FIGURE-INDEX.md#figure-07)
 - [Figure 8: Ten-program full ChampSim comparison](FIGURE-INDEX.md#figure-08)
 - [Figure 9: Seven/three catalogue selection](FIGURE-INDEX.md#figure-09)

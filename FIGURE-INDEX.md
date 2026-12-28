@@ -58,7 +58,7 @@ Group expansion/MOSAIC-Enhanced-Results.csv by method and five-step block; apply
 
 ## Figure 03
 
-**Fixed omnetpp trace replay trajectory** — folder: `figures/03-v1-hit-rate-trajectory/`
+**[Ablation Study of MOSAIC Search and Eviction Mechanisms](artifacts/03-v1-hit-rate-trajectory-results.md)** — folder: `figures/03-v1-hit-rate-trajectory/`
 
 ## Versions
 V1
@@ -67,10 +67,10 @@ V1
 471.omnetpp-188B, frozen stream with 33,662 LLC requests.
 
 ## Configuration, measurement and selection
-512 KiB LRU capture; 42 searches, six runs per rule, 275 evaluations including initial policy. Total hits include loads, RFOs and writebacks. Replay not IPC.
+Five MOSAIC variants and two baselines each use six paired seeds and 275 evaluations, including the initial policy. The fixed stream comes from a 512 KiB LRU cache. Total hits include loads, requests for ownership and writebacks. The suffix **-L** enables a tunable eviction lease. The original run identifiers are preserved in the [label key](artifacts/03-v1-hit-rate-trajectory-results.md#search-rules).
 
 ## Reproduction
-Extract earlier experiment and run versions/trajectory/plot.py from its experiment directory with archived measurements.
+Run `python3 artifacts/03--records--versions--trajectory--plot.py` from the repository root. Alternatively, extract the [Figure 3 package](artifacts/03-v1-hit-rate-trajectory.zip) and run `python3 records/versions/trajectory/plot.py` from the folder containing its README. These scripts apply the manuscript labels to the recorded measurements. The earlier release preserves the original labels.
 
 ## Artifact source
 [Earlier experiments](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Earlier-Experiments.zip): `versions/trajectory/measurements.csv`, `versions/trajectory/summary.csv`, `versions/trajectory/plot.py`, `versions/trajectory/search.py`
@@ -79,7 +79,7 @@ Extract earlier experiment and run versions/trajectory/plot.py from its experime
 |---|---|---|
 | [MOSAIC-Earlier-Experiments.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Earlier-Experiments.zip) | `versions/trajectory/measurements.csv` | Available in figure folder archive |
 | [MOSAIC-Earlier-Experiments.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Earlier-Experiments.zip) | `versions/trajectory/summary.csv` | Available in figure folder archive |
-| [MOSAIC-Earlier-Experiments.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Earlier-Experiments.zip) | `versions/trajectory/plot.py` | Available in figure folder archive |
+| [MOSAIC-Earlier-Experiments.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Earlier-Experiments.zip) | `versions/trajectory/plot.py` | Updated plotting script in the figure folder archive |
 | [MOSAIC-Earlier-Experiments.zip](https://github.com/PariSa91/MOSAIC-Reproducibility/releases/download/artifacts-2026-12-26/MOSAIC-Earlier-Experiments.zip) | `versions/trajectory/search.py` | Available in figure folder archive |
 
 ## Figure 04

@@ -1,0 +1,18 @@
+{
+  "app": "libquantum",
+  "source": {
+    "id": "383c0041-394a-436f-bcbd-f01d043cb96e",
+    "key": "462.libquantum-1343B.champsimtrace.xz",
+    "size": 252041196,
+    "checksum": "md5:e75f1cfaebe29fce03677f847488c586",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/462.libquantum-1343B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 145000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "efdd042d3870196d9f73b92988f10584cc37d3f427e40909e3458cf9d98971a8",
+  "trace_sha256": "60513406817c2bcd781a71de620169c87e793cf39dbcb13cd20be9d4661131dd",
+  "filename": "462.libquantum-1343B.champsimtrace.xz"
+}

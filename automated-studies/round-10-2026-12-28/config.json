@@ -1,0 +1,17 @@
+{
+  "simulator":"ChampSim",
+  "simulator_revision":"c411b88755a341f4795993c194b76071e4fbdc55",
+  "cpu_cores":1,
+  "llc_kib":512,
+  "llc_ways":16,
+  "line_bytes":64,
+  "llc_sets":512,
+  "prefetch":"disabled",
+  "warmup_instructions":200000,
+  "measurement_instructions":2200000,
+  "trace_record_bytes":64,
+  "search_seeds":[1001,1002,1003],
+  "training_runtime_seed":100013,
+  "test_runtime_seeds":[100021,100022,100023],
+  "price":"40"
+}

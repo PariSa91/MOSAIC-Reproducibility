@@ -1,0 +1,16 @@
+{
+  "app": "wrf",
+  "source": {
+    "id": "36f5c25a-bbe4-41f6-b060-dcc6bd9b4623",
+    "key": "481.wrf-1254B.champsimtrace.xz",
+    "size": 166527708,
+    "checksum": "md5:858cc037f6c367c4b10367a20b638d0b",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/481.wrf-1254B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 145000000,
+  "length_instructions": 2500000,
+  "status": "failed",
+  "error": "RuntimeError('curl 28')"
+}

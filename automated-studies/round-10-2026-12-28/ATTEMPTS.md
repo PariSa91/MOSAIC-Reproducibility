@@ -1,0 +1,5 @@
+# Execution record
+
+- The initial trace downloads timed out after 90 seconds. The retained curl logs record partial byte counts. Resuming with a longer timeout completed the three downloads, verified the full source MD5 and extracted the frozen 145M slices. No workload substitutions were made.
+- The first runner was ported from Round 09 and retained two incorrect relative paths. It measured the usable mcf and canneal cases, but could not open the cactu phase or the Round 08 plugin. Initial job status, logs, incomplete search outputs and source are preserved under attempts/training-01. The corrected runner reused the intact simulator logs by exact SHA-256 and computed the missing jobs before nominating any candidate. The scoring plan, policies, budgets and seeds remained fixed.
+- All analysis keeps the original distinction between new instruction windows and reused windows. The three new windows use benchmark traces seen in Round 09, with disjoint offsets. They are not independent applications. Instrumentation counters printed at teardown include warmup; IPC and cache traffic counters use the measured ROI.

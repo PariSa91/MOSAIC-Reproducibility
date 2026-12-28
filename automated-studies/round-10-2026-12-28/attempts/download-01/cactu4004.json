@@ -1,0 +1,16 @@
+{
+  "app": "cactu4004",
+  "source": {
+    "id": "fc6d9585-9676-4d9f-8d22-fc8e3951cef3",
+    "key": "607.cactuBSSN_s-4004B.champsimtrace.xz",
+    "size": 230213016,
+    "checksum": "md5:e65329be8b239ce149db7bc33b662598",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/607.cactuBSSN_s-4004B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 145000000,
+  "length_instructions": 2500000,
+  "status": "failed",
+  "error": "RuntimeError('curl 28')"
+}

@@ -1,0 +1,13 @@
+window,workload,filename,archived_path,sha256,status
+training,mcf,429.mcf-22B.champsimtrace.xz,r09/recovered/recovered/recovered/recovered/recovered/r02/round02/W2/traces/429.mcf-22B.champsimtrace.xz,97e72e54338347442fb746ef176774c240d9c26b474f80651c36b328465d09d2,verified-local
+training,canneal,parsec_2.1.canneal.simlarge.prebuilt.drop_5000M.length_15M.champsimtrace.xz,r09/recovered/recovered/recovered/recovered/recovered/round07/fresh/parsec_2.1.canneal.simlarge.prebuilt.drop_5000M.length_15M.champsimtrace.xz,43d74d83e94a349908d37e2bb228f675110269c2f181f59a57a43e6fd9643f12,verified-local
+training,cactu_s3477,607.cactuBSSN_s-3477B.champsimtrace.xz,r09/round08/fresh/607.cactuBSSN_s-3477B.champsimtrace.xz,c3273b4554e2574e5f5c2f1686a38edbd7942fa7cdc7b3e53d8c22155aed409d,verified-local
+development,mcf_s,605.mcf_s-1554B.champsimtrace.xz,r09/recovered/recovered/recovered/recovered/recovered/round07/fresh17/605.mcf_s-1554B.champsimtrace.xz,d62fef8edca2ddf031589ad3b369e7ca1511aa595bbcf9fd77adc5d18e696a98,verified-local
+development,lbm,470.lbm-1274B.champsimtrace.xz,r09/recovered/recovered/recovered/recovered/recovered/r02/round02/W2/traces/470.lbm-1274B.champsimtrace.xz,1571a548e95f15676194fee9c94afbefd43e9f297be3634d5b2f56b0654c4b27,verified-local
+development,milc,433.milc-127B.champsimtrace.xz,r09/recovered/recovered/recovered/recovered/recovered/r02/round02/W2/traces/433.milc-127B.champsimtrace.xz,963f80fc979dd041ad849435b7fb6f80adc2cd78cbc0208390183d57718cc054,verified-local
+reused,wrf,481.wrf-1254B.champsimtrace.xz,r09/round09/fresh/481.wrf-1254B.champsimtrace.xz,4ddac6af6baa9a27dbf87faee739500647c729ffcf4e0c91a481611573fc02f0,verified-local
+reused,libquantum,462.libquantum-1343B.champsimtrace.xz,r09/round09/fresh/462.libquantum-1343B.champsimtrace.xz,c9626f47fc7c5d8fb29543b59ff7c97964933c6e89f2cdba298969f0f18813e5,verified-local
+reused,cactu4004,607.cactuBSSN_s-4004B.champsimtrace.xz,r09/round09/fresh/607.cactuBSSN_s-4004B.champsimtrace.xz,f6186e1347baaa4aea61f15705ff5e935339958a41d571959d10b69a93b63bb7,verified-local
+fresh,wrf,481.wrf-1254B.champsimtrace.xz,round10/fresh/481.wrf-1254B.champsimtrace.xz,4576b2ce193b295fe0881a075c9cdcb6ad4a2e5af527f4c105acefc56a34e27d,verified-local
+fresh,libquantum,462.libquantum-1343B.champsimtrace.xz,round10/fresh/462.libquantum-1343B.champsimtrace.xz,60513406817c2bcd781a71de620169c87e793cf39dbcb13cd20be9d4661131dd,verified-local
+fresh,cactu4004,607.cactuBSSN_s-4004B.champsimtrace.xz,round10/fresh/607.cactuBSSN_s-4004B.champsimtrace.xz,64ad79902b736d03018a88365a1f8ba557abb6ac96f03ed611234e84d6479eb3,verified-local

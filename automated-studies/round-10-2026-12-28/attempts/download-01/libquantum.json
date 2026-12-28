@@ -1,0 +1,16 @@
+{
+  "app": "libquantum",
+  "source": {
+    "id": "383c0041-394a-436f-bcbd-f01d043cb96e",
+    "key": "462.libquantum-1343B.champsimtrace.xz",
+    "size": 252041196,
+    "checksum": "md5:e75f1cfaebe29fce03677f847488c586",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/462.libquantum-1343B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 145000000,
+  "length_instructions": 2500000,
+  "status": "failed",
+  "error": "RuntimeError('curl 28')"
+}

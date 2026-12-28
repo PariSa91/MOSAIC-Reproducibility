@@ -1,0 +1,1 @@
+Ridge and nearest-neighbor regression are deterministic local search surrogates. Ridge penalty is one and MOSAIC adds 0.10 times nearest previously sampled categorical distance. No language model was called, so this round has no model prompts, responses or checkpoints. Earlier model records remain preserved in the predecessor archive and study register.

@@ -28,6 +28,34 @@ The figure compares two search baselines with five variants of the MOSAIC V1 fra
 
 Each rule used the same six seeds and evaluated 275 policies per seed on a fixed stream from a 512 KiB LRU cache running `471.omnetpp-188B`. The stream includes warmup and contains 21,198 loads, 2,349 requests for ownership and 10,115 writebacks. Every hit counts once. Compared with their respective unprotected variants, MOSAIC-Archive-L and MOSAIC-Split-L improved the mean best total hit rate by 0.144 and 0.140 percentage points. These are replay results. The [summary](03--records--versions--trajectory--summary.csv) reports the separate ChampSim IPC checks in Table 28.
 
+## Comparing all five MOSAIC variants
+
+[Ten pairwise comparisons](03-variant-pairs.csv) · [Six runs per method](03-variant-seeds.csv) · [Means and three ChampSim checks](03-variant-means.csv) · [Calculation script](03-compare-variants.py)
+
+Each peak is the first policy to attain the maximum total hit count in its run. The median counts evaluations until a policy first exceeds LRU's 10,177 hits. The two IPC columns below use the same selected policies in different windows of `omnetpp`. Their reference is LRU in the corresponding window.
+
+| Variant | Mean peak hit rate | Relative gain over LRU | Median evaluations | Runs above LRU by 20 | First IPC vs. LRU | Later IPC vs. LRU |
+|---|---:|---:|---:|---:|---:|---:|
+| MOSAIC-Archive | 30.345% | +0.372% | 27.5 | 1/6 | −0.076% | +1.021% |
+| MOSAIC-V1 | 30.337% | +0.344% | 17.5 | 4/6 | −0.073% | +0.930% |
+| MOSAIC-Split | 30.345% | +0.372% | 18 | 3/6 | −0.076% | +1.021% |
+| MOSAIC-Archive-L | 30.489% | +0.847% | 16 | 3/6 | +0.216% | +0.878% |
+| MOSAIC-Split-L | 30.485% | +0.835% | 13.5 | 5/6 | +0.255% | +0.782% |
+
+Archive and Split selected the same two policies with the same frequencies. Split took 34.55% fewer evaluations to beat LRU by the median. Archive-L averaged 1.17 more hits than Split-L across 33,662 requests. It won three seed pairs, tied one and lost two. The initial policy achieved +1.593% IPC over LRU in the first window, exceeding every search mean.
+
+Adding a lease increased mean peak hit rate by 0.473% for Archive and 0.462% for Split. Both improved in all six paired runs. Demand hit rate rose from 0.546% to 0.787% for Archive (+44.04% relative) and to 0.734% for Split (+34.33%). Compared with each unleased search, the lease raised first-window IPC by 0.292% and 0.331%, respectively, and reduced later IPC by 0.142% and 0.237%.
+
+The pairwise file gives the relative change of A against B as `100 × (mean A / mean B − 1)` before rounding. Wins, ties and losses refer to peak total hits in runs with the same seed. Each hit-rate denominator is fixed across the replay runs, so ratios of mean counts and rates coincide. IPC uses the archived ChampSim means.
+
+**Structural diversity.** For each proposal after initialization, we calculate the minimum Jaccard distance between its feature set and those of eight fixed templates and all earlier proposals in its run. The mean covers 1,644 proposals per method. Base distance omits lease features. Full distance counts the active lease's duration and its interaction with priority. MOSAIC-V1 led the five variants in base distance, 52.69% above Archive and 42.69% above Split. Random Search scored higher still. This calculation measures diversity within the search grammar. The idea ratings in the separate model-directed study answer a different question.
+
+Run the following from the repository root using Python 3.10 or newer. It regenerates the three CSV files from the archived trajectories, feature definitions and simulation summary, with no additional packages or simulator runs.
+
+```sh
+python3 artifacts/03-compare-variants.py
+```
+
 ## Reproduce the plots
 
 From the repository root, run the commands below with Python 3.10 or newer and Matplotlib 3.5 or newer. The second command also requires pandas.

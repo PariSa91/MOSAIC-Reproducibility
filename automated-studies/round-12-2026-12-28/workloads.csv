@@ -1,0 +1,8 @@
+window,workload,filename,archived_path,sha256,status
+training,mcf,429.mcf-22B.champsimtrace.xz,base11/base10/r09/recovered/recovered/recovered/recovered/recovered/r02/round02/W2/traces/429.mcf-22B.champsimtrace.xz,97e72e54338347442fb746ef176774c240d9c26b474f80651c36b328465d09d2,verified-local
+training,canneal,parsec_2.1.canneal.simlarge.prebuilt.drop_5000M.length_15M.champsimtrace.xz,base11/base10/r09/recovered/recovered/recovered/recovered/recovered/round07/fresh/parsec_2.1.canneal.simlarge.prebuilt.drop_5000M.length_15M.champsimtrace.xz,43d74d83e94a349908d37e2bb228f675110269c2f181f59a57a43e6fd9643f12,verified-local
+training,cactu_s3477,607.cactuBSSN_s-3477B.champsimtrace.xz,base11/base10/r09/round08/fresh/607.cactuBSSN_s-3477B.champsimtrace.xz,c3273b4554e2574e5f5c2f1686a38edbd7942fa7cdc7b3e53d8c22155aed409d,verified-local
+development,mcf_s,605.mcf_s-1554B.champsimtrace.xz,base11/base10/r09/recovered/recovered/recovered/recovered/recovered/round07/fresh17/605.mcf_s-1554B.champsimtrace.xz,d62fef8edca2ddf031589ad3b369e7ca1511aa595bbcf9fd77adc5d18e696a98,verified-local
+fresh,bwaves,603.bwaves_s-891B.champsimtrace.xz,round12/fresh/603.bwaves_s-891B.champsimtrace.xz,93778f782b27bac9699c69e09814142a4b28828d1761f186aad047648db6c1a6,verified-local
+fresh,gems,459.GemsFDTD-1491B.champsimtrace.xz,round12/fresh/459.GemsFDTD-1491B.champsimtrace.xz,1483237e81b860c2ff1c5bd8f593492a561cf19949f4c4f265112a3e31ca15cf,verified-local
+fresh,fotonik,649.fotonik3d_s-7084B.champsimtrace.xz,round12/fresh/649.fotonik3d_s-7084B.champsimtrace.xz,6707b47bed49fda48f80fb0c8ebed27941f23e5353d6b1e7b59708f4e913de3d,verified-local

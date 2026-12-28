@@ -1,0 +1,18 @@
+{
+  "app": "gems",
+  "source": {
+    "id": "36f84068-c9e5-47b8-8596-ae9937766c0c",
+    "key": "459.GemsFDTD-1491B.champsimtrace.xz",
+    "size": 439435192,
+    "checksum": "md5:01d41264fe9f95438f5a36c52f8e2d37",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/459.GemsFDTD-1491B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 20000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "c1daa5a93d2fdf71435012dc5c0d6d6f20bc795360d56e65d6681c5e1e4f9aee",
+  "trace_sha256": "1483237e81b860c2ff1c5bd8f593492a561cf19949f4c4f265112a3e31ca15cf",
+  "filename": "459.GemsFDTD-1491B.champsimtrace.xz"
+}

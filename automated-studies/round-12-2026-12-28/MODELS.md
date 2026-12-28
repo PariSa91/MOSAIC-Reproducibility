@@ -1,0 +1,1 @@
+No LLM, prompts, responses or model checkpoints. The local models are ridge regression with unit regularization and a nearest-neighbor surrogate. Performance-only and MOSAIC share ridge and differ by the frozen novelty bonus. The deterministic configuration catalog is fully materialized by policy.cc and the runner.

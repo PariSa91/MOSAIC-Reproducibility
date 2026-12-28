@@ -1,0 +1,18 @@
+{
+  "app": "bwaves",
+  "source": {
+    "id": "186d2165-8a99-4f73-89ac-9ee55c699075",
+    "key": "603.bwaves_s-891B.champsimtrace.xz",
+    "size": 413228556,
+    "checksum": "md5:8efc36ccea124820ca883d591e3825c5",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/603.bwaves_s-891B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 20000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "708210565597babf7b8ef156dfa43c647df8f6cdc3b85cfcf974f3a2e686a3b7",
+  "trace_sha256": "93778f782b27bac9699c69e09814142a4b28828d1761f186aad047648db6c1a6",
+  "filename": "603.bwaves_s-891B.champsimtrace.xz"
+}

@@ -1,0 +1,7 @@
+# Reproduce Round 12
+
+Extract the dated private archive and run bash prepare.sh. It verifies the package, restores the byte-identical Round 11 predecessor and checks nested history. The public folder has the authored changes, record hashes, simulator configuration, and results. It excludes traces and executables. The preceding study register documents source and repair instructions for the pinned simulator and stronger baselines.
+
+In round12, regenerate policy.cc and runner with python modify.py and python adapt.py. Build with g++ -O3 -std=c++17 -fPIC -shared policy.cc -o bin/full.so; validate cap invariants with test_cap.cc and UBSan. Restore the exact archived training and development windows and use fetch.py to recover the frozen new slices. The source identities and MD5 checksums are in athena.json and download/*.json. Public originals and compressed-slice SHA-256 are tracked in the manifest. Environment records name simulator and analysis versions.
+
+In a clean output directory run python run.py training and python search.py. After obtaining the traces, run python evaluate.py test and python evaluate.py diagnostic. Then run python analyze.py, python analyze_diagnostic.py and python summarize.py. The status records retain the initial partial evaluation stage and the exact cohort, seed, command, traces and log references for each measurement. Raw ChampSim logs are in logs.tar.gz and sanitized text records have original hashes where needed. IPC is ROI retired instructions divided by ROI cycles. Missing jobs remain missing in the paired records.

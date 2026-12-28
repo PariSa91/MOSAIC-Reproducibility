@@ -1,0 +1,17 @@
+Verified original kit digests.
+omnetpp 48955 rich records, 15293 committed LRU evictions. Control hashes and counters match.
+soplex 37088 rich records, 12412 committed LRU evictions. Control hashes and counters match.
+Checked short 21 reference results, including 7 LRU parity checks.
+Checked long 15 reference results, including 5 LRU parity checks.
+Nominations 12 Distinct IDs 12 Validated simulations 60 Fully evaluated nominations 12
+MOSAIC 1.08145 0.31287 0.112
+Uniform 0.81998 0.05339 -0.14696
+MOSAIC vs Uniform on transfer 5 of 6 mean % 0.25986967767585395 mean points 0.2614651057105048
+Input archives verified and expected directories reconstructed.
+Verified round05 inputs, source, prior history, simulator and selection.
+Round06 recovered and verified.
+Round07 recovered and verified.
+Round08 recovered and verified.
+Round09 predecessor and inputs recovered and verified.
+Round 10 and its archived predecessor verified.
+Round 11 and its archived predecessor verified.

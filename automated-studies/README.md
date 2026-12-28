@@ -15,10 +15,11 @@ This register complements [figure-specific records](../FIGURE-INDEX.md) and the 
 | round-07 | [Study](round-07-study.md) | [Records](round-07-records.zip) | [Manifest](round-07-contents.csv) |
 | round-08 | [Study](round-08-study.md) | [Records](round-08-records.zip) | [Manifest](round-08-contents.csv) |
 | v4-soplex-omnetpp | [Study](v4-soplex-omnetpp-study.md) | [Records](v4-soplex-omnetpp-records.zip) | [Manifest](v4-soplex-omnetpp-contents.csv) |
+| round-09-2026-12-27 | [Study](round-09-2026-12-27/README.md) | [Records](round-09-2026-12-27/) | [Manifest](round-09-2026-12-27/SHA256SUMS) |
 
 ## Reproduction and interpretation
 
-1. Download the relevant records ZIP, extract it into a fresh directory and validate its individual files against the study contents CSV. Read its frozen plan first. The manifest records original byte hashes of the distributed records. The original experiment may reference additional independently obtained input or reference files.
+1. Download the relevant records folder or ZIP into a fresh directory and validate its individual files against the study contents CSV or SHA256SUMS. Read its frozen plan first. The manifest records original byte hashes of the distributed records. The original experiment may reference additional independently obtained input or reference files.
 2. Acquire permitted traces using the specified sources, verify the trace/slice hash, rebuild the exact ChampSim revision and configuration where required, and reuse the frozen search seeds and selection rule. Run the recorded build/search/simulation/analysis scripts from their expected directory structure. The full nested continuation archives are retained separately by the research team; source paths may need to be restored. No trace binary, weight, credential, executable or third-party reference-source copy is included.
 3. Check simulator IPC against instructions/cycles, keep total and demand LLC hit rate distinct, and keep replay-only studies separate from timed simulator results. Use the matched controls and all recorded trial outcomes. Do not treat reused evaluation windows as fresh tests.
 

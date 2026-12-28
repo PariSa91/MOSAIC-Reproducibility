@@ -1,0 +1,18 @@
+{
+  "shippp.cc": {
+    "url": "https://raw.githubusercontent.com/lollllcat/ChampSim-hawkeye/8844e9f125cd1ef8e1658797ed1ef4bdbf3cf2ff/replacement/ship++.llc_repl",
+    "sha256": "b4ea8d64e254eb616522667c223cb8bce472bfd3ded379792011887bf1e972f7"
+  },
+  "hawkeye.cc": {
+    "url": "https://raw.githubusercontent.com/lollllcat/ChampSim-hawkeye/8844e9f125cd1ef8e1658797ed1ef4bdbf3cf2ff/replacement/hawkeye.llc_repl",
+    "sha256": "2ace7b6d1b469e4998b6cbc484ac4c36b99aa7ae11a17d7b0296286c7c2c3f71"
+  },
+  "hawkeye_predictor.h": {
+    "url": "https://raw.githubusercontent.com/lollllcat/ChampSim-hawkeye/8844e9f125cd1ef8e1658797ed1ef4bdbf3cf2ff/replacement/hawkeye_predictor.h",
+    "sha256": "000a37274036edaf0ff82867cc7a0240cffb7a7035b14b2f85a77198576c7c21"
+  },
+  "optgen.h": {
+    "url": "https://raw.githubusercontent.com/lollllcat/ChampSim-hawkeye/8844e9f125cd1ef8e1658797ed1ef4bdbf3cf2ff/replacement/optgen.h",
+    "sha256": "b3375efe9b55e49cc9c80b0e9ed4f01adaadfeddaec20a032b8ad7d1b482a8df"
+  }
+}

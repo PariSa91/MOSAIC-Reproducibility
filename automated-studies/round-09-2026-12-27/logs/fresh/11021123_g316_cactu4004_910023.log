@@ -1,0 +1,91 @@
+
+*** ChampSim Multicore Out-of-Order Simulator ***
+
+Warmup Instructions: 200000
+Simulation Instructions: 2200000
+Number of CPUs: 1
+LLC sets: 512
+LLC ways: 16
+Off-chip DRAM Size: 4096 MB Channels: 1 Width: 64-bit Data Rate: 1600 MT/s
+
+CPU 0 runs 607.cactuBSSN_s-4004B.champsimtrace.xz
+CPU 0 Bimodal branch predictor
+
+Warmup complete CPU 0 instructions: 200004 cycles: 116229 (Simulation time: 0 hr 0 min 0 sec) 
+
+Finished CPU 0 instructions: 2200003 cycles: 2545920 cumulative IPC: 0.864129 (Simulation time: 0 hr 0 min 6 sec) 
+
+CPU 0 Branch Prediction Accuracy: 99.973% MPKI: 0.00181818
+
+ChampSim completed all CPUs
+
+Region of Interest Statistics
+
+CPU 0 cumulative IPC: 0.864129 instructions: 2200003 cycles: 2545920
+L1D TOTAL     ACCESS:     881784  HIT:     705415  MISS:     176369
+L1D LOAD      ACCESS:     705569  HIT:     543648  MISS:     161921
+L1D RFO       ACCESS:     176215  HIT:     161767  MISS:      14448
+L1D PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+L1D WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+L1D PREFETCH  REQUESTED:          0  ISSUED:          0  USEFUL:          0  USELESS:          0
+L1I TOTAL     ACCESS:     524420  HIT:     467226  MISS:      57194
+L1I LOAD      ACCESS:     524420  HIT:     467226  MISS:      57194
+L1I RFO       ACCESS:          0  HIT:          0  MISS:          0
+L1I PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+L1I WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+L1I PREFETCH  REQUESTED:          0  ISSUED:          0  USEFUL:          0  USELESS:          0
+L2C TOTAL     ACCESS:     249818  HIT:     227123  MISS:      22695
+L2C LOAD      ACCESS:     219107  HIT:     198400  MISS:      20707
+L2C RFO       ACCESS:      14438  HIT:      12455  MISS:       1983
+L2C PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+L2C WRITEBACK ACCESS:      16273  HIT:      16268  MISS:          5
+L2C PREFETCH  REQUESTED:          0  ISSUED:          0  USEFUL:          0  USELESS:          0
+LLC TOTAL     ACCESS:      24523  HIT:      13617  MISS:      10906
+LLC LOAD      ACCESS:      20707  HIT:      11405  MISS:       9302
+LLC RFO       ACCESS:       1922  HIT:        619  MISS:       1303
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1894  HIT:       1593  MISS:        301
+LLC PREFETCH  REQUESTED:          0  ISSUED:          0  USEFUL:          0  USELESS:          0
+Major fault: 0 Minor fault: 326
+Pilot full-set victim calls (including warmup): 5281, valid-line replacements: 5281
+
+DRAM Statistics
+ CHANNEL 0
+ RQ ROW_BUFFER_HIT:       4317  ROW_BUFFER_MISS:       6285
+ DBUS_CONGESTED:       3993
+ WQ ROW_BUFFER_HIT:        180  ROW_BUFFER_MISS:        463  FULL:          0
+
+ AVG_CONGESTED_CYCLE: 12
+Round05 choices=5281 opened=5281 resolved=2114 multi=616 changed=2461 censored=0 expired=1491 victimFirst=877 allFirst=1237 clipped=1438 scans=36188 writes=8406 pairVictim=1763 pairAlt=2440 pairCensor=6241 pairExpire=1916 transferAbs=33624 tests=2645 swaps=155 trained=4203 saturated=421 fallback=0 bytes=1351776
+Round06 probes=5281 commits=5281 committedDirty=671 offers=743 accept=150 reject=593 pressureSum=119495 q0=459 q1=2192 q2=2622 q3=8 fullPressure=0 regretUpdates=0 regretPlus=0 regretMinus=0 censored=0 sameNominee=4460 noClean=0 bytes=1351776
+Round06 credit0=0
+Round06 credit1=0
+Round06 credit2=0
+Round06 credit3=0
+Round06 credit4=0
+Round06 credit5=0
+Round06 credit6=0
+Round06 credit7=0
+Round08 trialMode=0 trialSeed=900013 trialStart=0 trialEnd=0 trialLive=0 trialReturn=0 trialQ=0 trialAdjust=0 trialOverride=0 dirtyTrial=0 cleanTrial=0 dirtyComplete=0 cleanComplete=0 trialSuppressed=0 bytes=1351776
+Round08 n0_0=0 q0_0=0 d0_0=0
+Round08 n0_1=0 q0_1=0 d0_1=0
+Round08 n1_0=0 q1_0=0 d1_0=0
+Round08 n1_1=0 q1_1=0 d1_1=0
+Round08 n2_0=0 q2_0=0 d2_0=0
+Round08 n2_1=0 q2_1=0 d2_1=0
+Round08 n3_0=0 q3_0=0 d3_0=0
+Round08 n3_1=0 q3_1=0 d3_1=0
+Round08 n4_0=0 q4_0=0 d4_0=0
+Round08 n4_1=0 q4_1=0 d4_1=0
+Round08 n5_0=0 q5_0=0 d5_0=0
+Round08 n5_1=0 q5_1=0 d5_1=0
+Round08 n6_0=0 q6_0=0 d6_0=0
+Round08 n6_1=0 q6_1=0 d6_1=0
+Round08 n7_0=0 q7_0=0 d7_0=0
+Round08 n7_1=0 q7_1=0 d7_1=0
+Round09 lifeMode=3 lifeWeight=16 lifeSeed=910023 lifeIntervals=5281 lifeSampled=1269 lifeObservations=20304 lifePositives=1796 lifeUpdates=19899 lifePredict=5281 lifeNonneutral=5093 bytes=1351776
+Round09 lifeAge0=1269 lifePositiveAge0=27
+Round09 lifeAge1=2010 lifePositiveAge1=63
+Round09 lifeAge2=3738 lifePositiveAge2=292
+Round09 lifeAge3=13287 lifePositiveAge3=1414
+Round07 ticketOpened=0 ticketSkipped=0 ticketOverflow=0 ticketExpired=0 ticketRetainedEvicted=0 ticketReinserted=0 ticketGeneration=0 ticketScans=0 ticketLive=0 probationNoCold=0 horizon=1 sample=1 bytes=1351776

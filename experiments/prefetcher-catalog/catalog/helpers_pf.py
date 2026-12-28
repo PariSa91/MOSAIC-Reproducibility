@@ -21,6 +21,7 @@ def pline(l):
     for a,b in [('\x01','$\\gets$'),('\x02','$\\neq$'),('\x03','$\\leq$'),('\x04','$\\geq$'),('\x05','$=$'),('\x06','{\\small$+\\!+$}'),('\x07','{\\small$-\\!-$}'),('\x08','$\\gg$'),('\x0e','$\\ll$'),('\x0f','\\,$\\cdot$\\,')]: t=t.replace(a,b)
     t=re.sub(KW,r'\\textbf{\1}',t)
     t=t.encode('ascii','ignore').decode()
+    t=re.sub(r'(?<=[A-Za-z0-9\)])\+(?=[A-Za-z0-9\(])',r'+\\allowbreak ',t)
     c=('\\quad{\\color{black!60}$\\triangleright$\\,'+esc(com)+'}') if com else ''
     return ind,t+c
 def wrapb(items,bold_event=True):

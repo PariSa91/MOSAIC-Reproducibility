@@ -86,8 +86,9 @@ def diagram(spec):
         sty='cst'+(',cnov' if nov else '')+('' if live else ',cdead')
         scope={'table':'indexed table','history':'history','global':'registers'}.get(s['kind'],s['kind'])
         name=f"\\textbf{{{esc(s['name'])}}} ({scope})"
-        fields=' $\\cdot$ '.join(esc(f) for f in s.get('fields',[])) or '--'
-        foot=esc(s.get('size') or '')+((' ; index: '+esc(s['index'])) if s.get('index') else '')
+        brk=lambda z: z.replace('/','/\\allowbreak ').replace('+','+\\allowbreak ').replace(')(',')\\allowbreak (')
+        fields=' $\\cdot$ '.join(brk(esc(f)) for f in s.get('fields',[])) or '--'
+        foot=brk(esc(s.get('size') or '')+((' ; index: '+esc(s['index'])) if s.get('index') else ''))
         if s['kind']=='table':
             body=("rectangle split,rectangle split parts=5,rectangle split part fill={white,white,black!16,white,white},rectangle split empty part height=1.1mm")
             txt=f"{name}\\nodepart{{two}}\\nodepart{{three}}{fields}\\nodepart{{four}}\\nodepart{{five}}{{\\cfoot {foot}}}"

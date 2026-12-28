@@ -91,10 +91,10 @@ def diagram(spec):
         foot=brk(esc(s.get('size') or '')+((' ; index: '+esc(s['index'])) if s.get('index') else ''))
         if s['kind']=='table':
             body=("rectangle split,rectangle split parts=5,rectangle split part fill={white,white,black!16,white,white},rectangle split empty part height=1.1mm")
-            txt=f"{name}\\nodepart{{two}}\\nodepart{{three}}{fields}\\nodepart{{four}}\\nodepart{{five}}{{\\cfoot {foot}}}"
+            txt=f"{name}\\nodepart{{two}}\\nodepart{{three}}\\hyphenchar\\font=-1 {fields}\\nodepart{{four}}\\nodepart{{five}}{{\\cfoot {foot}}}"
         else:
             body=("rectangle split,rectangle split parts=3,rectangle split part fill={white,black!7,white}")
-            txt=f"{name}\\nodepart{{two}}{fields}\\nodepart{{three}}{{\\cfoot {foot}}}"
+            txt=f"{name}\\nodepart{{two}}\\hyphenchar\\font=-1 {fields}\\nodepart{{three}}{{\\cfoot {foot}}}"
         T.append(f"\\node[{sty},{body},anchor=north,text width={cw-0.35:.2f}cm,align=center] (s{i}) at ([yshift=-4.3mm]{x:.2f},0|-U.south) {{{txt}}};")
         if s.get('update'): T.append(f"\\draw[car{'' if live else ',cdeadar'}] (u{i}.south) -- (s{i}.north);")
         sn.append(f"(s{i})")

@@ -1,0 +1,9 @@
+# L1D baseline runs
+
+Three independent chains per method, 25 proposals each. The 225 proposals all compiled and scored after three compilation repairs (topk_r0:6, replay_r2:7, got_r0:12; zero-based). Every inert entry remained in the archive and participated in ranking. All 25 entries of replay_r2 were inert. No chain was dropped or restarted.
+
+Final kit harness SHA256 4af7666637b873ad6a746bd1007c14b52af6c9ad3c0c92e6805214d25f5b8708. The converted stream SHA256 was 10f1e5c19c623fbdb8cccc5f955bd2e204e4befffc168c406e4dc007d3c53b51. The evaluator used 2M warm-up and 6M measured instructions. Only the fixed reference diagnostics and parent results for the same search window entered prompts. No panel or reviewer was used.
+
+The entry point base/loop_pf.js is an async tool-cell body with LIMIT set by its caller (elapsed seconds per cell, not a search stopping rule). A new cell continues from disk and reuses saved responses. The only interruption besides planned timing boundaries was cell 317, at 103 logged proposals. Four saved, unsubmitted responses were submitted on continuation. Four outstanding requests (got r0/r1/r2 and replay r1, iteration 11) had no saved response; their identical requests were reissued. Whether their original model calls completed is unknown. No measured code was resampled. There are 228 saved generation/repair responses with requests and all three compiler diagnostics. This count is not a claim about unobservable transport attempts.
+
+Extract the three run archives and source archive under the final kit root. Run python3 base/audit_pf.py to check the method schedules, parent rankings, archives, SHA prefixes, generated code and prompts against all 225 rows. This rebuilds base/summary.csv without simulation or model calls. Model IPC gain is percent over the IP-stride reference; it is not ChampSim IPC. No binaries or stream are included.

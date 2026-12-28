@@ -1,0 +1,121 @@
+{
+ "id": "F001",
+ "title": "Per-PC stride with usefulness, lateness feedback",
+ "family": "PC stride",
+ "summary": "A 256-entry PC table keeps last line, stride, 2-bit confidence, degree and lead per PC. A tracking table follows each issued line through outstanding, resident, used or late states; an L1 shadow detects evictions. Once a stride repeats, lines at stride x lead..lead+degree-1 within the page are requested into L1D.",
+ "novel_element": "Lead distance starts at 1 and rises by one per two late demands, up to 4, and never decreases while the PC entry lives.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "256 entries x 192 bits",
+   "index": "ip mod 256, full ip tag",
+   "fields": [
+    "last line, stride (32b)",
+    "conf (2b), degree (1..8)",
+    "lead (1..4), outcome counters"
+   ],
+   "update": [
+    "every load: retrain stride and confidence, set last line",
+    "first use of prefetched line: count useful outcome",
+    "eviction: unused prefetch counts useless outcome"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Line tracking table",
+   "kind": "table",
+   "size": "512 sets x 2 ways x 85 bits",
+   "index": "hash(line) bits 55..63",
+   "fields": [
+    "line",
+    "owner slot, generation",
+    "state (0..4)"
+   ],
+   "update": [
+    "every load: issued lines allocated with state outstanding",
+    "load miss: outstanding line marked late, owner late count++",
+    "prefetch fill: outstanding or late becomes resident"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "L1 shadow tags",
+   "kind": "table",
+   "size": "768 entries x 59 bits",
+   "index": "fill set and way",
+   "fields": [
+    "line",
+    "valid"
+   ],
+   "update": [
+    "fill: record line, retire overwritten line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "new or mismatched PC entry: reset entry, request nothing",
+  "if delta repeats stride (conf >= 2), walk d = lead..lead+degree-1",
+  "target line + stride x d; stop at the 4 KiB page boundary",
+  "skip targets in L1 shadow or tracked; stop when a request is refused"
+ ],
+ "throttle": "every 16 outcomes: degree-- if at most 4 were useful",
+ "degree": "up to 8 lines, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "pc[256]: tag, last, stride, conf, degree, lead, outc, useful, late; trk[512][2]; sh[768]",
+  "operate": [
+   "t <- trk_find(line)",
+   "if t != null and useful_prefetch and t.state != 3 then",
+   "  outcome(t.owner, true); t.state <- 3",
+   "else if t != null and t.state == 1 then",
+   "  if hit then t.state <- 0",
+   "  else late_event(t.owner); t.state <- 4 // lead++ every 2 late",
+   "e <- pc[ip mod 256]",
+   "if e.tag != ip then",
+   "  reset(e, line); e.degree <- 2; e.lead <- 1; return",
+   "d <- line - e.last",
+   "if d != 0 and d == e.stride then e.conf <- min(3, e.conf + 1)",
+   "else if d != 0 then e.stride <- d; e.conf <- 1",
+   "if d != 0 and e.conf >= 2 then",
+   "  for k in e.lead .. e.lead + e.degree - 1 do",
+   "    x <- line + e.stride * k; stop if page(x) != page(line)",
+   "    if sh_has(x) or trk_find(x) != null then continue",
+   "    if prefetch(x, L1) == 0 then break; trk_add(x, state 1)",
+   "e.last <- line"
+  ],
+  "fill": [
+   "old <- sh[set][way]",
+   "if old.valid and old.line != line then retire(old.line)",
+   "else if not old.valid and evicted_addr != 0 then retire(evicted)",
+   "sh[set][way] <- line",
+   "t <- trk_find(line)",
+   "if t != null and prefetch and t.state in (1, 4) then t.state <- 2",
+   "else if t != null and not prefetch then t.state <- 0",
+   "retire(x): if trk state 2 then outcome(owner, false); state 0"
+  ]
+ },
+ "storage_bits": 182016,
+ "storage_note": "PC 256x192, tracking 1024x85, 512 replace bits, shadow 768x59; line fields 58 bits.",
+ "inert": [
+  "The < 255 caps on outcomes, useful and late never bind; outcomes and useful reset at 16, late resets at 2."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

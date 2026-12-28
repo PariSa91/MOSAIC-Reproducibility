@@ -1,0 +1,145 @@
+{
+ "id": "F082",
+ "title": "Recurrence deadlines plus XOR and stride",
+ "family": "hybrid/classifier",
+ "summary": "Per-page offset intervals generate one due target, not two: the second scan boosts the first winner. A repeated PC XOR mask independently proposes the previous distinct line if due. A separate repeated-stride path tries up to twelve same-page lines; useful demand and unused evictions train page scores.",
+ "novel_element": "An offset becomes due up to 32 load observations before its smoothed recurrence interval. The same timing test gates XOR targets even on other pages.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Page intervals",
+   "kind": "table",
+   "size": "12 buckets x 2 x 3925 bits",
+   "index": "hash(page) mod 12",
+   "fields": [
+    "tag, time and valid",
+    "64 times and gaps",
+    "64 evidence, good, bad"
+   ],
+   "update": [
+    "every load: smooth gap, count evidence and score matching requests",
+    "eviction: increase bad for unused prefetched offset"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC transforms",
+   "kind": "table",
+   "size": "128 entries x 253 bits",
+   "index": "hash(PC) mod 128",
+   "fields": [
+    "PC, last and flags",
+    "stride and XOR mask",
+    "support and utility"
+   ],
+   "update": [
+    "every load: changed lines reinforce matches to 15, restart mismatches at 1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracking",
+   "kind": "table",
+   "size": "64 buckets x 2 x 100 bits plus 32-bit clock",
+   "index": "multiplicative line hash",
+   "fields": [
+    "line and timestamp",
+    "valid and accepted",
+    "owner and XOR flag"
+   ],
+   "update": [
+    "every load: record attempts, expire after 512 accepted or 8 refused loads",
+    "eviction: clear matching request"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Resident tracking",
+   "kind": "table",
+   "size": "64 x 12 x 61 bits",
+   "index": "set and way",
+   "fields": [
+    "line and valid",
+    "prefetch and used"
+   ],
+   "update": [
+    "first use of prefetched line: mark used",
+    "fill: replace resident slot and reset used flag"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "exclude current, resident and tracked lines; choose best due offset, counting its boosted second vote",
+  "add due XOR target at support >= 2; merge coincident votes, rank by score",
+  "try eligible winners in descending order, L1 at score >= 16, L2 otherwise",
+  "independently try twelve same-page stride multiples in L1 at stride support >= 2"
+ ],
+ "throttle": "Filter residents and live requests; record refusals for eight loads without stopping.",
+ "degree": "13 attempts, 8 accepted, L1D or L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "Load clock t. Due requires evidence >= 2 and elapsed + 32 >= gap; missing time or gap requires 3.",
+  "operate": [
+   "t++; r <- lookupAndRemove(x,512,8)",
+   "if r exists then",
+   "  if useful then raiseGoodAndXorOwnerUtilityTo15(r)",
+   "  else if r.accepted then raiseBadTo15AndLowerXorUtilityTo0(r)",
+   "markUsefulResident(x); p <- getPageLRU(x)",
+   "for other due untracked nonresident offsets in p do",
+   "  bonus <- choose(gap == 0,0,min(32,32 - max(0,gap - elapsed)))",
+   "  v <- 3 * evidence + 2 * good - 3 * bad + bonus",
+   "if any then addFirstMaximumWithScore(2 * max(v) + 384)",
+   "updatePCTransformsOnChange(PC,x,1,15) // initial utility 4",
+   "y <- x xor mask; if xorSupport >= 2 and due(y) then",
+   "  mergeVote(y,4 * xorSupport + 2 * utility + 2 * E[y] - 2 * B[y],10)",
+   "for eligible y by descending score do",
+   "  record(y,prefetch(y,choose(score[y] >= 16,L1,L2)),owner,xorVote)",
+   "if strideSupport >= 2 then",
+   "  for eligible y in samePageMultiples(x,stride,12) do",
+   "    record(y,prefetch(y,L1),owner,false)",
+   "saveLast(x); trainGap(x,t,65535,3,1,4); E[x] <- min(15,E[x] + 1)"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  e <- evicted_addr >> 6",
+   "  if unusedPrefetchedResident(set,e) and pageTracked(e) then",
+   "    B[e] <- min(15,B[e] + 1)",
+   "  removeResidentAndRequest(e)",
+   "install(set,way,addr >> 6,prefetchFill,false)"
+  ]
+ },
+ "storage_bits": 186264,
+ "storage_note": "52-bit pages, 58-bit lines and masks, 59-bit strides, persistent four-bit counters, 32-bit timestamps, packed flags.",
+ "inert": [
+  "PC transforms train only on changed lines, so zero stride and zero mask branches cannot run. Support thresholds imply nonzero transforms.",
+  "Stride support above two cannot change issuance. Negative stride-target rejection duplicates the page boundary test.",
+  "Request insertion repeats expiration and matching checks after lookup has already excluded live matches and removed expired entries.",
+  "Valid fill coordinates pass the bounds guard. The request bucket mask already covers the entire shifted result.",
+  "Resident flags cleared for the evicted line are overwritten by installation in the same slot.",
+  "The three self-assignments do nothing. At most two unique candidates reach the eight-entry buffer or three-iteration issue loop.",
+  "All candidates have page support. The merge bonus cannot change placement or order because the boosted page winner already dominates.",
+  "The issue helper repeats resident and request checks for ranked targets; its return value is ignored on both paths.",
+  "Owner indices always fit the PC table. The page winner always clears the L1 threshold.",
+  "The best-score initializer is below every possible page score. Closeness is already bounded by 32 for normal due intervals."
+ ],
+ "bugs": [
+  "The second pass treats the exclusion bit as 128 extra observations, selecting the same target and adding its inflated score.",
+  "XOR feedback indexes the saved owner without checking its PC tag, so an intervening table replacement redirects utility updates."
+ ],
+ "confidence": "high"
+}

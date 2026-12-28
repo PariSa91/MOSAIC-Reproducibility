@@ -1,0 +1,140 @@
+{
+ "id": "F044",
+ "title": "Rank-Context Return and PC Stride Prefetcher",
+ "family": "hybrid/classifier",
+ "summary": "A per-set quantized-LRU rank-history predictor (64x16 evicted-line records plus 64x12 shadow L1D) issues 1 L1D prefetch when an evicted line's return signature matches the set's 6-event rank history. Whenever that path does not issue, a 1024-entry PC stride fallback issues 2 to 6 same-page L1D lines scaled by per-PC useful/evicted quality.",
+ "novel_element": "Predicts returning evicted lines per cache set from a 12-bit signature of the last six quantized shadow-LRU access ranks, falling back to quality-scaled PC stride.",
+ "inputs": [
+  "PC",
+  "line address",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "shadow L1D ways",
+   "kind": "table",
+   "size": "768 entries x 189 bits + 64 x 15b",
+   "index": "L1 set (64 sets x 12 ways)",
+   "fields": [
+    "line (58b), last_use (64b)",
+    "source_ip (64b), prefetch/stride flags",
+    "per-set rank sig (12b), depth (3b)"
+   ],
+   "update": [
+    "every load: compute LRU rank, shift 2-bit code into set signature",
+    "fill: install line with source metadata; penalize unused stride eviction"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "eviction return table",
+   "kind": "table",
+   "size": "1,024 entries x 142 bits",
+   "index": "L1 set (64 sets x 16 entries)",
+   "fields": [
+    "line (58b), last_event (64b)",
+    "context (12b), confidence (3b)",
+    "return/context flags (5b)"
+   ],
+   "update": [
+    "eviction: record evicted_addr line awaiting return; penalize unused context fill",
+    "load miss: train return context and confidence on awaiting record",
+    "first use of prefetched line: increment context confidence"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "1,024 entries x 189 bits",
+   "index": "PC mod 1024",
+   "fields": [
+    "tag (64b), last_line (58b), stride (59b)",
+    "stable (3b), quality (4b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "every load: update stride and stable when context path silent",
+    "first use of prefetched line: quality += 1 (cap 8)",
+    "eviction: quality -= 1 (floor 0) on unused stride fill"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "pending request list",
+   "kind": "history",
+   "size": "512 entries x 188 bits + 64b clock",
+   "index": null,
+   "fields": [
+    "line (58b), last_event (64b)",
+    "source_ip (64b)",
+    "valid (1b), stride_source (1b)"
+   ],
+   "update": [
+    "every load: insert accepted prefetch; expire after 65536 events",
+    "fill: transfer source_ip/stride_source to shadow way and clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Shift quantized shadow-LRU rank (0..3) into set signature; train return record on miss.",
+  "If set depth >= 6, issue highest-confidence record matching signature (conf >= 2) to L1.",
+  "If context path did not issue, update PC stride table and require stable >= 2.",
+  "Issue 2 + quality/2 (2 to 6) same-page stride lines to L1, skipping resident/pending."
+ ],
+ "throttle": "Stride degree drops toward 2 as unused stride evictions lower per-PC quality.",
+ "degree": "1 context or up to 6 stride, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "records[64][16]; ways[64][12]; sig[64]; depth[64]; ip[1024]; pend[512]; ev",
+  "operate": [
+   "ev++ ; line <- addr >> 6 ; set <- line % 64 ; w <- find_way(set, line)",
+   "rank <- access_rank(set, w) if cache_hit and w >= 0 else 12",
+   "shift quant(rank) into sig[set] (12b) ; depth[set] <- min(depth[set]+1, 6)",
+   "if cache_hit and w >= 0 then",
+   "  ways[set][w].last_use <- ev",
+   "  if useful_prefetch then credit context record (+1) or stride IP (+1)",
+   "else train_return(set, line) // update awaiting record context and conf",
+   "if depth[set] >= 6 and best matching record (conf>=2, age<=65536) exists then",
+   "  if not resident and not pending and prefetch(r.line, L1) then",
+   "    record pending ; r.ctx_req <- true ; return",
+   "e <- ip_table[ip % 1024]",
+   "if miss then init e(quality <- 2) ; return",
+   "delta <- line - e.last_line",
+   "if delta != 0 and delta == e.stride then",
+   "  e.stable <- min(e.stable + 1, 7)",
+   "  if e.stable >= 2 then issue 2 + e.quality/2 same-page stride lines to L1",
+   "else if delta != 0 then e.stride <- delta ; e.stable <- 0",
+   "e.last_line <- line"
+  ],
+  "fill": [
+   "ev++ ; line <- addr >> 6",
+   "if ways[set][way] valid and unused stride prefetch then adjust_ip(src, -1)",
+   "if evicted_addr != 0 then note_eviction(set, evicted_addr >> 6)",
+   "pop pending(line) to recover stride_source and source_ip",
+   "if record(set, line) has ctx_req then ctx_req <- false ; ctx_pf <- true",
+   "ways[set][way] <- (line, ev, prefetch, stride_source, source_ip)"
+  ]
+ },
+ "storage_bits": 581376,
+ "storage_note": "1024x142b records + 768x189b ways + 64x15b sigs + 1024x189b IP + 512x188b pending + 64b clock.",
+ "inert": [
+  "Guard r.confidence > 0 in train_return's else-if branch is always true because r.confidence == 0 is handled first.",
+  "Bounds/valid guard in access_rank is always false because callers only invoke it with a valid way from find_way."
+ ],
+ "bugs": [
+  "pf_fill sets context_prefetched=true when context_request_issued is set without checking prefetch != 0, mislabeling racing demand fills."
+ ],
+ "confidence": "high"
+}

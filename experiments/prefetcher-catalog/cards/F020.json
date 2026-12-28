@@ -1,0 +1,132 @@
+{
+ "id": "F020",
+ "title": "PC Delta-Context and Stride Prefetcher",
+ "family": "delta correlation",
+ "summary": "A 256-entry PC table keeps two recent deltas, a stride, and a 4-bit utility score, backed by 256-entry 1-delta and 2-delta tables, a 256-entry prefetch tracker, and a 128-entry demand filter. Predictions chain recursively up to horizon 7 (at most 4 accepted), prioritizing 2-delta context, 1-delta, then stride, staging near lines to L1 and farther ones to L2.",
+ "novel_element": "Direct per-PC 2-delta and 1-delta tables with stride fallback chain recursive predictions while per-PC utility and strength jointly scale L1 degree and L2 horizon.",
+ "inputs": [
+  "PC",
+  "line address",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC history table",
+   "kind": "table",
+   "size": "256 entries x 174 bits",
+   "index": "hash(PC) & 255",
+   "fields": [
+    "ip, last line, stride (14b), conf (3b)",
+    "older/last delta (20b), hist_cnt (2b)",
+    "utility (4b), gen (8b), valid (1b)"
+   ],
+   "update": [
+    "every load: update stride and 2-delta history",
+    "first use of prefetched line: add +2 (tracked) or +1 to utility",
+    "eviction: subtract 2 from utility on unused L1 prefetch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "delta context tables",
+   "kind": "table",
+   "size": "256x88b 1-delta + 256x98b 2-delta",
+   "index": "hash(PC, prev) & 255; hash(PC, older, prev) & 255",
+   "fields": [
+    "ip tag (64b), key delta(s) (10-20b)",
+    "next delta (10b)",
+    "confidence (3b), valid (1b)"
+   ],
+   "update": [
+    "every load: train next delta for abs(delta) <= 256"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "prefetch tracker",
+   "kind": "table",
+   "size": "256 entries x 109 bits",
+   "index": "hash(line) & 63 (64 sets x 4 ways)",
+   "fields": [
+    "line (58b), stamp (32b)",
+    "owner (8b), gen (8b)",
+    "state (2b), fill_l1 (1b)"
+   ],
+   "update": [
+    "every load: score useful hit and mark demand seen (state 3)",
+    "fill: mark L1 prefetch resident (2) or demand race (3)",
+    "eviction: penalize state-2 entry and clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "recent demand filter",
+   "kind": "table",
+   "size": "128 entries x 91 bits + 32b stamp",
+   "index": "hash(line) & 127",
+   "fields": [
+    "line (58b), stamp (32b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "every load: record line with operate_stamp (48-load window)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Train 1-delta, 2-delta (for abs(delta) <= 256), and stride predictors on non-zero delta.",
+  "Pick next delta from 2-delta, else 1-delta, else stride (each requiring conf >= 2).",
+  "Set l1_degree (1..3) and horizon (1..7) from utility and first prediction strength.",
+  "Recursively predict within page up to horizon (max 4 accepted); L1 for d <= l1_degree."
+ ],
+ "throttle": "Caps at 1 L1 prefetch when utility < 9 or strength < 3.",
+ "degree": "up to 4 accepted (horizon 7), L1D/L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[256]; delta1[256]; delta2[256]; track[64][4]; recent[128]; stamp",
+  "operate": [
+   "stamp++ ; line <- addr >> 6 ; note_demand(line, useful_prefetch, pc_idx(ip))",
+   "e <- pc[pc_idx(ip)]",
+   "if not e.valid or e.ip != ip then init e(utility <- 8, gen++) ; return",
+   "delta <- line - e.last",
+   "if abs(delta) <= 4096 and delta != 0 then",
+   "  if abs(delta) <= 256 then train delta1, delta2 ; shift e.older, e.last_d",
+   "  else e.hist_cnt <- 0",
+   "  update e.stride and e.sconf (0..7) from delta",
+   "  if predict(ip, e.older, e.last_d, e.stride, str) then",
+   "    l1_d <- 1 + (e.util>=10 and str>=3) + (e.util>=13 and str>=5)",
+   "    hor <- min(7, l1_d + 2*(e.util>=9 and str>=3) + 2*(e.util>=13 and str>=5))",
+   "    tgt <- line ; acc <- 0",
+   "    for d <- 1 to hor while acc < 4 do",
+   "      if not predict(ip, older, prev, e.stride, pred) then break",
+   "      if (tgt + pred) leaves page then break else tgt <- tgt + pred ; shift",
+   "      if recent(tgt, 48) or tracked(tgt) then continue",
+   "      if not prefetch(tgt, L1 if d<=l1_d else L2) then break",
+   "      track(tgt) ; acc++"
+  ],
+  "fill": [
+   "if evicted_addr != 0 and track has evicted_line then",
+   "  if t.state == 2 then adjust_utility(t.owner, t.gen, -2)",
+   "  t.state <- 0",
+   "t <- find_tracked(addr >> 6)",
+   "if t != null and prefetch and t.state == 1 and t.fill_l1 then t.state <- 2",
+   "else if t != null and not prefetch and t.state == 1 then",
+   "  t.state <- 3 ; t.stamp <- stamp"
+  ]
+ },
+ "storage_bits": 131744,
+ "storage_note": "256x174b PC + 256x88b 1-delta + 256x98b 2-delta + 256x109b tracker + 128x91b recent + 32b stamp.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

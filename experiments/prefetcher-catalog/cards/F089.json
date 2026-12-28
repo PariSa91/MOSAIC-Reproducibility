@@ -1,0 +1,134 @@
+{
+ "id": "F089",
+ "title": "Page-Footprint, PC-XOR, and PC-Stride Hybrid",
+ "family": "hybrid/classifier",
+ "summary": "Runs three predictors on every load: a 96-entry page-evidence footprint table (up to 2 candidates), a 256-entry PC-XOR predictor (up to 1 candidate), and an unconditional degree-6 same-page PC-stride prefetcher. The 8x64 offset-transition matrix generates no targets and only reweights the 3-to-2 ranking between page-footprint and PC-XOR candidates, while PC stride issues up to 6 L1D lines directly.",
+ "novel_element": "Weights joint ranking of page-evidence and PC-XOR candidates by an 8x64 coarse-offset-group transition matrix, and zeroes page evidence when an unused prefetched line is evicted.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Offset transition matrix",
+   "kind": "table",
+   "size": "8 groups x 64 offsets x 4 bits",
+   "index": "[last_offset >> 3][offset]",
+   "fields": [
+    "transition count (4b)"
+   ],
+   "update": [
+    "every load with group change: inc count (max 15)",
+    "every 128 loads: halve all 512 counters"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page evidence table",
+   "kind": "table",
+   "size": "48 buckets x 2 ways x 345 bits",
+   "index": "mix32(page_tag) % 48",
+   "fields": [
+    "tag(52b)+touched(32b)+v(1b)",
+    "evidence[64] (4b each)",
+    "decay_count (4b)"
+   ],
+   "update": [
+    "every load: inc evidence[offset] (max 15); halve all every 16 loads",
+    "unused prefetch eviction: zero evidence[evicted_offset]"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride & XOR table",
+   "kind": "table",
+   "size": "256 entries x 254 bits",
+   "index": "mix32(ip) & 255",
+   "fields": [
+    "tag(64b)+last_line(58b)",
+    "stride(64b)+support(4b)",
+    "xor_mask(58b)+support(4b)"
+   ],
+   "update": [
+    "every load: update stride and xor_mask with 4b support counters"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Shadow L1D & requests",
+   "kind": "table",
+   "size": "768 ways x 61b + 256 reqs x 92b",
+   "index": "line & 63 (ways); hash(line) & 127 (reqs)",
+   "fields": [
+    "res line/v/pf/used (61b)",
+    "req line/stamp/v/acc (92b)"
+   ],
+   "update": [
+    "load: clear matching req; mark resident_used on useful_prefetch",
+    "fill: clear evicted req/way, invalidate unused pf evidence, install line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Update 8x64 offset_transition, page_table evidence, and PC stride and XOR support counters",
+  "Gather top 2 page offsets (evidence >= 3) and 1 PC-XOR target (support >= 3), scored with 2*offset_transition",
+  "Merge matching targets (+8 score, force L1D), then issue top 2 non-resident, non-requested lines (L1D if evidence>=6)",
+  "Unconditionally run PC stride: if stride_support >= 2, issue up to 6 same-page lines to L1D"
+ ],
+ "throttle": "Skips resident lines and active requests (512-load accepted, 8-load refused cooldown)",
+ "degree": "up to 8 lines (2 joint + 6 stride)",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[256]; pages[96]; reqs[256]; res[64][12]; trans[8][64]; last_grp; clk",
+  "operate": [
+   "clk++; line <- addr >> 6; page <- line >> 6; off <- line & 63; grp <- off >> 3",
+   "if have_last_grp and last_grp != grp then inc_sat15(trans[last_grp][off])",
+   "last_grp <- grp; every 128 loads halve all trans[][]",
+   "clear_request(line); if useful_prefetch then mark_resident_used(line)",
+   "p <- get_page(page); train_page_offset(p, off) // halve every 16 page loads",
+   "cands <- top 2 off in p (ev >= 3); s <- 2*ev + 2*trans[grp][off]; l1 <- ev >= 6",
+   "update_pc_stride_and_xor(ip, line)",
+   "if pc.xor_sup >= 3 and pc.xor_mask != 0 then",
+   "  t <- line ^ pc.xor_mask; tp <- find_page(t >> 6); tev <- (tp ? tp.ev[t&63] : 0)",
+   "  s <- 4 + pc.xor_sup + (tev >= 3 ? 3*tev : 0) + 2*trans[grp][t&63]",
+   "  add_or_merge(cands, t, s, l1=(tev >= 6)) // merge adds +8 and forces l1=1",
+   "for 2 passes do",
+   "  pick best non-res, non-req c in cands; issue_prefetch(c.line, c.l1 ? L1 : L2)",
+   "if pc.stride_sup >= 2 and pc.stride != 0 then",
+   "  for d in 1..6 do",
+   "    t <- line + pc.stride * d; if t < 0 or (t >> 6) != page then break",
+   "    issue_prefetch(t, L1)",
+   "pc.last_line <- line"
+  ],
+  "fill": [
+   "line <- addr >> 6; if invalid(set, way) then return",
+   "if evicted_addr != 0 then",
+   "  old <- evicted_addr >> 6",
+   "  if old in res[set] and res.pf and not res.used then zero_page_evidence(old)",
+   "  clear_resident(set, old); clear_request(old)",
+   "res[set][way] <- (line, valid=1, pf=(prefetch != 0), used=0)",
+   "clear_request(line)"
+  ]
+ },
+ "storage_bits": 170635,
+ "storage_note": "65k pc + 33k pages + 24k reqs + 47k shadow + 2k trans + 43b globals.",
+ "inert": [
+  "cohort_added is incremented and cast to void without being read.",
+  "add_candidate cap (count >= 8) never binds because at most 3 candidates are added per load.",
+  "target != line check at line 321 is always true because pc.xor_mask != 0 is already verified."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

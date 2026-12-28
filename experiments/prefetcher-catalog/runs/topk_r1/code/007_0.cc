@@ -1,0 +1,232 @@
+#include "pf_api.h"
+
+namespace {
+constexpr int PC_ENTRIES = 1024;
+constexpr int SETS = 64;
+constexpr int WAYS = 12;
+constexpr int PENDING_ENTRIES = 1024;
+constexpr uint32_t PENDING_TTL = 2048;
+constexpr uint16_t NO_OWNER = 0xffff;
+
+struct PcEntry {
+  uint64_t tag;
+  uint64_t last_line;
+  int64_t stride;
+  int8_t utility;
+  uint16_t generation;
+  uint8_t confidence;
+  uint8_t valid;
+};
+
+struct ResidentEntry {
+  uint64_t line;
+  uint16_t owner;
+  uint16_t generation;
+  uint8_t valid;
+  uint8_t prefetched;
+  uint8_t used;
+};
+
+struct PendingEntry {
+  uint64_t line;
+  uint32_t age;
+  uint16_t owner;
+  uint16_t generation;
+  uint8_t valid;
+};
+
+PcEntry pc_table[PC_ENTRIES];
+ResidentEntry residents[SETS][WAYS];
+PendingEntry pending[PENDING_ENTRIES];
+uint32_t operate_age;
+
+int pc_index(uint64_t ip) {
+  return static_cast<int>(ip % PC_ENTRIES);
+}
+
+int degree_for(const PcEntry &e) {
+  if (e.utility <= -4) return 2;
+  if (e.utility >= 4) return 5;
+  return 3;
+}
+
+void adjust_utility(uint16_t index, uint16_t generation, int delta) {
+  if (index >= PC_ENTRIES) return;
+  PcEntry &e = pc_table[index];
+  if (!e.valid || e.generation != generation) return;
+  int value = static_cast<int>(e.utility) + delta;
+  if (value > 8) value = 8;
+  if (value < -8) value = -8;
+  e.utility = static_cast<int8_t>(value);
+}
+
+int find_resident(uint64_t line) {
+  const int set = static_cast<int>(line % SETS);
+  for (int way = 0; way < WAYS; ++way)
+    if (residents[set][way].valid && residents[set][way].line == line)
+      return way;
+  return -1;
+}
+
+int find_pending(uint64_t line) {
+  for (int i = 0; i < PENDING_ENTRIES; ++i) {
+    PendingEntry &p = pending[i];
+    if (!p.valid) continue;
+    if (static_cast<uint32_t>(operate_age - p.age) > PENDING_TTL) {
+      p.valid = 0;
+      continue;
+    }
+    if (p.line == line) return i;
+  }
+  return -1;
+}
+
+void remember_pending(uint64_t line, uint16_t owner, uint16_t generation) {
+  int slot = -1;
+  uint32_t oldest = 0;
+  for (int i = 0; i < PENDING_ENTRIES; ++i) {
+    PendingEntry &p = pending[i];
+    if (!p.valid || static_cast<uint32_t>(operate_age - p.age) > PENDING_TTL) {
+      slot = i;
+      break;
+    }
+    const uint32_t age = static_cast<uint32_t>(operate_age - p.age);
+    if (age >= oldest) {
+      oldest = age;
+      slot = i;
+    }
+  }
+  if (slot < 0) return;
+  pending[slot].line = line;
+  pending[slot].age = operate_age;
+  pending[slot].owner = owner;
+  pending[slot].generation = generation;
+  pending[slot].valid = 1;
+}
+
+bool make_target(uint64_t line, int64_t stride, int distance, uint64_t &target) {
+  const int64_t delta = stride * static_cast<int64_t>(distance);
+  if (delta > 0) {
+    const uint64_t amount = static_cast<uint64_t>(delta);
+    if (line > UINT64_MAX - amount) return false;
+    target = line + amount;
+  } else {
+    const uint64_t amount = static_cast<uint64_t>(-delta);
+    if (line < amount) return false;
+    target = line - amount;
+  }
+  return target <= (UINT64_MAX >> 6);
+}
+
+void issue_predictions(const PcEntry &e, int owner, uint64_t line) {
+  const int degree = degree_for(e);
+  for (int d = 1; d <= degree; ++d) {
+    uint64_t target;
+    if (!make_target(line, e.stride, d, target)) break;
+    // Keep predictions within the current physical 4 KiB page.
+    if ((target >> 6) != (line >> 6)) break;
+    if (find_resident(target) >= 0 || find_pending(target) >= 0) continue;
+    if (prefetch_line(target << 6, 1) == 0) break;
+    remember_pending(target, static_cast<uint16_t>(owner), e.generation);
+  }
+}
+
+void penalize_unused(const ResidentEntry &r) {
+  if (r.prefetched && !r.used && r.owner != NO_OWNER)
+    adjust_utility(r.owner, r.generation, -1);
+}
+}
+
+void pf_init() {
+  memset(pc_table, 0, sizeof(pc_table));
+  memset(residents, 0, sizeof(residents));
+  memset(pending, 0, sizeof(pending));
+  operate_age = 0;
+}
+
+void pf_operate(uint64_t addr, uint64_t ip, int cache_hit,
+                int useful_prefetch, int type) {
+  (void)cache_hit;
+  (void)type;
+  ++operate_age;
+  const uint64_t line = addr >> 6;
+
+  if (useful_prefetch) {
+    const int way = find_resident(line);
+    if (way >= 0) {
+      ResidentEntry &r = residents[line % SETS][way];
+      if (r.prefetched && !r.used) {
+        if (r.owner != NO_OWNER) adjust_utility(r.owner, r.generation, 2);
+        r.used = 1;
+      }
+    }
+  }
+
+  const int index = pc_index(ip);
+  PcEntry &e = pc_table[index];
+  if (!e.valid || e.tag != ip) {
+    uint16_t generation = static_cast<uint16_t>(e.generation + 1);
+    if (generation == 0) generation = 1;
+    e.tag = ip;
+    e.last_line = line;
+    e.stride = 0;
+    e.utility = 0;
+    e.generation = generation;
+    e.confidence = 0;
+    e.valid = 1;
+    return;
+  }
+
+  int64_t stride = 0;
+  if (line >= e.last_line) {
+    const uint64_t diff = line - e.last_line;
+    if (diff <= 1024) stride = static_cast<int64_t>(diff);
+  } else {
+    const uint64_t diff = e.last_line - line;
+    if (diff <= 1024) stride = -static_cast<int64_t>(diff);
+  }
+
+  if (stride != 0) {
+    if (stride == e.stride) {
+      if (e.confidence < 3) ++e.confidence;
+    } else {
+      e.stride = stride;
+      e.confidence = 0;
+    }
+  }
+  e.last_line = line;
+
+  // Match the reference trigger: prefetch once the same nonzero stride
+  // has been observed twice consecutively.
+  if (e.confidence >= 1 && e.stride != 0)
+    issue_predictions(e, index, line);
+}
+
+void pf_fill(uint64_t addr, int set, int way, int prefetch,
+             uint64_t evicted_addr) {
+  if (set < 0 || set >= SETS || way < 0 || way >= WAYS) return;
+  const uint64_t line = addr >> 6;
+  ResidentEntry &slot = residents[set][way];
+
+  if (evicted_addr != 0 && slot.valid &&
+      slot.line == (evicted_addr >> 6))
+    penalize_unused(slot);
+
+  uint16_t owner = NO_OWNER;
+  uint16_t generation = 0;
+  const int pending_index = find_pending(line);
+  if (pending_index >= 0) {
+    if (prefetch) {
+      owner = pending[pending_index].owner;
+      generation = pending[pending_index].generation;
+    }
+    pending[pending_index].valid = 0;
+  }
+
+  slot.line = line;
+  slot.owner = owner;
+  slot.generation = generation;
+  slot.valid = 1;
+  slot.prefetched = prefetch ? 1 : 0;
+  slot.used = 0;
+}

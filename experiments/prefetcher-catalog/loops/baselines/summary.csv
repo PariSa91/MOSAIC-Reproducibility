@@ -1,0 +1,10 @@
+method,rep,proposals,compiled,scored,inert,repairs,best_it,best_gain,best_name
+topk,0,25,25,25,0,1,4,5.381348655613327,Adaptive Outcome-Gated Stride Prefetcher
+topk,1,25,25,25,10,0,11,4.8447398334745095,Adaptive Hierarchical Stride Prefetcher v2
+topk,2,25,25,25,1,0,14,4.461237056982603,StridePilot v6: Feedback-Adaptive Residency-Aware Prefetcher
+replay,0,25,25,25,0,0,24,3.3243618738102665,Confidence-Filtered Context and Spatial Prefetcher
+replay,1,25,25,25,1,0,24,6.410663320153187,Context-Delta Prefetcher with Utility-Guided L1/L2 Staging
+replay,2,25,25,25,25,1,19,-22.37840472039806,Usefulness-Gated Lookahead Stride Prefetcher
+got,0,25,25,25,10,1,17,0.2610222825891295,Hybrid Stride and Delta-Correlation Prefetcher
+got,1,25,25,25,6,0,23,8.72480086093681,Feedback-Guided Page Footprint and Stride Prefetcher
+got,2,25,25,25,9,0,14,2.6433135398395313,Feedback-Guided Stride and Page-Footprint Prefetcher

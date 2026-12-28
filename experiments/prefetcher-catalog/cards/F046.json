@@ -1,0 +1,138 @@
+{
+ "id": "F046",
+ "title": "PC stride gated by set-context records",
+ "family": "PC stride",
+ "summary": "Requests that fetch lines come only from a PC stride path: the PC's last nonzero delta, up to 12 steps in the page, all L1D. A per-set table of evicted lines keyed by an LRU-rank context can win priority, but its candidate is always a line already in flight, so it only suppresses the stride path.",
+ "novel_element": "Per-set 18-bit history of mirrored LRU-rank symbols (miss symbol included) associates evicted lines with the context before their return miss.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "IP stride table",
+   "kind": "table",
+   "size": "128 entries x 187 bits",
+   "index": "PC mod 128, full PC tag",
+   "fields": [
+    "last line",
+    "stride (last nonzero delta, 64b)",
+    "valid"
+   ],
+   "update": [
+    "every load, after the decision: nonzero delta becomes the stride",
+    "load with tag mismatch: reallocate, stride 0"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Return records",
+   "kind": "table",
+   "size": "64 sets x 6 x 115 bits",
+   "index": "L1D set of the line",
+   "fields": [
+    "evicted line, stamp (32b)",
+    "context (18b), conf (0..7)",
+    "awaiting, requested, prefetched flags"
+   ],
+   "update": [
+    "eviction: find or allocate record, set awaiting; unused prefetch conf -2",
+    "load miss on awaiting record: conf 0 to 1, exact +2, suffix +1, else -2",
+    "first use of prefetched line: its record conf +1 to 7"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Set context",
+   "kind": "global",
+   "size": "64 x (18 + 3) bits",
+   "index": null,
+   "fields": [
+    "6 symbols of 3 bits per set",
+    "depth (0..6)",
+    null
+   ],
+   "update": [
+    "every load: append symbol for mirrored LRU rank (0-1,2-4,5-8,9-11, miss)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "L1D mirror and pending",
+   "kind": "table",
+   "size": "768 x 125 bits plus 128 x 91 bits",
+   "index": "set, way from pf_fill; pending searched fully",
+   "fields": [
+    "line, last use time",
+    "prefetched, useful flags",
+    "pending line, stamp (512-event life)"
+   ],
+   "update": [
+    "fill: store line, time, prefetched flag; clear pending for line",
+    "load hit: last use <- time; first use sets useful",
+    "request accepted: pending entry, replacing invalid or oldest"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "select a record in the load's set: not awaiting, not requested, absent from mirror and pending",
+  "record needs conf >= 2 with exact context or conf >= 3 with last-4-symbol match",
+  "if one exists, request its line to L1D only (best conf, then newest)",
+  "else request line + stride x d, d = 1..12, in page; skip mirrored or pending; stop if refused"
+ ],
+ "throttle": null,
+ "degree": "up to 8 lines (harness cap), L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "ipt[128]: tag, last, stride; rec[64][6]; ctx[64], dep[64]; mir[64][12]; pend[128]",
+  "operate": [
+   "t++; ln <- addr shr 6; s <- ln mod 64; w <- mir way of ln; pc0 <- ctx[s]",
+   "r <- rank of w by last use if hit and w found else MISS",
+   "if hit and w found then mir[s][w].use <- t",
+   "if hit and w found and useful and w.pf then w.useful <- 1; rec(ln).conf++",
+   "if not (hit and w found) then train(rec(ln), pc0)  // only if awaiting",
+   "c <- best eligible rec in set s matching pc0  // dep[s] >= 4",
+   "if c then",
+   "  if c.line not in mir and not pending then prefetch(c.line, L1)",
+   "else if ipt hit for ip and stride != 0 then",
+   "  for d <- 1 to 12 do",
+   "    x <- ln + stride * d; if page(x) != page(ln) then stop",
+   "    if x in mir or x pending then skip",
+   "    if not prefetch(x, L1) then stop  // else add pending",
+   "update ipt: stride <- ln - last if nonzero; last <- ln",
+   "ctx[s] <- (ctx[s] shl 3 or symbol(r)) mod 2^18; dep[s] <- min(dep[s]+1, 6)"
+  ],
+  "fill": [
+   "t++; clear pending entries for ln",
+   "if evicted then v <- mir way of evicted line",
+   "if v.pf and not v.useful then rec(evicted).conf -= 2 (floor 0)",
+   "rec(evicted) found or allocated (lowest conf, then oldest): awaiting, stamp t",
+   "if rec(ln).requested then clear requested; prefetched <- prefetch",
+   "mir[set][way] <- (ln, use t, valid, pf <- prefetch)"
+  ]
+ },
+ "storage_bits": 177152,
+ "storage_note": "records 384x115, mirror 768x125, context 64x21, IP 128x187, pending 128x91, 64-bit event counter.",
+ "inert": [
+  "Record path never fetches: an eligible record is non-awaiting and not in L1D only while its demand miss is in flight; it only suppresses stride requests.",
+  "The REC_PREFETCHED flag is set on fill but never read.",
+  "prior_depth is computed and never read."
+ ],
+ "bugs": [
+  "allocate_record keeps the victim's confidence and context, so a newly evicted line inherits another line's confidence and stored context."
+ ],
+ "confidence": "high"
+}

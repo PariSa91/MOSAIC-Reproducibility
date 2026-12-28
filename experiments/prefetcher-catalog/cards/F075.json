@@ -1,0 +1,134 @@
+{
+ "id": "F075",
+ "title": "Per-PC offset catalogue with set-outcome level",
+ "family": "spatial footprint",
+ "summary": "A 128-entry PC table counts how often each of up to 8 page offsets is accessed. Each load requests at most one catalogued offset (count >= 2) in the current page. Per (PC class, target set) outcome counters of useful, wasted and victim-returned prefetches adjust the ranking and choose L1D, L2 or no request; they never generate targets.",
+ "novel_element": "Victim-return counters per PC class and target set: a prefetch fill whose victim was among the 12 most recent demands of the set charges a later demand to that victim.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC offset catalogue",
+   "kind": "table",
+   "size": "128 entries x 177 bits",
+   "index": "hash(ip) mod 128, full ip tag",
+   "fields": [
+    "8 x offset (6b)",
+    "8 x count (8b)"
+   ],
+   "update": [
+    "every load: count++ for this offset, else replace weakest"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Class-set outcomes",
+   "kind": "table",
+   "size": "64 x 64 entries x 32 bits",
+   "index": "hash(ip) mod 64, target set",
+   "fields": [
+    "issued, useful",
+    "waste, returned"
+   ],
+   "update": [
+    "first use of prefetched line: useful++ for L1 fill",
+    "eviction: unused L1 prefetch waste++; victim demanded later returned++",
+    "every N loads: every 1024, halve all counters"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Set demand shadow",
+   "kind": "table",
+   "size": "64 sets x 12 x 59 bits",
+   "index": "line mod 64",
+   "fields": [
+    "12 most recent demanded lines"
+   ],
+   "update": [
+    "every load: move line to front, drop oldest victim record",
+    "fill: demand fill moves line to front"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request, victim tables",
+   "kind": "table",
+   "size": "2,048 x 104 bits, 512 x 71 bits",
+   "index": "hash(line)",
+   "fields": [
+    "line, age, class and set",
+    "state 1..3",
+    "victim line, origin class and set"
+   ],
+   "update": [
+    "prefetch fill: L1 request becomes filled; shadowed victim recorded",
+    "every load: victim demand counts returned, entry cleared"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "candidates: catalogue offsets with count >= 2, not current, not resident or requested",
+  "score 8 x count plus 8 if under 4 issued, else outcome balance",
+  "L1D if under 4 issued or useful and harm balance pass, else L2 if useful",
+  "else request nothing; one line per load"
+ ],
+ "throttle": "no request when the class-set outcome counters fail both L1 and L2 tests",
+ "degree": "1 line, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[128]: tag, off[8], cnt[8]; out[64][64]; shadow[64][12]; req[2048]; vic[512]; res[768]",
+  "operate": [
+   "clk++; if ++dclk >= 1024 then dclk <- 0; halve_all(out)",
+   "if useful_prefetch then note_useful(line) // useful++ if state 2",
+   "victim_return(line); shadow_touch(line, set)",
+   "p <- pc[hash(ip) mod 128]; if p.tag != ip then clear(p)",
+   "catalogue_count(p, off)",
+   "cls <- hash(ip) mod 64; best <- none",
+   "for e in p.entries do",
+   "  if e.cnt < 2 or e.off == off then continue",
+   "  x <- page * 64 + e.off; if resident(x) or requested(x) then continue",
+   "  o <- out[cls][x mod 64]",
+   "  if o.iss < 4 then sc <- 8 * e.cnt + 8",
+   "  else sc <- 8*e.cnt + (12*o.use - 8*(o.ret + 2*o.waste)) / (o.iss + 1)",
+   "  keep x with highest sc",
+   "if best == none then return",
+   "if l1_ok(o) then ok <- prefetch(x, L1) // iss++",
+   "else if o.use != 0 and 3 * o.use > 4 * o.ret + 3 * o.waste then",
+   "  ok <- prefetch(x, L2)",
+   "if ok then req[hash(x)] <- (x, clk, cls, set, 1 or 3)"
+  ],
+  "fill": [
+   "res[set][way] <- line",
+   "r <- req_find(evicted); if r.state == 2 then out[r].waste++; r.state <- 0",
+   "if prefetch then",
+   "  r <- req_find(line); if r.state == 1 then r.state <- 2",
+   "  if evicted in shadow[set] and r != null then vic[evicted] <- (r.cls, r.set)",
+   "else",
+   "  shadow_touch(line, line mod 64)",
+   "l1_ok: o.iss < 4 or 5 * use >= iss and 4 * use + iss >= 6 * ret + 3 * waste"
+  ]
+ },
+ "storage_bits": 493738,
+ "storage_note": "PC 128x177, outcomes 4096x32, shadow 768x59, requests 2048x104, victims 512x71, resident 768x59, clocks 32 and 10.",
+ "inert": [
+  "In pf_fill, clearing resident[slot] for the evicted line is dead; the slot is overwritten with the new line right after."
+ ],
+ "bugs": [],
+ "confidence": "medium"
+}

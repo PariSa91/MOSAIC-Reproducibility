@@ -1,0 +1,137 @@
+{
+ "id": "F065",
+ "title": "Spatial Footprint with Displaced-Line Sponsorship",
+ "family": "spatial footprint",
+ "summary": "A 2048-entry PC-and-offset spatial trigger table generates up to two same-page prefetch targets from a 24-load co-occurrence window. A displaced-line sponsorship table tracks L1D prefetched lines and the lines they evict across fills and demands to gate suppression and L1D versus L2 placement, without generating target addresses itself.",
+ "novel_element": "Tracks L1D prefetched lines alongside their evicted victims in a 128-entry sponsor table, counting per-PC-class and per-set-pressure useful, unused, and displaced-reuse outcomes to steer L1D, L2, or suppression.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Trigger table",
+   "kind": "table",
+   "size": "2,048 entries x 65 bits",
+   "index": "mix32(key * 0x9e3779b9) % 2048",
+   "fields": [
+    "key(16b)+valid(1b)",
+    "4x offset (8b)",
+    "4x count (4b)"
+   ],
+   "update": [
+    "every load: learn current offset for recent same-page history keys",
+    "miss in 4 slots: replace empty or count<=1 slot, else dec weakest"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Sponsor & outcome tables",
+   "kind": "table",
+   "size": "128 sponsors x 199b + 3x512x4b + 64x16b",
+   "index": "associative scan; counters [128][4]; set [64]",
+   "fields": [
+    "target/displaced/event/meta",
+    "useful/unused/reuse (4b each)",
+    "sponsored_in_set (16b)"
+   ],
+   "update": [
+    "prefetch fill: pair pending line with evicted_addr, inc set count",
+    "load useful hit or displaced hit: update useful or reuse counters",
+    "eviction of live sponsor: mark unused, dec set count"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page & recent histories",
+   "kind": "history",
+   "size": "24 history x 139b + 256 recent x 123b",
+   "index": null,
+   "fields": [
+    "page/key/offset/event",
+    "recent line/event (123b)"
+   ],
+   "update": [
+    "every load: push current (page, key, offset, event)",
+    "accepted prefetch: record line and event in recent ring"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Pending L1 table",
+   "kind": "history",
+   "size": "32 entries x 132 bits",
+   "index": null,
+   "fields": [
+    "line (58b)",
+    "event (64b)",
+    "class(7b)+pressure(2b)+v(1b)"
+   ],
+   "update": [
+    "accepted L1 prefetch: insert line with class and pressure",
+    "prefetch fill: match and clear entry to create sponsor"
+   ],
+   "novel": false,
+   "read_at_decision": false
+  }
+ ],
+ "decision": [
+  "Expire sponsors older than 4096 loads; credit useful target hits and displaced-line reuses",
+  "Train trigger_table from all same-page history entries within 24 loads",
+  "Scan trigger_table[key] in slot order for up to 2 offsets with count >= 2 not requested in 256 loads",
+  "Use per-(PC-class, set-pressure) useful, unused, and displaced-reuse counts to suppress or pick L1D vs L2"
+ ],
+ "throttle": "Suppresses on unused>=2, reuse>=1, 2*reuse>=useful+1; 256-load recent filter",
+ "degree": "up to 2 lines, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "trig[2048]; hist[24]; pend[32]; spons[128]; rec[256]; u,x,r[128][4]; set_cnt[64]; ev",
+  "operate": [
+   "ev++; expire_sponsors(4096); line <- addr >> 6; page <- line >> 6; off <- line & 63",
+   "key <- (pc_class(ip) << 6) | off; cls <- (key >> 6) & 127",
+   "for each valid s in spons do",
+   "  if s.live and s.target == line and useful_prefetch then finish(s, 1)",
+   "  if s.displaced == line and not s.disp_seen then s.disp_seen <- 1; r[s.cls][s.p]++",
+   "for each valid h in hist with h.page == page and ev - h.ev <= 24 and h.off != off do",
+   "  learn_target(h.key, off)",
+   "e <- lookup_trigger(key); issued <- 0",
+   "for t in e.targets[0..3] while issued < 2 do",
+   "  if t.off >= 64 or t.off == off or t.cnt < 2 then continue",
+   "  tline <- (page << 6) | t.off; if in_recent_256(tline) then continue",
+   "  p <- pressure_bucket(set_cnt[tline & 63]) // 0, 1..2, 3..5, >=6",
+   "  dest <- destination(cls, p) // -1 suppress, 0 L2, 1 L1",
+   "  if dest < 0 then continue",
+   "  if prefetch(tline, dest == 1 ? L1 : L2) then",
+   "    add_recent(tline); issued++; if dest == 1 then add_pending(tline, cls, p)",
+   "push hist <- (page, ev, key, off)"
+  ],
+  "fill": [
+   "line <- addr >> 6",
+   "if evicted_addr != 0 then",
+   "  for each live s in spons with s.target == (evicted_addr >> 6) do",
+   "    finish(s, useful=0) // inc unused_count, dec set_cnt",
+   "if not prefetch then return",
+   "p <- pop_pending(line)",
+   "if p found then add_sponsor(line, evicted_addr >> 6, p, set)"
+  ]
+ },
+ "storage_bits": 204936,
+ "storage_note": "2048x65b trig + 24x139b hist + 32x132b pend + 128x199b spons + 256x123b rec + counters.",
+ "inert": [
+  "SponsorEntry.target_used is written but never read.",
+  "sponsored_in_set < 65535 cap never binds because SPONSORS is 128.",
+  "add_sponsor expiry branch (ev - s.event > 4096) is unreachable because expire_sponsors runs before every pf_fill."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

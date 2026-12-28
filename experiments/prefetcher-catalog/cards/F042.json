@@ -1,0 +1,121 @@
+{
+ "id": "F042",
+ "title": "Stride-first two-delta walk with outcome gating",
+ "family": "delta correlation",
+ "summary": "Each PC tracks two deltas, repeated stride and useful versus wasted L1D requests. A repeated stride takes precedence; otherwise a two-delta context predicts each step. Feedback enables a second L1D distance and a third L2 distance, with only same-page requests issued.",
+ "novel_element": "A correlation walk can leave the page and return because the page filter suppresses individual requests without stopping the walk. Only accepted L1D targets enter feedback tracking.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "L1D tracker",
+   "kind": "table",
+   "size": "256 entries x 132 bits",
+   "index": "line modulo 256",
+   "fields": [
+    "line (58b)",
+    "PC and index (73b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "every load: overwrite indexed record only on accepted L1D request",
+    "first use of prefetched line: credit matching owner then clear record",
+    "eviction: count matching record as waste then clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stream",
+   "kind": "table",
+   "size": "384 entries x 184 bits",
+   "index": "mix64(PC) modulo 384",
+   "fields": [
+    "PC, last line, valid",
+    "two deltas, stride, confidence",
+    "useful and wasted counts"
+   ],
+   "update": [
+    "every load: train stride on changed lines within 4096 lines",
+    "first use of prefetched line: increment useful count on tracked owner match",
+    "eviction: increment waste on tracked owner match"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Delta contexts",
+   "kind": "table",
+   "size": "256 entries x 110 bits",
+   "index": "hash(PC,older,newer) modulo 256",
+   "fields": [
+    "PC (64b)",
+    "three deltas (14b each)",
+    "confidence and valid"
+   ],
+   "update": [
+    "every load: replace changed prediction at one; increment matches to seven"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "prefer repeated stride, else chain context predictions with confidence at least 3",
+  "request distance 1 in L1D; add distance 2 there if useful >= 2 and exceeds waste",
+  "add distance 3 in L2 if useful >= 4 and exceeds waste by at least 2",
+  "skip off-page and tracked targets, continuing after skips or refusals"
+ ],
+ "throttle": "No repeated stride or confident context means no request; feedback gates farther distances.",
+ "degree": "2 to L1D, 1 to L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "Streams(last,a,b,s,c,U,W), transitions C, direct mapped L1D tracker T",
+  "operate": [
+   "if useful then resolve(line,useful)",
+   "p <- streams[mix64(ip) mod 384]",
+   "if tag miss then reset p with line and return",
+   "d <- line - last, last <- line, return if d == 0",
+   "if abs(d) > 4096 then clear a,b,s,c and return",
+   "if a and b then train C[ip,a,b] on d // match increments to 7",
+   "on context miss or changed prediction install with confidence 1",
+   "c <- min(7,c + 1) if d == b else 0, s <- d, a,b <- b,d",
+   "L <- 1 + int(U >= 2 and U > W), H <- L",
+   "if U >= 4 and U > W + 1 then H <- 3",
+   "u,v <- a,b, x <- line",
+   "for i in 1..H do",
+   "  if c >= 1 then step <- s else step <- C[ip,u,v] at confidence >= 3",
+   "  stop on absent step or address overflow, x <- x + step, u,v <- v,step",
+   "  if page(x) != page(line) or tracked(x) then continue",
+   "  if i <= L then",
+   "    if prefetch(x, L1) then T[x mod 256] <- record(x,ip,p)",
+   "  else prefetch(x, L2)"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then resolve(evicted_addr div 64,waste)",
+   "resolve(x,result) looks up exact matching T[x mod 256]",
+   "if matching record then",
+   "  if owner tag matches then",
+   "    if U >= 200 or W >= 200 then U <- U div 2, W <- W div 2",
+   "    if result == useful then U++ else W++",
+   "  invalidate record"
+  ]
+ },
+ "storage_bits": 132608,
+ "storage_note": "Full PC, 58-bit line, 14-bit signed deltas, 8-bit outcome counts, 9-bit owner and packed confidence and flags.",
+ "inert": [
+  "Bad feedback cannot coexist with good feedback, so testing not bad alongside good never changes L1D depth.",
+  "Useful and wasted counts never exceed 200; the checks against 255 never block increments."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,136 @@
+{
+ "id": "F093",
+ "title": "PC stride plus budgeted footprint replay",
+ "family": "hybrid/classifier",
+ "summary": "A repeated PC stride requests up to three same-page L1D lines first. Counts from replaced pages sharing their first PC and offset independently nominate one untapped offset. Positive stride agreement breaks support ties and selects L1D; a resident or previously requested nominee still consumes footprint budget.",
+ "novel_element": "A page receives two footprint selections. An aligned candidate already accepted by the stride scan consumes a selection without another request.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride",
+   "kind": "table",
+   "size": "1024 x 186 bits",
+   "index": "PC mod 1024",
+   "fields": [
+    "PC, valid",
+    "line, stride",
+    "confidence"
+   ],
+   "update": [
+    "every load: train nonzero strides to confidence 15"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Tracked pages",
+   "kind": "table",
+   "size": "256 x 381 bits",
+   "index": "physical page, associative",
+   "fields": [
+    "page, age, valid",
+    "first PC and offset, budget",
+    "touched, resident, issued"
+   ],
+   "update": [
+    "every load: mark touches and hits, train on page replacement",
+    "fill: mark incoming resident if page tracked",
+    "eviction: clear nonzero victim residency if page tracked"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Cohort support",
+   "kind": "table",
+   "size": "256 x 400 bits",
+   "index": "first PC and offset, associative",
+   "fields": [
+    "PC, offset, valid, age",
+    "page count, decay phase",
+    "64 offset counts"
+   ],
+   "update": [
+    "every load: on tracked page replacement count touches if context exists"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Recent requests",
+   "kind": "table",
+   "size": "1024 x 123 bits plus three 64-bit clocks",
+   "index": "line, associative",
+   "fields": [
+    "line, age, valid",
+    "load, page, context clocks"
+   ],
+   "update": [
+    "every load: forget demand, track acceptances, expire above 1024 loads",
+    "fill: forget incoming and nonzero evicted lines"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "try three same-page multiples of a repeated nonzero stride in L1D, continuing after refusals",
+  "choose one untouched unissued offset with support at least three, preferring higher support",
+  "break ties by positive stride agreement then lowest offset; agreement selects L1D, otherwise L2",
+  "charge a footprint slot on acceptance or if resident or pending"
+ ],
+ "throttle": "At most two charged footprint selections per page entry. Skip tracked or resident lines.",
+ "degree": "Up to 4 total, L1D and L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "PC[1024], pages[256], cohorts[256], requests[1024] expiring after 1024 loads",
+  "operate": [
+   "tick++, x <- addr >> 6, forget request x, mark tracked hit resident",
+   "on PC miss reset slot with last x, otherwise d <- x-last, last <- x",
+   "if nonzero d then",
+   "  C <- min(15,C+1) if d == S else 1, S <- d",
+   "  for i in 1..3 if C >= 2 while y <- x+i*S stays on page do",
+   "    if absent and untracked y and prefetch(y, L1) then remember y",
+   "if page new then replace free or oldest, train displaced surviving cohort",
+   "  every 32nd training decrement positive counts, then count touches to 15",
+   "  seed page by PC and offset, get or allocate cohort by LRU",
+   "touch page and offset, mark resident on hit",
+   "if budget used == 2 or no cohort then return",
+   "refresh cohort age, require two pages and offset support >= 3",
+   "aligned means C >= 2 and S > 0 and y in first three stride targets",
+   "choose first maximum 4*support+3*aligned among untouched unissued offsets",
+   "if none then return",
+   "if resident or tracked y then mark issued, charge one and return",
+   "ok <- prefetch(y, L1) if aligned else prefetch(y, L2)",
+   "if ok then remember y, mark issued and charge one"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  clear victim resident bit if tracked and forget victim request",
+   "set incoming resident bit if tracked, forget incoming request"
+  ]
+ },
+ "storage_bits": 516544,
+ "storage_note": "52-bit pages, 58-bit lines, 59-bit stride, 64-bit masks and timestamps, four-bit counts, two-bit budget and five-bit phase.",
+ "inert": [
+  "The two-page guard cannot block support three. The page count decrement is immediately restored. The trigger offset is always touched and cannot win.",
+  "Positive stride addition cannot overflow 64 bits: line addresses use 58 bits and the maximum multiplier is three.",
+  "The current offset is already touched. Footprint issue repeats residency and request tests immediately after they passed.",
+  "The first page age write is overwritten on each load. The initial hit bit and new-page touched bit are set again before footprint selection.",
+  "Stride confidence above two has no effect. The confidence cap only preserves threshold status."
+ ],
+ "bugs": [
+  "Resident or pending footprint winners consume budget without a request, including targets just accepted by the stride path."
+ ],
+ "confidence": "high"
+}

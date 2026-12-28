@@ -1,0 +1,138 @@
+{
+ "id": "F078",
+ "title": "PC hot-offset prefetch with victim-risk level",
+ "family": "spatial footprint",
+ "summary": "An ordinary per-PC offset-frequency catalog issues the requests: one line per load, the PC's highest-count page offset in the current page that is not resident or recently requested. Outcome counters per PC class and target set, including returns of demand lines displaced by prefetch fills (checked against a 12-deep shadow LRU), only choose L1D, L2 or suppression.",
+ "novel_element": "Harm counter for prefetch fills that evict a line still within a per-set 12-deep demand shadow LRU, when that line is later loaded.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC offset catalog",
+   "kind": "table",
+   "size": "128 entries x 177 bits",
+   "index": "hash(PC) mod 128, full PC tag",
+   "fields": [
+    "8 page offsets",
+    "8-bit counts (saturate 255, no decay)",
+    "valid"
+   ],
+   "update": [
+    "every load: count++ for its offset, else replace empty or weakest with 1",
+    "load with tag mismatch: clear entry"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Outcome counters",
+   "kind": "table",
+   "size": "64 x 64 x 32 bits",
+   "index": "PC class (hash mod 64), target set",
+   "fields": [
+    "issued (L1D only), useful",
+    "waste",
+    "returned"
+   ],
+   "update": [
+    "L1D request accepted: issued++; first use of filled request: useful++",
+    "eviction of filled, unused request line: waste++; load of recorded victim: returned++",
+    "every 1024 loads: halve all counters"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Shadow and victims",
+   "kind": "table",
+   "size": "64 x 12 x 59 plus 512 x 71 bits",
+   "index": "set; victims by hash(line) mod 512",
+   "fields": [
+    "per-set LRU of 12 demand lines",
+    "victim line",
+    "origin class and set"
+   ],
+   "update": [
+    "every load and demand fill: move line to shadow MRU",
+    "prefetch fill evicting a shadowed line: record victim with request class",
+    "shadow drop of a line: expire its victim record"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Requests and mirror",
+   "kind": "table",
+   "size": "2048 x 104 plus 768 x 59 bits",
+   "index": "hash(line) mod 2048; mirror by set, way",
+   "fields": [
+    "request line, issue time (256-load life)",
+    "class, set, state (L1 sent, filled, L2)",
+    "mirrored L1D line"
+   ],
+   "update": [
+    "request accepted: overwrite slot, state L1 sent or L2",
+    "prefetch fill: L1 sent to filled",
+    "fill: mirror slot <- line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "pick the catalog offset with highest count >= 2, not current, not mirrored, not requested",
+  "target is that offset in the current page",
+  "L1D if issued < 4 or 3u + issued >= 4 returned + 2 waste",
+  "else L2 if useful > 0 and 2u + issued > 3 returned + 2 waste; else suppress"
+ ],
+ "throttle": "suppress when outcome harm exceeds benefit for the class and set",
+ "degree": "1 line per load, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pct[128]: tag, off[8], cnt[8]; out[64][64]: iss, use, waste, ret; shadow",
+  "operate": [
+   "clk++; every 1024 loads halve all out counters",
+   "ln <- addr shr 6; s <- ln mod 64",
+   "if useful and req(ln).state == FILLED then out[req].use++; clear req",
+   "if victim(ln) then out[victim].ret++; clear victim",
+   "shadow_touch(s, ln)  // drop at depth 12 expires victim",
+   "p <- pct[hash(ip) mod 128]; if p.tag != ip then clear p",
+   "p.cnt[off(ln)]++ or replace empty or weakest with count 1",
+   "b <- highest-count offset with cnt >= 2, b != off(ln)",
+   "  // and page(ln) + b not mirrored, not requested",
+   "if no b then return",
+   "t <- page(ln) + b; o <- out[hash(ip) mod 64][t mod 64]",
+   "if o.iss < 4 or 3 o.use + o.iss >= 4 o.ret + 2 o.waste then lvl <- L1",
+   "else if o.use > 0 and 2 o.use + o.iss > 3 o.ret + 2 o.waste then lvl <- L2",
+   "else return",
+   "if not prefetch(t, lvl) then return",
+   "req(t) <- (clk, class, set, SENT if lvl == L1 else L2ONLY)",
+   "if lvl == L1 then o.iss++"
+  ],
+  "fill": [
+   "mirror[set][way] <- ln",
+   "if req(evicted).state == FILLED then out[req].waste++; clear req",
+   "if prefetch and req(ln).state == SENT then req(ln).state <- FILLED",
+   "if prefetch and evicted line in shadow[set] and req(ln) then",
+   "  victim(evicted) <- (class, set of req(ln))",
+   "if not prefetch then shadow_touch(set, ln)"
+  ]
+ },
+ "storage_bits": 493738,
+ "storage_note": "catalog 128x177, outcomes 131072, shadow 45312, victims 512x71, requests 2048x104, mirror 768x59, clocks 42.",
+ "inert": [
+  "The mirror-clearing step on eviction is dead: the slot is overwritten with the new line right after.",
+  "The victim_set fallback never runs: the set argument is always in range."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

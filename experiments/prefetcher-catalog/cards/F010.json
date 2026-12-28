@@ -1,0 +1,119 @@
+{
+ "id": "F010",
+ "title": "PC stride with outcome-tuned degree",
+ "family": "PC stride",
+ "summary": "A 256-entry PC table detects repeated line strides and requests up to degree lines ahead in the page, all into L1D. A 1024-entry line table tracks each request as outstanding, resident, used or late. Per-PC degree (1..8, start 2) rises or falls over 16-outcome windows and rises after 3 late requests.",
+ "novel_element": "Per-PC degree driven by a tracked request-state table: 16-sample useful versus unused-eviction windows plus a late counter for demand misses on outstanding prefetches.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "256 entries x 189 bits",
+   "index": "PC mod 256, full PC tag",
+   "fields": [
+    "last line, stride (32b), conf (2b)",
+    "degree (1..8), generation (16b)",
+    "outcomes, useful, late counters"
+   ],
+   "update": [
+    "every load: same stride conf++ to 3; new stride conf 1",
+    "load with tag mismatch: reallocate, degree 2, generation++, return",
+    "16 outcomes: useful >= 12 degree++, <= 4 degree--; 3 lates degree++"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "256 sets x 4 ways x 85 bits",
+   "index": "hash(line) top 8 bits",
+   "fields": [
+    "line",
+    "owner PC slot, generation",
+    "state: empty, outstanding, resident, used, late"
+   ],
+   "update": [
+    "request accepted: allocate (empty, used, late, then round-robin), outstanding",
+    "load miss on outstanding: late; first use: useful outcome, used",
+    "prefetch fill: outstanding to resident; eviction of resident: unused outcome"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "L1D mirror",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 59 bits",
+   "index": "set, way from pf_fill",
+   "fields": [
+    "line",
+    "valid",
+    null
+   ],
+   "update": [
+    "fill: retire replaced line in tracker, store new line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "allocate on PC tag mismatch and stop",
+  "on nonzero stride with conf >= 2, targets line + stride x d, d = 1..degree",
+  "stop at page boundary or refused request; skip lines in mirror or tracker",
+  "all requests go to L1D"
+ ],
+ "throttle": "every 16 outcomes: >=12 useful raise, <=4 lower degree; 3 lates raise",
+ "degree": "up to 8 lines, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "pc[256]: tag, last, stride, conf, deg, gen, cnt; trk[256][4]; mir[64][12]",
+  "operate": [
+   "ln <- addr shr 6; t <- trk entry for ln",
+   "if t and useful and t.st != USED then outcome(t, 1); t.st <- USED",
+   "else if t and t.st == OUT and hit then t.st <- EMPTY",
+   "else if t and t.st == OUT then late++ of owner; t.st <- LATE",
+   "else if t and t.st == LATE and hit then t.st <- USED",
+   "e <- pc[ip mod 256]",
+   "if e.tag != ip then reset e (last <- ln, deg <- 2, gen++); return",
+   "s <- ln - e.last",
+   "if s != 0 and s == e.stride then e.conf <- min(e.conf + 1, 3)",
+   "else if s != 0 then e.stride <- s; e.conf <- 1",
+   "e.last <- ln  // loop never reads e.last",
+   "if s != 0 and e.conf >= 2 then",
+   "  for d <- 1 to e.deg do",
+   "    x <- ln + e.stride * d",
+   "    if page(x) != page(ln) then return",
+   "    if x in mir or x in trk then skip",
+   "    if not prefetch(x, L1) then return",
+   "    trk.alloc(x, owner e, st <- OUT)"
+  ],
+  "fill": [
+   "m <- mir[set][way]",
+   "if m.valid and m.line != ln then retire(m.line)  // RES gives outcome 0",
+   "m <- ln; t <- trk entry for ln",
+   "if t and prefetch and t.st == OUT then t.st <- RES",
+   "else if t and not prefetch and t.st == OUT then t.st <- LATE",
+   "else if t and not prefetch and t.st == RES then t.st <- USED"
+  ]
+ },
+ "storage_bits": 181248,
+ "storage_note": "PC 256x189, tracker 1024x85, round-robin 256x2, mirror 768x59; lines 58b, stride 32b.",
+ "inert": [
+  "The evicted_addr retire path never fires in this harness: evicted_addr always equals the mirrored line already retired."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

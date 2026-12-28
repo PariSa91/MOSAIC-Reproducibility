@@ -1,0 +1,98 @@
+{
+ "id": "F035",
+ "title": "Hybrid PC Stride and Page-Footprint Prefetcher",
+ "family": "hybrid/classifier",
+ "summary": "Keeps 128 direct-mapped PC stream entries combining a signed stride (|stride| <= 64) with a 64-offset 2-bit saturating page-footprint table, plus a 1,024-entry prefetch tracker. Useful hits and evicted tracked lines adjust per-PC accuracy and degree. Confirmed strides issue up to 4 lines (can cross pages) plus 1 footprint line; unconfirmed PCs issue up to 2 footprint lines, staging near lines to L1D and far lines to L2.",
+ "novel_element": "Fuses per-PC stride prediction (degree 1..4) with a per-PC 64-offset forward page-footprint learner (2-bit counts trained on page exit) and accuracy-based throttling with L1/L2 distance split.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stream/footprint table",
+   "kind": "table",
+   "size": "128 entries x 422 bits",
+   "index": "PC mod 128",
+   "fields": [
+    "tag, last_line, stride, conf",
+    "observed (64b), issued (64b)",
+    "count[64] (2b), useful, wasted"
+   ],
+   "update": [
+    "every load: update stride/conf (|d|<=64) and observed bit",
+    "page change: increment count[off] (max 3) for observed bits",
+    "tracked hit/evict: ++useful or ++wasted; halve at 200"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Prefetch tracker",
+   "kind": "table",
+   "size": "1,024 entries x 82 bits",
+   "index": "line mod 1024",
+   "fields": [
+    "line (58b), gen (16b)",
+    "owner (7b), valid (1b)"
+   ],
+   "update": [
+    "every load: if tracked, ++useful on useful_prefetch and clear",
+    "eviction: if tracked, ++wasted on owner and clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Resolve tracked current line (+useful on useful_prefetch); train footprint counts on PC page change.",
+  "Update PC stride and confidence for nonzero deltas within +-64 lines; set observed offset bit.",
+  "If conf >= 2, issue adaptive_degree(4) stride lines (d<=2 L1D, d>2 L2) plus 1 footprint line.",
+  "Otherwise issue up to adaptive_degree(2) forward footprint offsets (count>=2, dist<=2 L1D else L2), max 5 total."
+ ],
+ "throttle": "Accuracy < 20% caps degree to 1; < 55% caps degree to 2.",
+ "degree": "up to 5 lines (near L1D, far L2)",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "st[128](tag,last,obs,iss,cnt[64],str,gen,use,wst,conf); trk[1024]",
+  "operate": [
+   "ln <- addr >> 6; if is_trk(ln) then resolve(ln, useful_prefetch ? 1 : -1)",
+   "s <- st[ip mod 128]",
+   "if not s.valid or s.tag != ip then init_stream(s, ip)",
+   "else if s.last_v and (s.last >> 6) != (ln >> 6) then",
+   "  for o in bits(s.obs) do s.cnt[o] <- min(3, s.cnt[o] + 1)",
+   "  s.obs <- 0; s.iss <- 0",
+   "if s.last_v and abs(ln - s.last) in 1..64 then",
+   "  d <- ln - s.last",
+   "  if d == s.str then s.conf <- min(3, s.conf + 1) else s.str <- d; s.conf <- 1",
+   "s.obs <- s.obs | (1 << (ln & 63)); issued <- 0",
+   "if s.conf >= 2 and s.str != 0 then",
+   "  for k in 1..adapt_deg(s, 4) while issued < 5 do",
+   "    issue_one(s, ln + s.str * k, k <= 2 ? L1 : L2, issued)",
+   "  issue_footprint(s, ln, max=1, issued)",
+   "else",
+   "  issue_footprint(s, ln, max=2, issued)",
+   "s.last <- ln; s.last_v <- 1"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then resolve(evicted_addr >> 6, 0)"
+  ]
+ },
+ "storage_bits": 137984,
+ "storage_note": "128*422 stream/footprint + 1024*82 tracker bits.",
+ "inert": [
+  "The stride magnitude > 64 return never fires; only strides within 64 lines are stored.",
+  "The != 255 caps never bind; useful and wasted are halved at 200.",
+  "The continue in the issue_stride loop body has no effect.",
+  "With maximum 1, adaptive_degree always returns 1, so feedback cannot change the footprint degree after stride requests."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

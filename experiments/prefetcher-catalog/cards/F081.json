@@ -1,0 +1,135 @@
+{
+ "id": "F081",
+ "title": "Pressure-Context Transition and PC-XOR Consensus",
+ "family": "hybrid/classifier",
+ "summary": "Combines a pressure-conditioned same-page offset-transition table (16,384 rows indexed by 8-bit 4-bank cache-pressure signature and 6-bit offset) with a 512-entry PC-local XOR-mask table. Both predictors genuinely generate candidates, receive a +3 consensus bonus on agreement, validate predictions on subsequent demands (including L2 prefetches), and issue one line to L1D or L2.",
+ "novel_element": "Indexes same-page offset transitions by an 8-bit quantized 4-set-group cache-pressure signature paired with a PC-XOR predictor, requiring prior demand validation and low pressure for L1D placement.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Pressure-context target table",
+   "kind": "table",
+   "size": "16,384 rows x 45 bits + 256 pages x 146b",
+   "index": "(pressure_sig(8b) << 6) | offset(6b)",
+   "fields": [
+    "3x target(8b)+count(3b)+useful(4b)",
+    "page tag/stamp (84b)",
+    "page 4-slot ctx history (56b)"
+   ],
+   "update": [
+    "every load: train current offset from distinct recent page contexts",
+    "demand match in requests: inc useful (max 15)"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC XOR table",
+   "kind": "table",
+   "size": "512 entries x 258 bits",
+   "index": "mix32(ip) & 511",
+   "fields": [
+    "tag (64b) + last_line (58b)",
+    "2x xor_mask (58b)",
+    "2x support(4b)+useful(4b)"
+   ],
+   "update": [
+    "every load: learn last_line ^ line mask, inc or decay support",
+    "demand match in requests: inc useful (max 15)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request validation table",
+   "kind": "table",
+   "size": "512 buckets x 2 ways x 189 bits",
+   "index": "(line * 0x9e3779b97f4a7c15 >> 55) & 511",
+   "fields": [
+    "line/owner_tag/stamp (154b)",
+    "ctx_key/owner_idx/off/slot/kind",
+    "flags (2b)"
+   ],
+   "update": [
+    "accepted prefetch: insert entry with 512-load lifetime",
+    "demand hit: credit owner useful counter and clear",
+    "eviction: clear matching evicted_addr entry"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Shadow cache & pressure",
+   "kind": "table",
+   "size": "64x12 ways x 59b + 4x8b pressure + 96b clk",
+   "index": "line & 63 (ways); (set & 63) >> 4 (pressure)",
+   "fields": [
+    "resident line(58b)+valid(1b)",
+    "pressure[4] (8b each)",
+    "clocks/events (96b)"
+   ],
+   "update": [
+    "load: +1 hit/+4 miss to group pressure; fill: +2; decay -1 per 128 events",
+    "fill: clear evicted_addr valid, install filled line in (set, way)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Update 4-group pressure (+1 hit, +4 miss), credit any matching pending request, train page and PC-XOR tables",
+  "Select best non-resident, non-requested candidate from target_rows[sig|offset] and from pc.masks (score = 2*cnt + useful)",
+  "Add +3 on candidate agreement, subtract 1 if total pressure >= 48, pick higher score >= 4",
+  "Issue 1 line: L1D if score >= 7, total pressure < 48, and winner useful != 0; else L2"
+ ],
+ "throttle": "Subtracts 1 from score at pressure>=48; suppresses score<4; demotes to L2",
+ "degree": "up to 1 line, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[512]; pages[256]; targets[16384][3]; reqs[1024]; res[64][12]; press[4]; clk",
+  "operate": [
+   "clk++; line <- addr >> 6; page <- line >> 6; off <- line & 63",
+   "update_pressure(off, cache_hit ? 1 : 4) // decay all by 1 every 128 events",
+   "if req <- find_request(line) then credit_owner_useful(req); req.flags <- 0",
+   "key <- (pressure_signature() << 6) | off; p <- get_page(page)",
+   "for each distinct src in p.history with (src & 63) != off do train_target(src, off)",
+   "update_pc_xor(ip, line) // mask <- last_line ^ line",
+   "c0 <- best free target in targets[key] (cnt >= 2), score0 <- 2*cnt + useful",
+   "c1 <- best free line^mask in pc[ip] (sup >= 2), score1 <- 2*sup + useful",
+   "for i in 0..1 where ci exists do",
+   "  s <- scorei + (c0 == c1 ? 3 : 0) - (pressure_total() >= 48 ? 1 : 0)",
+   "  track best (chosen, chosen_score)",
+   "if chosen exists and chosen_score >= 4 then",
+   "  fill_l1 <- (chosen_score >= 7 and pressure_total() < 48 and winner.useful != 0)",
+   "  if prefetch(chosen.line, fill_l1 ? L1 : L2) then remember_request(chosen)",
+   "pc.last_line <- line; push p.history <- key"
+  ],
+  "fill": [
+   "line <- addr >> 6; update_pressure(set, 2)",
+   "if evicted_addr != 0 then",
+   "  ev_line <- evicted_addr >> 6",
+   "  clear_request(ev_line); clear_resident(ev_line)",
+   "if valid(set, way) then res[set][way] <- (line, valid=1)",
+   "if req <- find_request(line) then req.flags |= 2 // bit 1 never read"
+  ]
+ },
+ "storage_bits": 1145728,
+ "storage_note": "737k targets + 194k reqs + 132k pc + 37k pages + 45k shadow + 128b globals.",
+ "inert": [
+  "RequestEntry.flags bit 1 (set in pf_fill) is never read; useful_prefetch parameter is unused.",
+  "event_clock duplicates load_clock exactly; line 381 resident/requested re-check and score > 0 guard at line 372 are always true.",
+  "Bounds checks on owner_index, slot, context_key, and target_offset in credit_request and pf_operate are always true."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

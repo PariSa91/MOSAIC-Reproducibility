@@ -1,0 +1,199 @@
+{
+ "none": {
+  "tot": {
+   "cycles": 18052253.2,
+   "loads": 2276574,
+   "miss": 849619,
+   "useful": 0,
+   "late": 0,
+   "issued": 0,
+   "useless": 0,
+   "dropped": 0,
+   "l2miss": 161810,
+   "dram": 152994
+  },
+  "ph": [
+   {
+    "cycles": 2659955.0,
+    "loads": 504207.0,
+    "miss": 190199.0,
+    "useful": 0.0,
+    "late": 0.0,
+    "issued": 0.0,
+    "useless": 0.0,
+    "dropped": 0.0,
+    "l2miss": 18465.0,
+    "dram": 17503.0
+   },
+   {
+    "cycles": 3261213.0,
+    "loads": 656357.0,
+    "miss": 109637.0,
+    "useful": 0.0,
+    "late": 0.0,
+    "issued": 0.0,
+    "useless": 0.0,
+    "dropped": 0.0,
+    "l2miss": 23394.0,
+    "dram": 22713.0
+   },
+   {
+    "cycles": 7048759.0,
+    "loads": 610558.0,
+    "miss": 284619.0,
+    "useful": 0.0,
+    "late": 0.0,
+    "issued": 0.0,
+    "useless": 0.0,
+    "dropped": 0.0,
+    "l2miss": 70443.0,
+    "dram": 66859.0
+   },
+   {
+    "cycles": 5082327.0,
+    "loads": 505452.0,
+    "miss": 265164.0,
+    "useful": 0.0,
+    "late": 0.0,
+    "issued": 0.0,
+    "useless": 0.0,
+    "dropped": 0.0,
+    "l2miss": 49508.0,
+    "dram": 45919.0
+   }
+  ]
+ },
+ "ip_stride": {
+  "tot": {
+   "cycles": 13628650.2,
+   "loads": 2276574,
+   "miss": 603652,
+   "useful": 38147,
+   "late": 20505,
+   "issued": 79469,
+   "useless": 10237,
+   "dropped": 272736,
+   "l2miss": 110774,
+   "dram": 103011
+  },
+  "ph": [
+   {
+    "cycles": 2240375.0,
+    "loads": 504207.0,
+    "miss": 144414.0,
+    "useful": 3612.0,
+    "late": 4963.0,
+    "issued": 12665.0,
+    "useless": 421.0,
+    "dropped": 7606.0,
+    "l2miss": 11639.0,
+    "dram": 10926.0
+   },
+   {
+    "cycles": 1672977.0,
+    "loads": 656357.0,
+    "miss": 42512.0,
+    "useful": 11735.0,
+    "late": 1605.0,
+    "issued": 17268.0,
+    "useless": 813.0,
+    "dropped": 2187.0,
+    "l2miss": 10245.0,
+    "dram": 9597.0
+   },
+   {
+    "cycles": 5611585.0,
+    "loads": 610558.0,
+    "miss": 224821.0,
+    "useful": 12607.0,
+    "late": 4580.0,
+    "issued": 23145.0,
+    "useless": 4306.0,
+    "dropped": 259360.0,
+    "l2miss": 55148.0,
+    "dram": 52229.0
+   },
+   {
+    "cycles": 4103713.0,
+    "loads": 505452.0,
+    "miss": 191905.0,
+    "useful": 10193.0,
+    "late": 9357.0,
+    "issued": 26391.0,
+    "useless": 4697.0,
+    "dropped": 3583.0,
+    "l2miss": 33742.0,
+    "dram": 30259.0
+   }
+  ]
+ },
+ "next_line": {
+  "tot": {
+   "cycles": 15460842.4,
+   "loads": 2276574,
+   "miss": 745588,
+   "useful": 33009,
+   "late": 27017,
+   "issued": 223246,
+   "useless": 128685,
+   "dropped": 348681,
+   "l2miss": 112448,
+   "dram": 103724
+  },
+  "ph": [
+   {
+    "cycles": 2367759.0,
+    "loads": 504207.0,
+    "miss": 165782.0,
+    "useful": 3128.0,
+    "late": 8311.0,
+    "issued": 45929.0,
+    "useless": 14644.0,
+    "dropped": 91820.0,
+    "l2miss": 9719.0,
+    "dram": 9182.0
+   },
+   {
+    "cycles": 1896727.0,
+    "loads": 656357.0,
+    "miss": 67484.0,
+    "useful": 11628.0,
+    "late": 6665.0,
+    "issued": 37809.0,
+    "useless": 14170.0,
+    "dropped": 57838.0,
+    "l2miss": 6764.0,
+    "dram": 6220.0
+   },
+   {
+    "cycles": 6836082.0,
+    "loads": 610558.0,
+    "miss": 270307.0,
+    "useful": 6766.0,
+    "late": 4503.0,
+    "issued": 62820.0,
+    "useless": 47208.0,
+    "dropped": 148314.0,
+    "l2miss": 61365.0,
+    "dram": 57778.0
+   },
+   {
+    "cycles": 4360275.0,
+    "loads": 505452.0,
+    "miss": 242015.0,
+    "useful": 11487.0,
+    "late": 7538.0,
+    "issued": 76688.0,
+    "useless": 52663.0,
+    "dropped": 50709.0,
+    "l2miss": 34600.0,
+    "dram": 30544.0
+   }
+  ]
+ },
+ "window": {
+  "stream": "450.soplex-247B.pfs",
+  "warm": 2000000,
+  "meas": 6000000
+ }
+}

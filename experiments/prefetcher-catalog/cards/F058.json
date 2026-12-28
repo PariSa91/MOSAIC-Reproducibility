@@ -1,0 +1,141 @@
+{
+ "id": "F058",
+ "title": "Rank replay before last nonzero stride",
+ "family": "hybrid/classifier",
+ "summary": "Each set records six evicted lines and recent rank codes. Return misses train records and make them eligible for replay before fill. A matching signature issues one request instead of the ordinary PC stride path, which uses the last nonzero delta without requiring repetition.",
+ "novel_element": "Replacement minimizes 4096 times confidence minus age capped at 4095. A full six-code match outranks a four-code suffix regardless of relative confidence.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Set history",
+   "kind": "table",
+   "size": "64 sets x 12 x 125 bits plus 15 bits per set",
+   "index": "line mod 64, way",
+   "fields": [
+    "line and time",
+    "three flags",
+    "signature and depth"
+   ],
+   "update": [
+    "every load: append rank bucket and refresh tracked hits",
+    "fill: install line and timestamp"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Return records",
+   "kind": "table",
+   "size": "64 sets x 6 x 110 bits",
+   "index": "set and full line",
+   "fields": [
+    "line and stamp",
+    "signature and confidence",
+    "five flags"
+   ],
+   "update": [
+    "eviction: mark waiting and clear request and outcome flags",
+    "load miss: train waiting return within 16384 events",
+    "fill: clear requested flag on matched issued line"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC delta",
+   "kind": "table",
+   "size": "128 entries x 182 bits",
+   "index": "PC mod 128",
+   "fields": [
+    "PC and valid",
+    "last line",
+    "nonzero delta"
+   ],
+   "update": [
+    "every load: reset on tag change, retain delta across zero steps"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Pending and clock",
+   "kind": "history",
+   "size": "128 entries x 91 bits plus 64-bit clock",
+   "index": null,
+   "fields": [
+    "line and valid",
+    "32-bit stamp",
+    "event clock"
+   ],
+   "update": [
+    "every load: remember accepted requests, expire after 1024 events on lookup",
+    "fill: clear matching pending request"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "after six set loads, exclude waiting, requested, resident, pending, current and age-over-16384 records",
+  "prefer exact matches at confidence >= 2, then last-four-code matches at >= 4",
+  "maximize confidence then freshness within tier; attempt one L1 request even if refused",
+  "otherwise try six same-page stride multiples, skipping resident and pending lines; stop on refusal"
+ ],
+ "throttle": "Any eligible replay suppresses stride; no stride repetition required.",
+ "degree": "Up to 6 lines, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "Initially zero. Ages use low 32 bits of the load and fill clock.",
+  "operate": [
+   "t++; x <- addr >> 6; s <- x mod 64",
+   "rank <- trackedHitRankOr12(x) // count more recent ways",
+   "sig <- (4 * sig + bucket(rank,2,5,9)) mod 4096; depth <- min(6,depth + 1)",
+   "if trackedHit then touchAndMarkUsefulIfPrefetched(x)",
+   "else if waiting(x) and age(x) <= 16384 then",
+   "  if c == 0 then c <- 1",
+   "  else if context == sig then c <- min(7,c + 1)",
+   "  else c <- max(0,c - 2)",
+   "  context,waiting,stamp <- sig,false,low32(t)",
+   "d <- updateLastNonzeroDelta(PC,x) // new tag starts at zero",
+   "r <- bestEligibleAfterSix(sig,2,4,16384) // exact before suffix",
+   "if r exists then",
+   "  if prefetch(r.line,L1) then markRequestedAndPending(r)",
+   "  return",
+   "for k in 1..6 if d != 0 do",
+   "  y <- x + k * d; if outsidePage(y) then return",
+   "  if not residentOrPending(y,1024) then",
+   "    if prefetch(y,L1) then rememberPending(y) else return"
+  ],
+  "fill": [
+   "t++; clearPending(addr >> 6)",
+   "if evicted_addr != 0 then",
+   "  e <- evicted_addr >> 6; invalidateWay(e)",
+   "  r <- matchFreeOrMin(e,4096 * confidence - min(age,4095))",
+   "  r.line,r.stamp,r.flags <- e,low32(t),validAndWaiting",
+   "clearRequestedAndMarkIfPrefetched(addr >> 6)",
+   "installWay(set,way,addr >> 6,t,prefetch)"
+  ]
+ },
+ "storage_bits": 174208,
+ "storage_note": "58-bit lines, 59-bit stride, 64-bit PC, clock and way times, 32-bit stamps, packed flags and counters.",
+ "inert": [
+  "WAY_PREFETCHED only gates WAY_USEFUL, which is never consulted. REC_PREFETCHED and REC_USEFUL never affect selection or training.",
+  "PC tag and validity already match after stride update. Replay duplicate checks repeat unchanged eligibility tests.",
+  "Rank helper validity checks and fill bounds checks cannot fail on tracked hits and valid callbacks respectively.",
+  "Negative target rejection duplicates page-boundary rejection."
+ ],
+ "bugs": [
+  "Reassigning an occupied return record preserves the old context and confidence, so the new line trains from unrelated history."
+ ],
+ "confidence": "high"
+}

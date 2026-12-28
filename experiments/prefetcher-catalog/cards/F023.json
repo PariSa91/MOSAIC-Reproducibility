@@ -1,0 +1,117 @@
+{
+ "id": "F023",
+ "title": "Utility-Guided Long-Horizon PC Stride",
+ "family": "PC stride",
+ "summary": "Keeps a 1,024-entry PC stride table with 3-bit confidence and 4-bit utility, a 4,096-entry direct-mapped prefetch tracker, and a 2,048-entry recent-demand filter. Useful hits raise utility and unused L1 evictions lower it. Confirmed strides prefetch 1..3 near lines to L1D and, at high confidence and utility, distances 4..6 or 4..8 to L2.",
+ "novel_element": "Adapts L1D degree (1..3) and unlocks L2 lookahead (distances 4..6 or 4..8) from per-PC stride confidence and useful-hit versus unused-eviction utility.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "1,024 entries x 159 bits",
+   "index": "(PC ^ PC>>11 ^ PC>>23) mod 1024",
+   "fields": [
+    "ip, last_line, stride (13b)",
+    "conf (3b), utility (4b)",
+    "gen (16b), valid (1b)"
+   ],
+   "update": [
+    "every load: update stride/conf; init utility 8 on tag miss",
+    "first use of prefetched line: utility += 2 (tracked) or +1",
+    "eviction: if tracked state 2, utility -= 2"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Prefetch tracker",
+   "kind": "table",
+   "size": "4,096 entries x 118 bits + 32b clock",
+   "index": "(line ^ line>>9 ^ line>>21) mod 4096",
+   "fields": [
+    "line (58b), stamp (32b)",
+    "owner (10b), gen (16b)",
+    "state (2b)"
+   ],
+   "update": [
+    "every load: expire state 1 (>512) or 3 (>256); mark 3 on demand",
+    "prefetch fill: promote state 1 to 2; demand fill marks 3",
+    "eviction: penalize owner utility if state 2 and clear state"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Recent demand filter",
+   "kind": "table",
+   "size": "2,048 entries x 91 bits",
+   "index": "(line ^ line>>13 ^ line>>27) mod 2048",
+   "fields": [
+    "line (58b)",
+    "stamp (32b), valid (1b)"
+   ],
+   "update": [
+    "every load: record line and stamp (48-load filter window)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Update recent filter and tracked-line utility feedback; update PC stride and confidence (|delta| <= 4096).",
+  "If confidence >= 2, set l1_degree to 1 (util<=2), 2 (util<=4), or 3.",
+  "Issue distances 1..l1_degree to L1D within page, skipping recent/tracked and stopping on refusal.",
+  "If conf>=4 and util>=10 (or conf>=5 and util>=13), issue distances 4..6 (or 4..8) to L2."
+ ],
+ "throttle": "Low utility cuts L1 degree to 1..2 and disables L2 lookahead.",
+ "degree": "up to 3 to L1D, up to 5 to L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[1024](ip,last,str,gen,conf,util); trk[4096]; rec[2048]; u32 clk",
+  "operate": [
+   "clk++; ln <- addr >> 6; idx <- pc_idx(ip)",
+   "note_demand(ln, useful_prefetch, idx) // updates rec and utility (+2/+1)",
+   "e <- pc[idx]; if not e.valid or e.ip != ip then init_pc(e, ip, ln, util=8); return",
+   "d <- ln - e.last",
+   "if d != 0 and abs(d) <= 4096 then",
+   "  if d == e.str then e.conf <- min(7, e.conf + 1) else e.str <- d; e.conf <- 1",
+   "  if e.conf >= 2 then",
+   "    l1d <- (e.util <= 2) ? 1 : ((e.util <= 4) ? 2 : 3)",
+   "    for k in 1..l1d do",
+   "      tgt <- ln + e.str * k",
+   "      if (tgt >> 6) != (ln >> 6) or not issue(tgt, L1, idx, e.gen) then break",
+   "    far <- (e.conf>=5 and e.util>=13) ? 8 : ((e.conf>=4 and e.util>=10) ? 6 : 0)",
+   "    for k in 4..far do",
+   "      tgt <- ln + e.str * k",
+   "      if (tgt >> 6) != (ln >> 6) or not issue(tgt, L2, idx, e.gen) then break",
+   "else if d != 0 then e.str <- 0; e.conf <- 0",
+   "e.last <- ln"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  t <- trk[trk_idx(evicted_addr >> 6)]",
+   "  if t.line == (evicted_addr >> 6) and t.st == 2 then adj_util(t.owner, t.gen, -2)",
+   "  if t.line == (evicted_addr >> 6) then t.st <- 0",
+   "t <- trk[trk_idx(addr >> 6)]",
+   "if t.line != (addr >> 6) or t.st == 0 then return",
+   "if prefetch and t.st == 1 then t.st <- 2",
+   "else if not prefetch and t.st == 1 then t.st <- 3; t.stamp <- clk"
+  ]
+ },
+ "storage_bits": 832544,
+ "storage_note": "1024*159 PC + 4096*118 tracker + 2048*91 recent + 32 clock bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

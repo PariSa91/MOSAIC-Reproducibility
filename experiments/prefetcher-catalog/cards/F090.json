@@ -1,0 +1,138 @@
+{
+ "id": "F090",
+ "title": "Page frequency plus XOR and stride",
+ "family": "hybrid/classifier",
+ "summary": "Page counts nominate two offsets. A repeated PC XOR mask can independently nominate the previous distinct line, with page evidence adjusting its score and destination. After at most two ranked attempts, a separate repeated PC stride path tries six same-page L1 requests.",
+ "novel_element": "An XOR target can enter without page evidence. When it matches a page candidate, the merged line gets eight extra points and L1 placement.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Page counts",
+   "kind": "table",
+   "size": "48 buckets x 2 x 341 bits",
+   "index": "hash(page) mod 48",
+   "fields": [
+    "tag, age and valid",
+    "64 counts (4b)"
+   ],
+   "update": [
+    "every load: touch or allocate page and increment offset to 15",
+    "eviction: zero tracked unused prefetch offset"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC transforms",
+   "kind": "table",
+   "size": "256 entries x 249 bits",
+   "index": "hash(PC) mod 256",
+   "fields": [
+    "PC, last and flags",
+    "stride and XOR mask",
+    "support"
+   ],
+   "update": [
+    "every load: changed lines reinforce matches to 15, restart mismatches at 1"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracking",
+   "kind": "table",
+   "size": "128 buckets x 2 x 92 bits plus 32-bit clock",
+   "index": "multiplicative line hash",
+   "fields": [
+    "line and timestamp",
+    "valid and accepted"
+   ],
+   "update": [
+    "every load: record attempts, expire after 512 accepted or 8 refused loads",
+    "eviction: clear matching request"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Resident tracking",
+   "kind": "table",
+   "size": "64 x 12 x 61 bits",
+   "index": "set and way",
+   "fields": [
+    "line and valid",
+    "prefetch and used"
+   ],
+   "update": [
+    "first use of prefetched line: mark used",
+    "fill: replace resident slot and reset used flag"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "take two highest other page counts >= 3 before filtering residents and tracked lines",
+  "add XOR target at support >= 3; merge collisions with eight extra points and L1 placement",
+  "attempt top two eligible scores, L1 for merged or count >= 6, otherwise L2",
+  "try six same-page L1 stride multiples at support >= 2 regardless of earlier outcomes"
+ ],
+ "throttle": "Skip residents and tracked requests, retry refusals after eight intervening loads.",
+ "degree": "Up to 8 lines, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "32-bit load time. E is page offset count or zero if untracked. Fresh request ages <= 512 accepted or <= 8 refused.",
+  "operate": [
+   "t++; clearRequest(x); markUsefulPrefetchedResident(x)",
+   "p <- getPageLRU(x); E[x] <- min(15,E[x] + 1)",
+   "for y in firstTwoHighestOtherOffsets(p,3) do",
+   "  add(y,2 * E[y],E[y] >= 6)",
+   "updatePCTransformsOnChange(PC,x,1,15)",
+   "if xorSupport >= 3 then",
+   "  y <- x xor mask",
+   "  v <- 4 + xorSupport + 3 * E[y] * int(E[y] >= 3)",
+   "  if candidate(y) then addScoreAndForceL1(y,v + 8)",
+   "  else add(y,v,E[y] >= 6)",
+   "for pass in 1..2 do",
+   "  y <- firstHighestUntriedNonresidentWithoutFreshRequest()",
+   "  if y exists then recordAndRetire(y,prefetch(y,choose(l1[y],L1,L2)))",
+   "if strideSupport >= 2 then",
+   "  for y in samePageMultiples(x,stride,6) do",
+   "    if not residentOrFresh(y) then record(y,prefetch(y,L1))",
+   "saveLast(PC,x)"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  e <- evicted_addr >> 6",
+   "  if unusedPrefetchedResident(set,e) and pageTracked(e) then E[e] <- 0",
+   "  removeResidentAndRequest(e)",
+   "install(set,way,addr >> 6,prefetchFill,false)",
+   "clearRequest(addr >> 6)"
+  ]
+ },
+ "storage_bits": 166912,
+ "storage_note": "52-bit pages, 58-bit lines and masks, 59-bit strides, 32-bit times, four-bit counts and packed flags.",
+ "inert": [
+  "PC transforms train only on changed lines, so zero stride and zero mask branches cannot run. Support thresholds imply nonzero transforms.",
+  "Stride support above two cannot change issuance. Negative stride-target rejection duplicates the page boundary test.",
+  "Request insertion repeats expiration and matching checks after lookup has already excluded live matches and removed expired entries.",
+  "Valid fill coordinates pass the bounds guard. The request bucket mask already covers the entire shifted result.",
+  "Resident flags cleared for the evicted line are overwritten by installation in the same slot.",
+  "cohort_added is incremented but ignored. Two page nominations plus one XOR cannot fill the eight-entry candidate array.",
+  "The XOR target cannot equal the current line. Merging always combines both sources, making the intermediate L1 flag assignment redundant.",
+  "The issue helper repeats eligibility checks for ranked candidates. Both paths ignore its returned acceptance after recording the result.",
+  "The initial page maximum of two already excludes counts below three."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

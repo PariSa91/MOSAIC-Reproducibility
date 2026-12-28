@@ -1,0 +1,146 @@
+{
+ "id": "F050",
+ "title": "Return signatures before repeated stride",
+ "family": "hybrid/classifier",
+ "summary": "Loads append rank codes per set. Evictions mark records waiting; a return miss learns a signature and clears waiting, permitting one matching nonresident request before fill. Without a match, repeated PC stride generates up to six requests. Recent eviction returns price the target set for L1 versus L2 placement.",
+ "novel_element": "Two return signatures per line compete by confidence and recency. Placement compares benefit against both set price and the tracked least recent resident value.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Set history",
+   "kind": "table",
+   "size": "64 sets x 12 x 123 bits plus 18 bits per set",
+   "index": "line mod 64, way",
+   "fields": [
+    "line, time, valid",
+    "signature and depth",
+    "price (3b)"
+   ],
+   "update": [
+    "every load: append rank bucket, refresh tracked hits",
+    "fill: install line and timestamp"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Return predictors",
+   "kind": "table",
+   "size": "64 sets x 16 x 286 bits and 24 x 127 bits",
+   "index": "set and full line",
+   "fields": [
+    "two timed modes",
+    "request and reuse flags",
+    "victim time and value"
+   ],
+   "update": [
+    "eviction: mark both records waiting and penalize unused context prefetch",
+    "load miss: train matching waiting record within 65536 events",
+    "every load: update victim value and set price"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride",
+   "kind": "table",
+   "size": "1024 entries x 185 bits",
+   "index": "PC mod 1024",
+   "fields": [
+    "PC and valid",
+    "last line and stride",
+    "confidence (3b)"
+   ],
+   "update": [
+    "every load: reset changed nonzero stride to 1, reinforce repeats to 7"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Pending and clock",
+   "kind": "table",
+   "size": "256 buckets x 4 x 123 bits plus 64-bit clock",
+   "index": "line mod 256",
+   "fields": [
+    "line and valid",
+    "request timestamp",
+    "event clock"
+   ],
+   "update": [
+    "every load: remember accepted requests, expire after 65536 events on lookup",
+    "fill: clear matching pending line and advance clock"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "after six set loads, consider fresh nonwaiting records excluding current, resident and pending lines",
+  "match six codes at confidence 2+ or last four at 4+; maximize confidence then freshness",
+  "otherwise try six same-page repeated strides, skipping resident and pending targets; stop on refusal",
+  "choose L1 if benefit exceeds target set cost, otherwise L2"
+ ],
+ "throttle": "Any context attempt suppresses stride, including refusal.",
+ "degree": "Up to 6 lines, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "Zero initially. Ages count loads and fills. Fresh means age <= 65536.",
+  "operate": [
+   "t++; x <- addr >> 6; s <- x mod 64",
+   "rank <- trackedHitRankOr12(x) // count more recent ways",
+   "sig <- (4 * sig + bucket(rank,2,5,9)) mod 4096; depth <- min(6,depth + 1)",
+   "expireWaitingOver8192(s) // decrement value and price toward zero",
+   "if victimWaiting(x) then clearWaitAndAddCapped(x,2,1,7)",
+   "if trackedHit then",
+   "  touch(x); rewardUsefulContextByOneTo7(x) // refresh mode below saturation",
+   "else if freshWaitingRecord(x) then",
+   "  matchFreshOrReplaceFreeExpiredWeakestOldest(sig) // start 1, reinforce to 7",
+   "  clearWaitAndRefresh(x)",
+   "d,c,repeat <- updatePCIgnoringZero(PC,x,7) // changed starts at 1",
+   "r <- bestFreshModeAfterSix(sig,2,4) // eligible nonresident, not pending",
+   "for y in replayOrRepeatedStride(r,repeat,x,d,6) do",
+   "  if strideOutsidePage(y) then return",
+   "  if residentOrPending(y,65536) then continue",
+   "  b <- 2 + choose(replay,r.conf,c - floor((distanceIndex - 1) / 2))",
+   "  L <- choose(b > max(1,priceAfterExpiry(y),lruVictimValue(y)),L1,L2)",
+   "  if prefetch(y,L) then rememberPendingAndMarkL1Replay(y) else return"
+  ],
+  "fill": [
+   "t++; clearPending(addr >> 6)",
+   "if evicted_addr != 0 then",
+   "  e <- evicted_addr >> 6; expireWaitingOver8192(set)",
+   "  waitVictim(e,t) // free then oldest, retain value",
+   "  getOrResetFreeThenOldestRecord(e)",
+   "  penalizeUnusedReplayToZeroAndMarkWaiting(e,t)",
+   "markRequestedReplayIfPrefetchAndClearRequest(addr >> 6)",
+   "ways[set,way] <- validLine(addr >> 6,t)"
+  ]
+ },
+ "storage_bits": 899008,
+ "storage_note": "58-bit lines, 59-bit signed stride, 64-bit times and PC, packed flags, counters and signatures.",
+ "inert": [
+  "choose_context_slot is never called. Raising zero cost to one cannot affect placement because every candidate benefit is at least two.",
+  "A record older than 65536 events cannot have a fresh mode. The separate record age test cannot exclude another eligible mode.",
+  "Rank helper validity checks and fill bounds checks cannot fail with valid callbacks and a tracked hit.",
+  "Issued slot and replay indices are always in range. The tied-confidence branch already has a best record.",
+  "Replay cannot return duplicate status zero after prefiltering. Repeated nonzero strides already have confidence >= 2 and cannot be zero.",
+  "Repeated victim decay at the same event cannot expire the same record twice.",
+  "The negative stride-target guard duplicates the page boundary test."
+ ],
+ "bugs": [
+  "Replacing a victim entry does not reset its value, so the incoming evicted line inherits the displaced line value."
+ ],
+ "confidence": "high"
+}

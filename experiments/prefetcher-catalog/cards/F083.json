@@ -1,0 +1,127 @@
+{
+ "id": "F083",
+ "title": "Global offset first-touch rank histogram",
+ "family": "spatial footprint",
+ "summary": "A global 64 x 64 histogram counts, for each page offset, the order in which it is first touched in a page visit. Each load requests the one untouched offset whose most common rank is 1..horizon steps ahead of the page's progress. The rank histogram picks every request; the prefetch-latency quantile only sets the horizon.",
+ "novel_element": "Lookahead in first-touch ranks equals the 75th-percentile L1 prefetch fill delay in loads divided by 16, clamped to 1..12.",
+ "inputs": [
+  "line address",
+  "page offset",
+  "fill events",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Page visit trackers",
+   "kind": "table",
+   "size": "512 entries x 252 bits",
+   "index": "hash(page) mod 512",
+   "fields": [
+    "page, last tick",
+    "seen mask, issued mask",
+    "progress (0..64)"
+   ],
+   "update": [
+    "every load: reset on new page or 512-load gap, mark first touch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Offset rank histogram",
+   "kind": "table",
+   "size": "64 x 64 entries x 5 bits",
+   "index": "offset, first-touch rank",
+   "fields": [
+    "count (0..31)"
+   ],
+   "update": [
+    "every load: first touch of offset in visit counts its rank",
+    "every N loads: every 8192, halve all counts"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Latency histogram",
+   "kind": "table",
+   "size": "256 bins x 10 bits",
+   "index": "fill delay in loads, capped 255",
+   "fields": [
+    "count"
+   ],
+   "update": [
+    "prefetch fill: L1 pending line adds issue-to-fill delay",
+    "fill: halve all bins every 512 samples"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Pending requests",
+   "kind": "history",
+   "size": "128-entry ring x 124 bits",
+   "index": null,
+   "fields": [
+    "line",
+    "issue tick",
+    "measure flag"
+   ],
+   "update": [
+    "every load: accepted request added, expire after 2048 loads",
+    "prefetch fill: entry cleared"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "horizon <- ceil(q75 latency / 16), clamped 1..12; 3 if no samples",
+  "candidates: offsets not seen or issued this visit, support >= 3, mode >= half",
+  "need 1 <= mode rank - progress <= horizon and not pending; best score wins",
+  "L1D if support >= 5, mode >= 4, 70 percent, distance <= 3, else L2"
+ ],
+ "throttle": "offsets whose rank mode is beyond the latency horizon are not requested",
+ "degree": "1 line, L1D or L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pg[512]: page, seen, issued, tick, prog; hist[64][64]; lat[256]; pend[128]",
+  "operate": [
+   "n++; if n mod 8192 == 0 then halve(hist)",
+   "s <- pg[hash(page)]",
+   "if s.page != page or n - s.tick > 512 then reset(s, page)",
+   "s.tick <- n",
+   "if not s.seen[off] then hist[off][s.prog] <- min(31, +1)",
+   "  s.seen[off] <- 1; s.prog++",
+   "hz <- clamp((q75(lat) + 15) / 16, 1, 12) // 48 if empty",
+   "for t in 0 .. 63 do",
+   "  if s.seen[t] or s.issued[t] then continue",
+   "  (tot, mode, mr) <- stats(hist[t])",
+   "  if tot < 3 or mode < 2 or 2 * mode < tot then continue",
+   "  d <- mr - s.prog",
+   "  if d <= 0 or d > hz or pending(page.t) then continue",
+   "  sc <- 32 * mode + 3 * min(tot, 31) + 25 * mode / tot - 8 * d",
+   "  keep t with highest sc",
+   "l1 <- tot >= 5 and mode >= 4 and 100 * mode / tot >= 70 and d <= 3",
+   "if l1 then ok <- prefetch(page.t, L1) else ok <- prefetch(page.t, L2)",
+   "if ok then s.issued[t] <- 1; pend_add(page.t, n, l1)"
+  ],
+  "fill": [
+   "if not prefetch then return",
+   "p <- pend_find(line); if p == null then return",
+   "if p.measure then lat[min(255, n - p.tick)]++ // halve per 512",
+   "p.valid <- 0"
+  ]
+ },
+ "storage_bits": 168016,
+ "storage_note": "Pages 512x252, rank histogram 4096x5, latency 256x10, pending 128x124, counters 64, 7, 9 bits.",
+ "inert": [
+  "The progress < 64 guard never binds; progress counts distinct offsets and cannot pass 64.",
+  "The mode_count < 2 test is implied by total >= 3 and mode >= half the total.",
+  "The 65535 cap on latency bins never binds; bins are halved every 512 samples."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

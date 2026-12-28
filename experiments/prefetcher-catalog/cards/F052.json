@@ -1,0 +1,137 @@
+{
+ "id": "F052",
+ "title": "Near-Match Rank-Context and Victim-Cost Prefetcher",
+ "family": "hybrid/classifier",
+ "summary": "A per-set rank-history predictor (64x16 records, 64x12 shadow L1D) issues 1 prefetch on exact, 4-event suffix, or 1-edit near-match of the set's 6-event quantized LRU signature. On no match, a 1024-entry PC stride fallback issues up to 3 same-page lines. Per-set victim-return tables estimate eviction cost to choose L1 versus L2 placement.",
+ "novel_element": "Matches 6-event quantized-LRU set signatures via exact, suffix, or Hamming-1 near-match, and routes L1 versus L2 fills using per-set victim-return cost.",
+ "inputs": [
+  "PC",
+  "line address",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "shadow L1D and sigs",
+   "kind": "table",
+   "size": "768x123b ways + 64x18b sigs/price",
+   "index": "L1 set (64 sets x 12 ways)",
+   "fields": [
+    "line (58b), last_use (64b), valid (1b)",
+    "rank sig (12b), depth (3b)",
+    "shadow_price (3b per set)"
+   ],
+   "update": [
+    "every load: shift 2-bit LRU rank code into set signature",
+    "fill: install line with event timestamp in shadow way"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "eviction return table",
+   "kind": "table",
+   "size": "1,024 entries x 142 bits",
+   "index": "L1 set (64 sets x 16 entries)",
+   "fields": [
+    "line (58b), last_event (64b)",
+    "context (12b), confidence (3b)",
+    "return/context flags (5b)"
+   ],
+   "update": [
+    "eviction: record evicted_addr awaiting return; penalize unused context fill",
+    "load miss: update return context and confidence",
+    "first use of prefetched line: increment context confidence"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "victim cost table",
+   "kind": "table",
+   "size": "1,536 entries x 127 bits",
+   "index": "L1 set (64 sets x 24 victims)",
+   "fields": [
+    "line (58b), evicted_at (64b)",
+    "value (3b)",
+    "valid (1b), awaiting_return (1b)"
+   ],
+   "update": [
+    "eviction: record evicted_addr awaiting return",
+    "every load: +2 value and +1 shadow_price on return; decay after 8192 events"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride and pending",
+   "kind": "table",
+   "size": "1,024x185b IP + 1,024x123b pending",
+   "index": "PC mod 1024; line mod 256 (4 ways)",
+   "fields": [
+    "tag, last_line, stride (59b), conf (3b)",
+    "pending line (58b), last_event (64b)",
+    "event_count (64b)"
+   ],
+   "update": [
+    "every load: update PC stride; insert accepted prefetch in pending",
+    "fill: clear filled line from pending"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Update set rank signature, victim-return cost, return records, and PC stride table.",
+  "Try context match (depth >= 6): exact (conf>=2), 4-code suffix (conf>=4), or Hamming-1 (conf>=5).",
+  "If context returns NoMatch and stride conf >= 2, issue up to 3 same-page stride lines.",
+  "Fill L1 if benefit > max(shadow_price, LRU victim value, 1), else fill L2."
+ ],
+ "throttle": "Demotes candidates from L1 to L2 when estimated victim cost meets or exceeds benefit.",
+ "degree": "1 context or up to 3 stride, L1D/L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "rec[64][16]; ways[64][12]; sig[64]; vic[64][24]; price[64]; ip[1024]; pend[256][4]",
+  "operate": [
+   "ev++ ; line <- addr >> 6 ; set <- line % 64 ; w <- find_way(set, line)",
+   "shift quant(access_rank(set, w)) into sig[set] ; observe_return(set, line)",
+   "if cache_hit and w >= 0 then",
+   "  ways[set][w].last_use <- ev",
+   "  if useful_prefetch and rec(set,line).ctx_pf then rec.ctx_use<-1 ; rec.conf++",
+   "else train_return(set, line)",
+   "have_stride <- update_stride(line, ip, stride, sconf)",
+   "if depth[set] >= 6 then",
+   "  pick best rec: exact (300+c,c>=2), 8b suffix (200+c,c>=4), ham1 (100+c,c>=5)",
+   "  if found then",
+   "    fill_l1 <- (2 + rec.conf) > predicted_victim_cost(set)",
+   "    if prefetch(rec.line, L1 if fill_l1 else L2) then mark pending ; return",
+   "    else return // refused: do not run stride fallback",
+   "if have_stride then",
+   "  for d <- 1 to 3 do",
+   "    pf <- line + stride * d ; if pf < 0 or leaves page then break",
+   "    fill_l1 <- (2 + sconf - (d-1)/2) > predicted_victim_cost(pf % 64)",
+   "    if not prefetch(pf, L1 if fill_l1 else L2) then break else mark pending"
+  ],
+  "fill": [
+   "ev++ ; line <- addr >> 6 ; clear_pending(line)",
+   "if evicted_addr != 0 then note_eviction(set, evicted_addr >> 6)",
+   "if record(set, line) has ctx_req then",
+   "  ctx_req <- false",
+   "  if prefetch then ctx_pf <- true ; ctx_use <- false",
+   "ways[set][way] <- (line, ev, valid <- true)"
+  ]
+ },
+ "storage_bits": 751552,
+ "storage_note": "1024x142b records + 768x123b ways + 64x18b sigs + 1024x185b IP + 1536x127b victims + 1024x123b pending + 64b clock.",
+ "inert": [
+  "Outer guard context_depth[set] < 5 allows depth 5 into the loop, where all match branches require context_depth[set] >= 6.",
+  "Guards in access_rank, issue_stride (stride == 0), and status == 0 in try_context_prediction are unreachable given caller checks."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

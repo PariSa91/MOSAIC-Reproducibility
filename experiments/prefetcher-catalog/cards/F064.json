@@ -1,0 +1,138 @@
+{
+ "id": "F064",
+ "title": "PC-offset footprint with sponsor feedback",
+ "family": "spatial footprint",
+ "summary": "A trigger table keyed by hashed PC and page offset counts which other offsets of the same page the next 24 loads touch; the top 1-2 offsets are requested. Per PC-class and set-pressure counters of used, evicted-unused and displaced-line reuse outcomes route each request to L1D, L2 or suppress it. The footprint path issues every request.",
+ "novel_element": "Per-class, per-set-pressure counters of prefetch use, unused eviction and reuse of the displaced line choose L1D, L2 or no request.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Trigger table",
+   "kind": "table",
+   "size": "2,048 entries x 57 bits",
+   "index": "hash of 16-bit key (10-bit PC hash, offset), full key tag",
+   "fields": [
+    "key",
+    "4 x target offset",
+    "4 x count (4b)"
+   ],
+   "update": [
+    "every load: same-page offsets in last 24 loads bump their trigger's count",
+    "every load: tag mismatch resets entry"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Recent loads",
+   "kind": "history",
+   "size": "24 entries x 153 bits + 256-entry request ring",
+   "index": null,
+   "fields": [
+    "page",
+    "key",
+    "offset"
+   ],
+   "update": [
+    "every load: append load",
+    "every load: append accepted request lines"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Sponsor records",
+   "kind": "table",
+   "size": "128 sponsors + 32 pending, 228/153 bits",
+   "index": "line (assoc)",
+   "fields": [
+    "target line",
+    "displaced line",
+    "class, pressure, live"
+   ],
+   "update": [
+    "prefetch fill: pending L1 request becomes sponsor with evicted line",
+    "first use of prefetched line: close as used",
+    "eviction: target evicted closes as unused"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Outcome counters",
+   "kind": "global",
+   "size": "3 x 128 x 4 x 4-bit + 64 x 16-bit set counts",
+   "index": null,
+   "fields": [
+    "used, unused, displaced reuse",
+    "live sponsors per set"
+   ],
+   "update": [
+    "first use of prefetched line: used +1",
+    "eviction: unused +1",
+    "every load: first load to a displaced line, reuse +1"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "look up hashed PC and offset; take strongest target with count >= 2",
+  "then one more target with count >= 4; skip lines requested in last 256 loads",
+  "class and set-pressure counters pick L1D, L2, or suppress",
+  "stop after 2 accepted requests"
+ ],
+ "throttle": "counters per class and pressure suppress or demote to L2; never decay",
+ "degree": "up to 2 lines, same page, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "trig[2048]; hist[24]; recent[256]; pend[32]; spon[128]; U,X,R[128][4]",
+  "operate": [
+   "t ++; expire sponsors older than 4096; L <- addr / 64; P <- L / 64",
+   "o <- L mod 64; key <- hashPC(PC) * 64 + o; c <- hashPC(PC) mod 128",
+   "for s in spon do",
+   "  if s.live and s.target == L and useful then close s used; U[s.c][s.b] ++",
+   "  if s.displaced == L first time then R[s.c][s.b] ++ // all cap 15",
+   "for h in hist do",
+   "  if h.page == P and h.o != o then count offset o in trig[h.key]",
+   "e <- trig[key] (reset on tag miss); n <- 0",
+   "for k in 0..3 while n < 2 do",
+   "  pick untried target with o2 != o, count >= 2 (k > 0: >= 4)",
+   "  T <- P * 64 + o2; if T in recent then continue",
+   "  b <- bucket(live sponsors in set of T) // 0, 1-2, 3-5, 6+",
+   "  u, x, r <- U[c][b], X[c][b], R[c][b]",
+   "  if x >= 2 and r >= 1 and 2 r >= u + 1 then continue // suppress",
+   "  lvl <- L1 if u >= 2, r <= 1, x <= u + 1, b <= 2; else L2 if x >= 4, r == 0",
+   "  else lvl <- (b == 3) ? L2 : L1",
+   "  if prefetch(T, lvl) accepted then add T to recent; n ++; if L1, pend add",
+   "append (P, key, o, t) to hist"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  for s in spon do if s.live and s.target == E then close s unused; X ++",
+   "if not prefetch then return",
+   "if line in pend then",
+   "  move to spon: target line, displaced E, c, b, live <- 1, set count ++"
+  ]
+ },
+ "storage_bits": 194808,
+ "storage_note": "trigger entries at needed widths; other lines, events at declared 64 bits; counters 4-bit",
+ "inert": [
+  "The 24-load window check on history entries never binds: the ring holds exactly the last 24 loads.",
+  "The 65535 cap and the nonzero guards on per-set sponsor counts never bind; at most 128 sponsors exist and counts stay consistent."
+ ],
+ "bugs": [
+  "Outcome counters only rise and saturate at 15; once a class suppresses or sends to L2, no new sponsors form, so the choice is permanent."
+ ],
+ "confidence": "high"
+}

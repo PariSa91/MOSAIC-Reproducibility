@@ -1,0 +1,137 @@
+{
+ "id": "F077",
+ "title": "PC offset catalog with recurrence scoring",
+ "family": "spatial footprint",
+ "summary": "The PC catalog supplies same-page candidates, not the recurrence table. Exact-line demand gaps change their scores alongside useful and unused feedback, misses, shadow occupancy and returns of displaced lines. Only the first highest-scoring positive candidate goes to L1D.",
+ "novel_element": "A periodic remainder from exact-line demand history changes the score of an offset supplied by the PC catalog. It never supplies a separate address.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC catalog",
+   "kind": "table",
+   "size": "96 x 369 bits",
+   "index": "hash(PC) mod 96",
+   "fields": [
+    "PC, valid",
+    "eight offsets",
+    "observed, issued, useful, bad"
+   ],
+   "update": [
+    "every load: increment observations to 255 or replace least observed",
+    "every 1024 loads: halve issued, useful and bad counts"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Demand intervals",
+   "kind": "table",
+   "size": "512 x 107 bits",
+   "index": "hash(line) mod 512",
+   "fields": [
+    "line, valid",
+    "last demand, interval"
+   ],
+   "update": [
+    "every load: update weighted interval for matching line"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Feedback records",
+   "kind": "table",
+   "size": "256 x 108 requests and 128 x 97 victims, 42 clock bits",
+   "index": "two salted line hashes",
+   "fields": [
+    "request, stamp, slot, state",
+    "victim, stamp, set, valid",
+    "load and decay clocks"
+   ],
+   "update": [
+    "prefetch fill: mark filled and remember shadow-resident displacement",
+    "eviction: charge tracked unused fill to owner slot and set",
+    "every load: credit useful match, count displaced returns below 4096"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Set pressure",
+   "kind": "table",
+   "size": "64 x 1204 bits",
+   "index": "line mod 64 or fill set",
+   "fields": [
+    "12 residents",
+    "8 recent distinct demands",
+    "misses, waste, returns"
+   ],
+   "update": [
+    "every load: touch shadow and observe misses and returns",
+    "fill: overwrite resident way and count waste",
+    "every 1024 loads: halve set counters"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "examine other offsets observed twice or more under this PC, translated to the current page",
+  "skip residents and matching request records aged at most 2048 loads",
+  "score observations, recurrence, feedback and target-set pressure",
+  "request the first maximum in L1D only if positive"
+ ],
+ "throttle": "Stay silent when no eligible offset scores at least one.",
+ "degree": "At most 1 line, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "PC[96][8], gaps[512], requests[256], victims[128], L1[64][12], shadow[64][8]",
+  "operate": [
+   "tick++, every 1024 halve feedback and set counts, not observations",
+   "count misses, credit useful filled owner and remove useful request",
+   "count and remove matching victim if age < 4096, byte counts cap at 255",
+   "update matching gap with min(65535,age) then floor((3*old+gap)/4)",
+   "touch eight-line demand LRU, reset PC slot on tag miss",
+   "observe offset, use last empty else first weakest, cap observations at 255",
+   "for other offsets with n >= 2, absent from L1 and request TTL 2048 do",
+   "  y <- page base + offset, i,u,b <- issued,useful,bad",
+   "  r <- period - (elapsed mod period) for known nonzero period",
+   "  t <- -2 if unknown else 12 if r <= 48 else 4 if r <= 96 else -7",
+   "  p <- min(18,floor(misses/8)+2*waste+3*returns+2*fullShadow) for y set",
+   "  v <- 4*min(n,8)+t-3*b-p-8*(i >= 4 and b > u+4)",
+   "  score[y] <- v + (floor(10*u/(i+1)) if i else 3)",
+   "if first best y has score >= 1 and prefetch(y, L1) then",
+   "  save request with PC and catalog indices, count issue"
+  ],
+  "fill": [
+   "mirror incoming line at set and way, v <- evicted_addr >> 6",
+   "if prefetch fill then",
+   "  mark matching request filled else install ownerless filled request",
+   "  if evicted_addr != 0 and v in set shadow then save v, tick and set",
+   "else remove matching incoming request",
+   "if evicted_addr != 0 and v has unexpired filled request then",
+   "  increment bad for known owner and waste for set to 255, remove record"
+  ]
+ },
+ "storage_bits": 207370,
+ "storage_note": "58-bit lines, 59-bit encoded residents, byte counters and owner indices, 32-bit timestamps, 10-bit decay phase and load clock.",
+ "inert": [
+  "The offset-observation return index is discarded. Invalid-set fallbacks and out-of-range fill guards never act for the specified cache.",
+  "Owner indices are both valid or both 255, so the catalog bounds check after a successful PC bounds check cannot fail."
+ ],
+ "bugs": [
+  "Request owners are slot indices without tags or generations. Replacing a PC or offset before feedback credits or penalizes the replacement entry."
+ ],
+ "confidence": "high"
+}

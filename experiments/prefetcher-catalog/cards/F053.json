@@ -1,0 +1,117 @@
+{
+ "id": "F053",
+ "title": "Return contexts before stride fallback",
+ "family": "hybrid/classifier",
+ "summary": "Each set records six recency classes and the context of demand returns after eviction. The context path excludes lines awaiting return, so it can request a returning line between its demand miss and fill, not before that miss. Without an accepted context request, a repeated PC stride supplies L1D targets.",
+ "novel_element": "A line's return count rises even when its context changes. Prediction compares only its most recently recorded six-class context.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Return contexts",
+   "kind": "table",
+   "size": "64 x 16 x 139 bits, 15 signature and depth bits per set",
+   "index": "line mod 64, exact line",
+   "fields": [
+    "line, event, signature",
+    "confidence, valid, waiting",
+    "set signature and depth"
+   ],
+   "update": [
+    "every load: append two-bit rank class, retain six",
+    "eviction: mark nonzero victim awaiting return",
+    "load miss: train waiting record within 65536 events"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride",
+   "kind": "table",
+   "size": "1024 entries x 182 bits",
+   "index": "PC mod 1024",
+   "fields": [
+    "PC, valid",
+    "last line, stride"
+   ],
+   "update": [
+    "every load: update last nonzero stride only after context failure"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Residents and pending",
+   "kind": "table",
+   "size": "768 + 512 entries x 123 bits plus 64-bit clock",
+   "index": "L1 set and way, associative pending search",
+   "fields": [
+    "line, valid",
+    "last event",
+    "global event count"
+   ],
+   "update": [
+    "every load: timestamp hits, track accepted targets, expire above 65536",
+    "fill: install line and clear matching pending entry"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "append rank class and train matching waiting victim on a miss",
+  "after six observations consider nonwaiting, unexpired, noncurrent, absent, nonpending lines",
+  "request exact six-class match with highest confidence at least two, then latest event",
+  "without acceptance try three same-page stride positions, continuing even after refusal"
+ ],
+ "throttle": "Skip resident or pending targets. Stop stride at the page boundary.",
+ "degree": "Up to 3 accepted, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "R[64][16], PC[1024], ways[64][12], pending[512], clock",
+  "operate": [
+   "clock++, x <- addr >> 6, s <- x mod 64",
+   "append class of hit rank 0..2,3..5,6..9,other or miss to six codes",
+   "if mirrored hit then touch way",
+   "else if waiting R[x] within 65536 events then",
+   "  save context, increment confidence to 7, clear wait, stamp R[x]",
+   "if six codes then",
+   "  select eligible exact match with C >= 2, highest C then newest",
+   "  if chosen and prefetch(chosen.line, L1) then remember pending and return",
+   "if PC miss then initialize last <- x, S <- 0, return",
+   "d <- x - last, last <- x",
+   "if d == 0 then return",
+   "if d != S then S <- d, return",
+   "for i in 1..3 do",
+   "  y <- x + i * S, stop on page exit",
+   "  if resident(y) or pending(y) then continue",
+   "  if prefetch(y, L1) then remember pending y"
+  ],
+  "fill": [
+   "clock++, x <- addr >> 6, clear pending x",
+   "if evicted_addr != 0 then",
+   "  v <- evicted_addr >> 6, get R[v] else reset free or oldest slot",
+   "  mark R[v] waiting and stamp it, clear request flags if present",
+   "install x in mirrored set and way, timestamp now"
+  ]
+ },
+ "storage_bits": 487168,
+ "storage_note": "58-bit lines, 59-bit strides, 64-bit timestamps and PC tags, 12-bit signatures, 3-bit depth and confidence, one-bit flags.",
+ "inert": [
+  "Rank validation cannot fail after a successful valid-way lookup. Fill bounds checks always pass for the specified cache.",
+  "The stride helper's issued flag is returned but the caller ignores it. Context selection repeats the same resident and pending checks at issue."
+ ],
+ "bugs": [
+  "Eviction makes a line ineligible until its demand miss. Filling makes it resident and ineligible again, preventing advance prediction of that return."
+ ],
+ "confidence": "high"
+}

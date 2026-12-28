@@ -1,0 +1,136 @@
+{
+ "id": "F070",
+ "title": "PC-offset trigger to same-page offsets",
+ "family": "spatial footprint",
+ "summary": "The trigger table issues the requests itself. A key built from a 10-bit PC hash and the page offset learns which same-page offsets follow within 8 loads; up to 2 offsets with count >= 3 are requested. Outcome counters per PC class and set-pressure bucket choose L1D, L2 or suppression; the displaced-line reuse counter never changes a choice.",
+ "novel_element": "Level choice and suppression per (7-bit PC class, set pressure) cell from use and unused counts of sponsored L1D prefetches; pressure counts live sponsors per set.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Trigger table",
+   "kind": "table",
+   "size": "2048 entries x 61 bits",
+   "index": "hash(key) mod 2048, key = PC hash (10b) and offset",
+   "fields": [
+    "16-bit key",
+    "4 target offsets",
+    "4-bit counts"
+   ],
+   "update": [
+    "every load: same-page loads in last 8 credit current offset to their key",
+    "learn: match count++ to 15; else fill empty or count 1 replace, else weakest--",
+    "lookup with key mismatch (also at prediction): reset entry"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Load history",
+   "kind": "history",
+   "size": "24 entries x 139 bits",
+   "index": null,
+   "fields": [
+    "page, load number",
+    "key",
+    "offset"
+   ],
+   "update": [
+    "every load: overwrite oldest entry"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Outcome counters",
+   "kind": "table",
+   "size": "3 x 128 x 4 x 4 bits",
+   "index": "7-bit PC class, pressure bucket (0, 1-2, 3-5, 6+)",
+   "fields": [
+    "useful count (0..15, no decay)",
+    "unused count (0..15, no decay)",
+    "displaced reuse count"
+   ],
+   "update": [
+    "first use of sponsored line: useful++",
+    "eviction of live sponsored line or 4096-load expiry: unused++",
+    "load of a line displaced by a sponsored fill: displaced reuse++"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Sponsors and pending",
+   "kind": "table",
+   "size": "128 x 199 + 32 x 132 + 256 x 123 bits",
+   "index": "searched fully",
+   "fields": [
+    "pending L1D request: line, class, pressure",
+    "sponsor: target, displaced line, set, live flag",
+    "recent requests ring (256 loads)"
+   ],
+   "update": [
+    "L1D request accepted: pending entry; any accepted: recent entry",
+    "prefetch fill matching pending: sponsor, set pressure count ++",
+    "sponsor finish (use, eviction, expiry): pressure count --"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "take targets of the current key with count >= 3 and offset != current, highest count first",
+  "skip lines requested in the last 256 loads",
+  "suppress if (x >= 4, u == 0) or (x >= 6, 2u < x); L2 if (x >= 3, 2u < x) or pressure 3",
+  "else L1D; stop after 2 accepted requests"
+ ],
+ "throttle": "per-cell suppression from unused counts; counters saturate at 15, never decay",
+ "degree": "up to 2 lines, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "trig[2048]: key, tgt[4] (off, cnt); hist[24]; u, x, r[128][4]; spons[128]",
+  "operate": [
+   "ev++; expire sponsors older than 4096 (live ones count unused)",
+   "ln <- addr shr 6; off <- ln mod 64; key <- (hashpc(ip) mod 1024, off)",
+   "for each live sponsor with target ln and useful do finish(used)",
+   "for each sponsor with displaced line ln, first time do r[c][p]++",
+   "for h in hist with page(ln), off != h.off, ev - h.ev <= 8 do",
+   "  if no newer same-page hist entry with h.key then learn(h.key, off)",
+   "e <- trig(key)  // reset on mismatch; n <- 0",
+   "for each target t of e by count, cnt >= 3, t.off != off do",
+   "  if n == 2 then return",
+   "  t1 <- page(ln) + t.off; if t1 requested in last 256 then skip",
+   "  p <- bucket(live sponsors in set t1 mod 64); c <- hashpc mod 128",
+   "  if (x[c][p] >= 4 and u[c][p] == 0) or (x[c][p] >= 6 and 2u < x) then skip",
+   "  lvl <- L2 if (x[c][p] >= 3 and 2u < x) or p == 3 else L1",
+   "  if not prefetch(t1, lvl) then skip",
+   "  n++; recent.add(t1); if lvl == L1 then pending.add(t1, c, p)",
+   "hist.add(page, ev, key, off)"
+  ],
+  "fill": [
+   "for each live sponsor with target == evicted line do finish(unused)",
+   "if not prefetch or ln not in pending then return",
+   "remove pending entry; sponsors.add(ln, evicted, c, p, set)",
+   "sponsored_in_set[set]++  // replaces invalid or oldest sponsor"
+  ]
+ },
+ "storage_bits": 196181,
+ "storage_note": "trigger 2048x61, history 24x139, pending 32x132, sponsors 128x199, recent 256x123, counters 6144, set counts 64x8, misc.",
+ "inert": [
+  "Displaced-reuse counter never changes destination: the rule using it returns L1D only when the fallthrough would also return L1D.",
+  "History holds 24 loads but only entries from the last 8 loads are ever read.",
+  "target_used is written and never read.",
+  "The expired-slot branch in add_sponsor never fires: expiry already ran in the preceding pf_operate."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

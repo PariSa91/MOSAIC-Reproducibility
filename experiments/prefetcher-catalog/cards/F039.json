@@ -1,0 +1,116 @@
+{
+ "id": "F039",
+ "title": "Stride feedback with late request removal",
+ "family": "PC stride",
+ "summary": "Repeated nonzero PC strides trigger same-page L1D requests. Tracked useful hits and unused resident evictions move the issuing PC's feedback toward degree changes. A demand before a tracked prefetch fill marks the request for removal on fill without an unused penalty.",
+ "novel_element": "A demand without a useful flag changes a pending request to a separate state, even on a cache hit. A subsequent prefetch fill discards that record.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC streams",
+   "kind": "table",
+   "size": "1024 entries x 188 bits",
+   "index": "PC mod 1024",
+   "fields": [
+    "PC, valid",
+    "last line, stride",
+    "feedback, degree"
+   ],
+   "update": [
+    "every load: retain last nonzero stride and latest line",
+    "first use of prefetched line: credit matching PC",
+    "eviction: penalize tracked unused prefetch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request states",
+   "kind": "table",
+   "size": "256 sets x 4 ways x 135 bits",
+   "index": "hash(line) mod 256",
+   "fields": [
+    "line",
+    "owner PC and slot",
+    "state, valid"
+   ],
+   "update": [
+    "every load: track accepted requests, classify pending demands",
+    "fill: clear demand fills and late requests, otherwise mark unused",
+    "eviction: invalidate tracked nonzero eviction"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Replacement pointers",
+   "kind": "table",
+   "size": "256 entries x 2 bits",
+   "index": "tracking set",
+   "fields": [
+    "next way"
+   ],
+   "update": [
+    "every load: rotate on accepted request replacing a full tracking set"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "require current nonzero delta to match the last nonzero delta for this PC",
+  "try distances one through degree in stride order, stopping at the page boundary",
+  "skip tracked lines and request remaining targets in L1D until refusal"
+ ],
+ "throttle": "Each net loss of three feedback points reduces degree by one, minimum one.",
+ "degree": "Up to 6 lines, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "PC[1024], tracker[256][4], pointers[256]; feedback requires matching owner PC",
+  "operate": [
+   "x <- addr >> 6, t <- track(x)",
+   "if t exists and useful then feedback(t,1), t.state <- used",
+   "else if pending(t) then t.state <- late",
+   "if PC miss then reset slot, last <- x, D <- 3, return",
+   "d <- x - last, last <- x",
+   "if d == 0 then return",
+   "if d != S then S <- d, return",
+   "for i in 1..D do",
+   "  y <- x + i * S",
+   "  if outsidePage(y,x) then return",
+   "  if tracked(y) then continue",
+   "  if not prefetch(y, L1) then return",
+   "  record pending y and owner in first empty way else round robin",
+   "feedback(t,v) adds v to owner score F",
+   "if F >= 3 then D <- min(6, D + 1), F <- F - 3",
+   "else if F <= -3 then D <- max(1, D - 1), F <- F + 3"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  old <- track(evicted_addr >> 6)",
+   "  if old tracked unused resident then feedback(old,-1)",
+   "  invalidate old if tracked",
+   "t <- track(addr >> 6)",
+   "if no t then return",
+   "if demand fill or t.state == late then invalidate t",
+   "else t.state <- unused resident"
+  ]
+ },
+ "storage_bits": 331264,
+ "storage_note": "58-bit lines, 59-bit stride, 3-bit reachable feedback, 2-bit encoded states plus valid, 10-bit owner slots and 2-bit pointers.",
+ "inert": [
+  "The final feedback clamp at -7 and 7 never acts. Unit updates and threshold subtraction keep the score between -2 and 2."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

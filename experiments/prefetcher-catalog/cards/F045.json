@@ -1,0 +1,143 @@
+{
+ "id": "F045",
+ "title": "Return contexts and victim-priced strides",
+ "family": "hybrid/classifier",
+ "summary": "Each set records six recency classes and the context of demand returns after eviction. The context path excludes lines awaiting return, so it can request a returning line between its demand miss and fill, not before that miss. Otherwise PC stride supplies targets; victim costs only choose placement.",
+ "novel_element": "A set price and the return value of the least recently touched resident determine L1D versus L2 placement for both prediction paths.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Return contexts",
+   "kind": "table",
+   "size": "64 x 16 x 142 bits, 15 signature and depth bits per set",
+   "index": "line mod 64, exact line",
+   "fields": [
+    "line, event, signature",
+    "confidence, valid, waiting",
+    "issued, prefetched, useful"
+   ],
+   "update": [
+    "every load: append two-bit rank class, retain six",
+    "eviction: mark nonzero victim awaiting return",
+    "load miss: train waiting record within 65536 events"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride",
+   "kind": "table",
+   "size": "1024 entries x 185 bits",
+   "index": "PC mod 1024",
+   "fields": [
+    "PC, valid",
+    "last line, stride",
+    "confidence (3b)"
+   ],
+   "update": [
+    "every load: count matching nonzero deltas up to seven"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Victim prices",
+   "kind": "table",
+   "size": "64 x 24 x 127 bits plus 3 bits per set",
+   "index": "line mod 64, exact line",
+   "fields": [
+    "line, eviction time",
+    "valid, waiting, value",
+    "set price"
+   ],
+   "update": [
+    "eviction: record evicted line and time, retain slot value",
+    "every load: reward returns within 8192 events, decay expired waits"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Residents and pending",
+   "kind": "table",
+   "size": "768 + 1024 entries x 123 bits plus 64-bit clock",
+   "index": "L1 set and way, pending line mod 256 with four ways",
+   "fields": [
+    "line, valid",
+    "last event",
+    "global event count"
+   ],
+   "update": [
+    "every load: timestamp hits, track accepted targets, expire above 65536",
+    "fill: install line and clear matching pending entry"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "append rank class and train matching waiting victim on a miss",
+  "after six observations consider nonwaiting, unexpired, noncurrent, absent, nonpending lines",
+  "prefer six-class match at confidence two over four-class suffix at four, then confidence and recency",
+  "without match walk six repeated strides; choose L1D only when benefit exceeds victim cost"
+ ],
+ "throttle": "Skip residents and pending lines. A context refusal blocks stride fallback.",
+ "degree": "Up to 6 total, L1D and L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "R[64][16], V[64][24], PC[1024], ways[64][12], pending[256][4], clock",
+  "operate": [
+   "clock++, x <- addr >> 6, s <- x mod 64",
+   "append class of hit rank 0..2,3..5,6..9,other or miss to six codes",
+   "expire V waits above 8192 events, decrement value and price to zero",
+   "on waiting return clear wait, add 2 to value and 1 to price up to 7",
+   "on mirrored hit touch way, useful context hit marks used, C++ to 7, stamp",
+   "else if waiting R[x] within 65536 events then",
+   "  C <- 1 if zero else clamp(C + (1 if same context else -2),0,7)",
+   "  save context, clear wait, stamp R[x]",
+   "train PC delta, nonzero changes start at 1, repeats increase D to 7",
+   "after six codes rank eligible records by exact C >= 2 then suffix4 C >= 4",
+   "if any then try highest C then newest with benefit 2+C and return",
+   "else walk repeated nonzero stride i in 1..6, benefit 2+D-floor((i-1)/2)",
+   "skip resident or pending, stop stride at page boundary or refusal",
+   "expire target set waits, cost <- max(1, price, oldest resident value)",
+   "if benefit > cost then ok <- prefetch(y, L1)",
+   "else ok <- prefetch(y, L2)",
+   "if ok then remember pending y, flag context record only for L1"
+  ],
+  "fill": [
+   "clock++, x <- addr >> 6, clear pending x",
+   "if evicted_addr != 0 then",
+   "  v <- evicted_addr >> 6, get R[v] else reset free or oldest slot",
+   "  expire V waits, stamp waiting V[v] in matching, free or oldest slot",
+   "  if unused context prefetch then C <- max(0,C-1)",
+   "  mark R[v] waiting and stamp it, clear request flags if present",
+   "if R[x] issued then clear issued, mark unused context on prefetch fill",
+   "install x in mirrored set and way, timestamp now"
+  ]
+ },
+ "storage_bits": 751552,
+ "storage_note": "58-bit lines, 59-bit strides, 64-bit timestamps and PC tags, 12-bit signatures, 3-bit depth and confidence, one-bit flags.",
+ "inert": [
+  "Rank validation cannot fail after a successful valid-way lookup. Fill bounds checks always pass for the specified cache.",
+  "A chosen context candidate already passed resident and pending tests, so the redundant status cannot occur there.",
+  "The stride loop receives only nonzero strides. Context requests always have a nonnegative record index.",
+  "The minimum price of one cannot affect placement: the smallest candidate benefit is two."
+ ],
+ "bugs": [
+  "Eviction makes a line ineligible until its demand miss. Filling makes it resident and ineligible again, preventing advance prediction of that return.",
+  "Reusing a victim slot for a different line preserves the previous line's value, transferring its history to the new line."
+ ],
+ "confidence": "high"
+}

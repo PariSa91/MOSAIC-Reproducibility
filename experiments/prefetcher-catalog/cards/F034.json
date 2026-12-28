@@ -1,0 +1,122 @@
+{
+ "id": "F034",
+ "title": "Hashed two-delta correlation with stride fallback",
+ "family": "delta correlation",
+ "summary": "A 512-entry table keyed by a hash of PC and the PC's last two line deltas stores the next delta. When that entry has full confidence it is walked recursively; otherwise a repeated PC stride is used. Per-PC degree (1..4) follows a use versus unused-eviction score; only the first request goes to L1D.",
+ "novel_element": "Shared direct-mapped table keyed by hash(PC, last two deltas) with a 32-bit key tag, requiring confidence 3, walked recursively before stride fallback.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC entry",
+   "kind": "table",
+   "size": "256 entries x 243 bits",
+   "index": "PC mod 256, full PC tag",
+   "fields": [
+    "last line, two last deltas, stride",
+    "stride conf (2b), generation (16b)",
+    "feedback (-2..3), degree (1..4, start 2)"
+   ],
+   "update": [
+    "every load, nonzero delta: same stride conf++ to 3, else conf 1; shift deltas",
+    "load with tag mismatch: reset, degree 2, generation++, return",
+    "first use: feedback +1; unused eviction: -1; +4 degree++, -3 degree--"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Correlation table",
+   "kind": "table",
+   "size": "512 entries x 67 bits",
+   "index": "hash(key) mod 512, key = hash(PC, d2, d1)",
+   "fields": [
+    "32-bit key",
+    "next delta",
+    "conf (2b)"
+   ],
+   "update": [
+    "load, nonzero delta, both deltas nonzero: train key to delta",
+    "train: key miss or new delta sets conf 1; same delta conf++ to 3"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "128 sets x 4 ways x 150 bits",
+   "index": "hash(line) mod 128",
+   "fields": [
+    "line, last touch (64b)",
+    "owner slot, generation",
+    "state: outstanding, resident, late, used"
+   ],
+   "update": [
+    "request accepted: insert in invalid or round-robin way, outstanding",
+    "first use: used; load miss on outstanding: late; other hit clears",
+    "prefetch fill: resident (late clears); demand fill or eviction clears"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "on nonzero delta, if correlation entry for (PC, d2, d1) has conf 3, walk it recursively",
+  "else if stride conf >= 2, walk the stride",
+  "up to degree steps; stop at page edge, refusal, or weak entry; skip tracked or current line",
+  "step 1 to L1D, later steps to L2"
+ ],
+ "throttle": "net 4 uses raise degree, net 3 unused evictions lower it",
+ "degree": "up to 4 lines; first L1D, rest L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[256]: tag, last, d1, d2, stride, sc, gen, fb, deg; corr[512]; trk[128][4]",
+  "operate": [
+   "cnt++; ln <- addr shr 6; t <- trk entry for ln",
+   "if t and useful then feedback(t.owner, 1); t.st <- USED",
+   "else if t and t.st == OUT and not hit then t.st <- LATE",
+   "else if t and hit and t.st != USED then clear t",
+   "e <- pc[ip mod 256]; if e.tag != ip then reset e, deg 2, gen++; return",
+   "s <- ln - e.last; e.last <- ln",
+   "if abs(s) >= 2^31 then clear e deltas, stride, sc; return",
+   "if s == 0 then return",
+   "if e.d1 != 0 and e.d2 != 0 then train corr(ip, e.d2, e.d1) with s",
+   "update stride and sc; e.d2 <- e.d1; e.d1 <- s",
+   "useC <- e.d2 != 0 and strong(corr(ip, e.d2, e.d1))  // conf 3, next != 0",
+   "x <- ln; a <- e.d2; b <- e.d1; if not useC and e.sc < 2 then return",
+   "for k <- 1 to e.deg do",
+   "  if useC and not strong(corr(ip, a, b)) then return",
+   "  st <- corr(ip, a, b).next if useC else e.stride",
+   "  x <- x + st; a <- b; b <- st; if page(x) != page(ln) then return",
+   "  if x == ln or x in trk then skip",
+   "  if not prefetch(x, L1 if k == 1 else L2) then return; trk.add(x)"
+  ],
+  "fill": [
+   "v <- trk entry for evicted line",
+   "if v and v.st == RES then feedback(v.owner, -1)",
+   "clear v",
+   "t <- trk entry for ln",
+   "if t and prefetch and t.st != LATE then t.st <- RES",
+   "else if t then clear t"
+  ]
+ },
+ "storage_bits": 173632,
+ "storage_note": "PC 256x243, correlation 512x67, tracker 512x150, hand 128x2, 64-bit counter; deltas 32b.",
+ "inert": [
+  "MAX_ISSUES_PER_ACCESS (4) never binds: degree is at most 4.",
+  "Feedback clamp to -7..7 never binds: the score is reset into -2..3 at each threshold."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

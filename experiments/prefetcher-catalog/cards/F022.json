@@ -1,0 +1,138 @@
+{
+ "id": "F022",
+ "title": "Stride, delta patterns and page footprints",
+ "family": "hybrid/classifier",
+ "summary": "Each of 192 PC entries holds a stride, three two-delta to next-delta patterns and a 64-offset footprint of 2-bit counters. A confident stride or pattern (pattern wins only at higher confidence) is walked up to a utility-set horizon. On entering a new page, offsets with counter >= 2 are also requested, at most 6 requests per load.",
+ "novel_element": "Per-PC footprint counters over page offsets, trained on each page change and replayed on the next page, added to stride and two-delta pattern prediction.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC entry",
+   "kind": "table",
+   "size": "192 entries x 280 bits",
+   "index": "PC mod 192, full PC tag",
+   "fields": [
+    "last line, stride (|s| <= 256), conf (2b), up/down cross bits",
+    "two last deltas, history count",
+    "utility (0..15, start 7), current page and offset mask"
+   ],
+   "update": [
+    "load, delta in 1..256: same stride conf++ to 3, else conf 1",
+    "load, delta over 256: clear stride, conf, history, cross bits",
+    "load with tag mismatch: reset, utility 7, return"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Delta patterns",
+   "kind": "table",
+   "size": "192 x 3 entries x 33 bits",
+   "index": "PC slot, match on two deltas",
+   "fields": [
+    "first, second delta",
+    "next delta",
+    "conf (2b)"
+   ],
+   "update": [
+    "load with 2 deltas: same next conf++ to 3, else next, conf 1",
+    "load, no match: replace invalid or lowest-conf entry, conf 1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Footprint counters",
+   "kind": "table",
+   "size": "192 x 64 x 2 bits",
+   "index": "PC slot, page offset",
+   "fields": [
+    "2-bit count per offset",
+    null,
+    null
+   ],
+   "update": [
+    "load in new page: old page mask trains, set ++, clear --",
+    "load in same page: set offset bit in page mask"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "64 sets x 4 ways x 165 bits",
+   "index": "(line xor line shr 8 xor line shr 17) mod 64",
+   "fields": [
+    "line, issue stamp (32b)",
+    "owner slot and PC",
+    "L1-requested, filled bits"
+   ],
+   "update": [
+    "first use of L1-requested line: owner utility +2; any load clears",
+    "prefetch fill of L1-requested: filled; demand fill clears entry",
+    "eviction of filled L1-requested line: owner utility -2, clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "pattern (conf >= 2) if stride not ready or pattern conf > stride conf, else stride (conf >= 2)",
+  "horizon from utility 1,2,3,4,6, capped at 2 if conf < 3; walk recursively",
+  "stop at refusal, missing pattern, or page cross unless that direction confirmed",
+  "on new page also request offsets after current with count >= 2; first two L1D"
+ ],
+ "throttle": "utility <= 2 gives horizon 1; unused evictions lower utility by 2",
+ "degree": "up to 6 lines; first 1-2 L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[192]: tag, last, stride, sc, d1, d2, pat[3], util, pg, mask; fp; trk",
+  "operate": [
+   "tick++; ln <- addr shr 6; t <- trk entry for ln; n <- 0",
+   "if t then (if useful and t.l1 then util(t.owner) += 2); clear t",
+   "e <- pc[ip mod 192]; if e.tag != ip then reset e, util 7; return",
+   "newpg <- page(ln) != e.pg",
+   "if newpg then train fp with e.mask; e.pg <- page(ln); e.mask <- 0",
+   "set bit off(ln) in e.mask; s <- ln - e.last",
+   "if 1 <= abs(s) <= 256 then update stride/sc/cross; train pat; shift d1, d2",
+   "else if s != 0 then clear stride, sc, history, cross bits",
+   "e.last <- ln; sr <- ok and e.sc >= 2; q <- pat(d1, d2).conf",
+   "if (q >= 2 and (not sr or q > e.sc)) or sr then  // pattern first",
+   "  h <- 1, 2, 3, 4, 6 by util; if conf < 3 then h <- min(h, 2)",
+   "  for d <- 1 to h do  // x <- x + stride or pat(a, b).next",
+   "    if no pattern, n == 6, or page cross not confirmed then stop walk",
+   "    if not issue(x, L1 if d <= (2 if util >= 8 else 1) else L2) then stop",
+   "if newpg then",
+   "  for k <- 1 to 64 do",
+   "    b <- (off(ln) + k) mod 64; if fp[slot][b] < 2 then skip",
+   "    if n == 6 or not issue(page(ln) + b, L1 if first two) then return"
+  ],
+  "fill": [
+   "v <- trk entry for evicted line",
+   "if v and v.filled and v.l1 then util(v.owner) -= 2",
+   "clear v",
+   "t <- trk entry for ln",
+   "if t and prefetch and t.l1 then t.filled <- 1; t.stamp <- tick",
+   "else if t and not prefetch then clear t"
+  ]
+ },
+ "storage_bits": 139744,
+ "storage_note": "PC 192x379 incl. patterns, footprint 24576, tracker 256x165, round-robin 128, tick 32. issue: tracked lines only upgrade.",
+ "inert": [
+  "page_valid is set at allocation and never cleared, so its re-arm branch is unreachable.",
+  "track_replace round-robin never runs: tracker allocation always picks an invalid or oldest way first."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

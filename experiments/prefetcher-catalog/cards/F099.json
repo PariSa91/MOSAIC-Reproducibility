@@ -1,0 +1,131 @@
+{
+ "id": "F099",
+ "title": "Directional offset transitions with footprint frequency",
+ "family": "spatial footprint",
+ "summary": "A global table of offset-to-offset transitions, split by direction, counts frequency and distinct-page support; a global per-offset first-touch count adds footprint support. Once a page's direction repeats, each load requests the best untouched transition target 2..24 offsets ahead. Per-set useful and evicted counts only choose L1D or L2.",
+ "novel_element": "Page-relative offset transitions shared across pages, with support counted only once per recent page, gated by a per-page direction and multiplied by global offset frequency.",
+ "inputs": [
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Offset transition edges",
+   "kind": "table",
+   "size": "64 x 2 x 4 entries x 149 bits",
+   "index": "source offset, direction",
+   "fields": [
+    "target offset",
+    "support (0..15), frequency (0..31)",
+    "4 recent page hashes"
+   ],
+   "update": [
+    "every load: offset change in page trains last to current edge"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page direction trackers",
+   "kind": "table",
+   "size": "256 entries x 194 bits",
+   "index": "hash(page) mod 256",
+   "fields": [
+    "seen, issued masks",
+    "last offset",
+    "sign run, direction"
+   ],
+   "update": [
+    "every load: reset on new page, update direction after two signs"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Offset, set counters",
+   "kind": "global",
+   "size": "64 x 4-bit footprint, 2 x 64 x 5-bit set",
+   "index": null,
+   "fields": [
+    "footprint support",
+    "set good",
+    "set bad"
+   ],
+   "update": [
+    "every load: first touch in page raises footprint support",
+    "first use of prefetched line: set good++; eviction: pending bad++",
+    "every N loads: every 8192, halve all"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Prefetch fill marks",
+   "kind": "table",
+   "size": "1,024 entries x 59 bits",
+   "index": "hash(line) mod 1024",
+   "fields": [
+    "line",
+    "valid"
+   ],
+   "update": [
+    "prefetch fill: mark line",
+    "first use of prefetched line: clear mark"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "if page direction is set, scan the 4 edges from this offset in that direction",
+  "target 2..24 ahead, not seen or issued this page, footprint support >= 1",
+  "request best by support x footprint x 4 + frequency, one line",
+  "L1D if load missed, support and footprint >= 3, and set good > bad"
+ ],
+ "throttle": "no request until two same-sign offset steps set the page direction",
+ "degree": "1 line, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "edge[64][2][4]: tgt, sup, freq, pages[4]; pg[256]; fp[64]; good[64]; bad[64]",
+  "operate": [
+   "n++",
+   "if useful_prefetch then good[off] <- min(31, +1); clear pend[line]",
+   "if n mod 8192 == 0 then halve fp, good, bad",
+   "s <- pg[hash(page)]",
+   "if s.page != page then reset(s, page, off)",
+   "else if s.last != off then",
+   "  sg <- sign(off - s.last); update_dir(s, sg) // two in a row",
+   "  learn_edge(s.last, off, sg, page); s.last <- off",
+   "if not s.seen[off] then s.seen[off] <- 1; fp[off] <- min(15, fp[off] + 1)",
+   "if s.dir == 0 then return",
+   "for e in edge[off][dir(s.dir)] do",
+   "  dist <- (e.tgt - off) * s.dir",
+   "  if fp[e.tgt] < 1 or dist < 2 or dist > 24 then continue",
+   "  if s.seen[e.tgt] or s.issued[e.tgt] then continue",
+   "  keep e with max e.sup * fp[e.tgt] * 4 + e.freq, then nearer",
+   "known <- good[t] + bad[t] >= 4",
+   "l1 <- miss and sup >= 3 and fp[t] >= 3 and (not known or good - bad >= 1)",
+   "if prefetch(page.t, l1 ? L1 : L2) then s.issued[t] <- 1"
+  ],
+  "fill": [
+   "if evicted_addr != 0 and pend[evicted] == evicted then",
+   "  bad[evicted mod 64] <- min(31, +1); clear pend[evicted]",
+   "if prefetch then pend[line] <- line"
+  ]
+ },
+ "storage_bits": 187328,
+ "storage_note": "Edges 512x149, pages 256x194, footprint 64x4, set counters 128x5, marks 1024x59, 64-bit load count.",
+ "inert": [
+  "The e.support >= 1 guard always holds; every valid edge gets support 1 when created.",
+  "fill_set is computed from the set argument and never used."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

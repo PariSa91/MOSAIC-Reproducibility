@@ -1,0 +1,121 @@
+{
+ "id": "F006",
+ "title": "PC stride with late-demand feedback",
+ "family": "PC stride",
+ "summary": "Per-PC entries track repeated line strides and degree. Every 12 resolved outcomes adjust degree by usefulness, and every 2 tracked outstanding misses raise it. Repeated nonzero strides trigger same-page L1D requests, skipping shadow residents and tracked lines.",
+ "novel_element": "Generation-matched owners receive separate degree adjustments for useful versus unused lines and for each group of 2 demand misses racing outstanding requests.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "256 sets x 4 entries x 85 bits plus 2 bits per set",
+   "index": "high byte of mixed line number",
+   "fields": [
+    "line (58b)",
+    "owner and generation (24b)",
+    "state (3b)"
+   ],
+   "update": [
+    "every load: track accepted requests as outstanding",
+    "load hit: clear useful or outstanding record",
+    "fill: retire displaced records and update incoming state"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC predictor",
+   "kind": "table",
+   "size": "256 entries x 186 bits",
+   "index": "PC modulo 256",
+   "fields": [
+    "PC, generation, valid",
+    "last line, stride, confidence",
+    "degree and feedback counts"
+   ],
+   "update": [
+    "every load: update last line and nonzero stride confidence",
+    "load miss: raise degree every 2 matched late misses",
+    "eviction: count unused resident against first-use credits in 12-outcome windows"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "L1D shadow",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 59 bits",
+   "index": "L1D set and way",
+   "fields": [
+    "line (58b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "fill: save incoming line and mark valid"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "adjust matching owner degree for 2 late misses or 12 outcomes before stride prediction",
+  "require two equal nonzero signed 32-bit deltas, ignoring same-line repeats",
+  "try stride multiples from 1 through degree, skipping shadow residents and tracked lines",
+  "stop on leaving the page or first refusal"
+ ],
+ "throttle": "At most three useful outcomes in twelve lower degree by one, minimum one.",
+ "degree": "up to 8 lines, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "PC[256]: last,s,c,D,N,U,L,gen; tracker T[256][4], cursor, shadow A[64][12]",
+  "operate": [
+   "r <- lookup(T,line) // feedback requires matching owner generation",
+   "if r and useful then outcome(r,1), clear r",
+   "else if r.state == 1 and hit then clear r",
+   "else if r.state == 1 then",
+   "  r.state <- 4, increment matching owner L",
+   "  if owner L == 2 then D <- min(8,D + 1), L <- 0 for owner",
+   "p <- PC[ip mod 256]",
+   "if tag miss then reset p with line,D=2,next nonzero uint16 gen, return",
+   "d <- line - last, last <- line",
+   "if not fits_int32(d) then s <- 0, c <- 0, return",
+   "if d == 0 then return",
+   "if d == s then c <- min(3,c + 1) else s <- d, c <- 1",
+   "if c < 2 then return",
+   "for i in 1..D do",
+   "  x <- line + i * s, stop if page changes, skip if x in A or T",
+   "  slot <- first state 0,4,2 else advance round robin in T[x]",
+   "  if not prefetch(x, L1) then return",
+   "  slot <- record(x,p,gen,1)"
+  ],
+  "fill": [
+   "old <- A[set,way], retire old if valid and different from line",
+   "if evicted_addr != 0 and victim differs from shadow then retire victim",
+   "retire clears record after outcome(r,0) for state 2 only",
+   "outcome(r,b) adds 1 to owner N and b to U if generation matches",
+   "if N == 12 then D <- clamp(D + int(U >= 9) - int(U <= 3),1,8), N,U <- 0",
+   "A[set,way] <- line, r <- lookup(T,line), return if absent",
+   "if prefetch_fill and r.state in (1,4) then r.state <- 2",
+   "else if not prefetch_fill then clear r"
+  ]
+ },
+ "storage_bits": 180480,
+ "storage_note": "Full PC, 58-bit lines, 16-bit generations, 4-bit degree and outcome counts, 1-bit late count, packed states and cursors.",
+ "inert": [
+  "No assignment creates state 3, so the used-state exclusion and its replacement priority never apply."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

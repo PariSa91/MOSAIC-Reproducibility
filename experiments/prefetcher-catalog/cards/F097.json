@@ -1,0 +1,108 @@
+{
+ "id": "F097",
+ "title": "Direction-Conditioned Independent-Page Offset Consensus",
+ "family": "temporal/address correlation",
+ "summary": "Pure same-page offset-transition and global-footprint prefetcher with no stride or next-line fallback and an empty fill handler. Tracks ascending and descending offset edges whose support counts distinct recent pages via a 4-page hash filter, requires agreement with a global 64-offset footprint counter, and issues at most one line at distance 2..24 to L1D or L2.",
+ "novel_element": "Splits page-offset Markov edges by movement direction and counts independent-page support using a 4-entry per-edge page-hash deduplication ring, intersecting with global offset-footprint support.",
+ "inputs": [
+  "line address",
+  "page offset",
+  "hit/miss",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Directed edge table",
+   "kind": "table",
+   "size": "64 offsets x 2 dirs x 4 ways x 149 bits",
+   "index": "[offset][dir_index] (4-way associative)",
+   "fields": [
+    "recent_pages[4] (128b)",
+    "target(6b)+sup(4b)+freq(5b)",
+    "cnt(3b)+pos(2b)+v(1b)"
+   ],
+   "update": [
+    "offset change on tracked page: inc freq (max 31)",
+    "page_hash not in recent_pages[4]: inc support (max 15) and insert",
+    "miss in 4 ways: replace weakest by 16*support + frequency"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page state table",
+   "kind": "table",
+   "size": "128 entries x 194 bits",
+   "index": "page_hash(page) % 128",
+   "fields": [
+    "page (52b) + seen/issued (128b)",
+    "last_offset(6b)+sign_run(3b)",
+    "last_sign/dir(4b)+v(1b)"
+   ],
+   "update": [
+    "every load: set seen_offsets bit; set direction after 2 same-sign steps",
+    "accepted prefetch: set issued_offsets bit"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Global footprint counters",
+   "kind": "table",
+   "size": "64 entries x 4 bits",
+   "index": "offset (0..63)",
+   "fields": [
+    "footprint_support (4b)"
+   ],
+   "update": [
+    "first visit to offset on a tracked page: inc (saturates at 15)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Update per-page direction (requires 2 consecutive same-sign steps), directed edge table, and global footprint_support",
+  "If direction != 0, scan 4 ways of edges[offset][dir] for unseen, unissued targets at distance 2..24",
+  "Require edge support >= 2 and footprint_support[target] >= 2; rank by 4*support*footprint + frequency (min dist tiebreak)",
+  "Issue 1 line: L1D if demand miss, edge support >= 3, footprint >= 3, and distance <= 8; else L2"
+ ],
+ "throttle": "Requires direction lock, dual support >= 2, distance 2..24, and per-page issued bitmask",
+ "degree": "up to 1 line, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": false,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "edges[64][2][4]; pages[128]; footprint[64](4b)",
+  "operate": [
+   "line <- addr >> 6; page <- line >> 6; off <- line & 63; bit <- 1 << off",
+   "st <- pages[page_hash(page) % 128]",
+   "if not st.valid or st.page != page then reset st for (page, off)",
+   "else if st.last_off != off then",
+   "  sign <- (off > st.last_off) ? 1 : -1; update_direction(st, sign)",
+   "  learn_edge(st.last_off, off, sign, page); st.last_off <- off",
+   "if (st.seen & bit) == 0 then st.seen |= bit; inc_sat15(footprint[off])",
+   "if st.dir == 0 then return",
+   "dir <- (st.dir > 0) ? 0 : 1; best <- none",
+   "for each valid e in edges[off][dir][0..3] do",
+   "  if e.sup < 2 or footprint[e.target] < 2 then continue",
+   "  dist <- (st.dir > 0) ? (e.target - off) : (off - e.target)",
+   "  if dist < 2 or dist > 24 or ((st.seen | st.issued) & (1 << e.target)) then next",
+   "  sc <- e.sup * footprint[e.target] * 4 + e.freq; keep max sc (min dist)",
+   "if best exists then",
+   "  l1 <- not cache_hit and best.sup >= 3 and footprint[best.t] >= 3 and dist <= 8",
+   "  if prefetch((page << 6) | best.t, l1 ? L1 : L2) then st.issued |= 1 << best.t"
+  ],
+  "fill": [
+   "no action"
+  ]
+ },
+ "storage_bits": 101376,
+ "storage_note": "512x149b edges + 128x194b pages + 64x4b footprint_support.",
+ "inert": [
+  "sign == 0 and source == target guards in learn_edge and update_direction are unreachable because pf_operate checks last_offset != offset.",
+  "sign_run increments above 2 (up to 7) have no effect because only sign_run >= 2 is ever tested."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

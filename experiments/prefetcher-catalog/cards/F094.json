@@ -1,0 +1,132 @@
+{
+ "id": "F094",
+ "title": "IP stride with learned cross-page transition authorization",
+ "family": "PC stride",
+ "summary": "An ordinary per-PC stride path issues up to 3 same-page lines to L1D. The transition part issues its own request: the single next stride candidate line + stride, which is always in another page. It is sent only if a learned edge from (this page, offset) to exactly that line has support >= 2 and the target page shows residency. It never gates the in-page stride requests.",
+ "novel_element": "Edges learned from consecutive loads (any PC) that cross pages, kept only when both pages have tracked L1D residency, used to authorize the one cross-page stride candidate.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "IP stride table",
+   "kind": "table",
+   "size": "1024 x 176 bits",
+   "index": "PC mod 1024, full PC tag",
+   "fields": [
+    "PC tag",
+    "last line, stride",
+    "confidence (0..15)"
+   ],
+   "update": [
+    "load, tag miss: reset entry, stride 0",
+    "load, nonzero delta: same stride conf++ else stride <- delta, conf 1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page residency table",
+   "kind": "table",
+   "size": "128 x 149 bits",
+   "index": "page, fully associative LRU",
+   "fields": [
+    "page tag",
+    "resident-line bitmap (64)",
+    "LRU age"
+   ],
+   "update": [
+    "load hit: set offset bit (tracked page; allocate at end of load)",
+    "fill: allocate page, set bit; eviction: clear old line's bit"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Transition edges",
+   "kind": "table",
+   "size": "256 x 153 bits",
+   "index": "fully associative, LRU",
+   "fields": [
+    "source page, source offset",
+    "target page, target offset",
+    "support (1..15), age"
+   ],
+   "update": [
+    "load in new page vs previous load: if both pages tracked with nonzero bitmaps, support++ or allocate LRU at 1",
+    "joint request accepted: refresh age"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request filter",
+   "kind": "table",
+   "size": "512 x 91 bits",
+   "index": "fully associative",
+   "fields": [
+    "line",
+    "issue tick",
+    "valid"
+   ],
+   "update": [
+    "accepted request: insert (invalid or oldest slot)",
+    "load, fill or eviction of line, or age > 2048 loads: drop"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "stride path: conf >= 2, request line + d x stride, d = 1..3, stop at page edge, L1D",
+  "joint path: stride > 0, conf >= 2; candidate c = line + stride, always another page",
+  "need edge (page, offset) -> c, support >= 2, target page bitmap nonzero; L1D if support, conf >= 3, else L2",
+  "skip any line whose residency bit is set or that is in the request filter"
+ ],
+ "throttle": "request filter and residency bitmap suppress repeats; joint path needs support >= 2",
+ "degree": "up to 3 in-page lines plus 1 cross-page line per load",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "st[1024]: tag, last, str, conf; pg[128]: page, res; edge[256]; req[512]",
+  "operate": [
+   "tick++; ln <- addr shr 6; p <- ln shr 6; o <- ln mod 64",
+   "if hit and p tracked then pg[p].res += o",
+   "drop req(ln)",
+   "if prev_p != p and both pages tracked and res nonzero then",
+   "  train edge(prev_p, prev_o -> p, o): support++ to 15 or LRU alloc 1",
+   "s <- st[pc mod 1024]",
+   "if s.tag != pc then s <- (pc, ln, 0, 0)",
+   "else if ln != s.last then",
+   "  if ln - s.last == s.str then conf++ to 15 else str, conf <- delta, 1",
+   "  s.last <- ln",
+   "  if conf >= 2 then for d in 1..3 while same page: req(ln + d x str, L1)",
+   "if s.str > 0 and s.conf >= 2 then",
+   "  c <- ln + s.str",
+   "  e <- edge with src (p, o), support >= 2, target line == c",
+   "  if e and pg[e.tpage].res nonzero then",
+   "    req(c, L1 if e.sup >= 3 and s.conf >= 3 else L2)",
+   "get_page(p); if hit then pg[p].res += o; prev_p, prev_o <- p, o",
+   "// req(x): skip if res bit or in filter; remember if accepted"
+  ],
+  "fill": [
+   "if evicted then clear res bit of evicted line; drop req(evicted)",
+   "get_page(page(ln)); set res bit of ln",
+   "drop req(ln)"
+  ]
+ },
+ "storage_bits": 285211,
+ "storage_note": "stride 1024x176 (54-bit tag, 58 last line, 59 stride, 4 conf, 1 valid), pages 128x149, edges 256x153, filter 512x91, 3 clocks 96, previous page and offset 59.",
+ "inert": [
+  "Address-overflow guards (candidate <= line, target < line, distance > line) never bind in practice."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

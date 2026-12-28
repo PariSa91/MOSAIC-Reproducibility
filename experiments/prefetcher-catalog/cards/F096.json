@@ -1,0 +1,106 @@
+{
+ "id": "F096",
+ "title": "Directional page-offset transition prefetcher",
+ "family": "other:offset transition Markov",
+ "summary": "A global table maps each page offset and move direction to 4 successor offsets, counting distinct recent pages and raw frequency. Once a page shows two moves in one direction, the best successor 2-24 lines ahead, unseen in that page, is requested if a global per-offset page count is >= 2. This transition path issues every request, to L1D only on strong misses.",
+ "novel_element": "Successor offsets learned per source offset and move direction, gated by a never-decaying count of pages touching the target offset.",
+ "inputs": [
+  "line address",
+  "page offset",
+  "hit/miss",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Edge table",
+   "kind": "table",
+   "size": "64 x 2 x 4 edges x 137 bits",
+   "index": "source offset, move direction",
+   "fields": [
+    "target offset",
+    "support (distinct pages, 4b)",
+    "frequency (5b), 3 page hashes"
+   ],
+   "update": [
+    "every load: offset change in page, edge last -> current +1 frequency; new page hash +1 support"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page trackers",
+   "kind": "table",
+   "size": "128 entries x 225 bits",
+   "index": "hash(page) mod 128, full page tag",
+   "fields": [
+    "seen, issued maps",
+    "last offset",
+    "sign run, direction"
+   ],
+   "update": [
+    "every load: set seen bit; update run; direction after 2 same-sign moves",
+    "every load: tag mismatch resets entry"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Offset footprint",
+   "kind": "global",
+   "size": "64 x 8-bit",
+   "index": null,
+   "fields": [
+    "pages touching offset (cap 15)"
+   ],
+   "update": [
+    "every load: first touch of offset in tracker, +1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "if page direction set, scan 4 edges of current offset in that direction",
+  "keep support >= 2, footprint >= 2, distance 2..24, target unseen and unissued",
+  "best support x footprint x 4 + frequency, ties to nearer",
+  "L1D if miss, support and footprint >= 3, distance <= 8; else L2"
+ ],
+ "throttle": null,
+ "degree": "1 line, same page, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": false,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "edge[64][2][4]; pg[128]; fp[64]",
+  "operate": [
+   "L <- addr / 64; P <- L / 64; o <- L mod 64; g <- pg[hash(P) mod 128]",
+   "if g.page != P then reset g; g.last <- o",
+   "else if o != g.last then",
+   "  s <- sign(o - g.last); run <- (s == g.lastsign) ? run + 1 : 1",
+   "  if run >= 2 then g.dir <- s",
+   "  e <- edge[g.last][s] to o (replace weakest 16 support + freq)",
+   "  e.freq ++ (cap 31); if hash(P) not in e's 3 recent then e.sup ++",
+   "  g.last <- o",
+   "if not g.seen[o] then g.seen[o] <- 1; fp[o] ++ (cap 15)",
+   "if g.dir != 0 then",
+   "  for e in edge[o][g.dir] do",
+   "    skip if e.sup < 2 or fp[e.t] < 2 or dist not in 2..24",
+   "    skip if g.seen[e.t] or g.issued[e.t]",
+   "    score e.sup fp[e.t] 4 + e.freq; keep best, ties to nearer",
+   "  if best then",
+   "    lvl <- (miss and sup >= 3 and fp >= 3 and dist <= 8) ? L1 : L2",
+   "    if prefetch(P * 64 + best, lvl) then g.issued[best] <- 1"
+  ],
+  "fill": [
+   "no action"
+  ]
+ },
+ "storage_bits": 99456,
+ "storage_note": "page tags 64 bits, page hashes 32 bits; footprint counters 8-bit declared",
+ "inert": [
+  "The sign_run cap of 7 has no effect: only run >= 2 is read.",
+  "learn_edge's source == target and sign == 0 guards and update_direction's sign == 0 guard never fire, since callers require an offset change."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

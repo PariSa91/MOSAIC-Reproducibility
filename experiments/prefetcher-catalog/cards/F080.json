@@ -1,0 +1,130 @@
+{
+ "id": "F080",
+ "title": "IP stride plus two-context footprint",
+ "family": "hybrid/classifier",
+ "summary": "An IP stride table issues up to 3 same-page lines into L1D. Separately, each tracked page has two 6-bit contexts (PC with entry offset, PC with the globally previous load offset); per-offset counts from retired pages under both contexts must reach 2, and the best untouched offset is requested, to L1D when both reach 4, else L2. Counts never decay.",
+ "novel_element": "Offset is requested only if both a PC-entry-offset context and a PC-previous-offset context have seen it in retired pages; min of the two ranks.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "IP stride table",
+   "kind": "table",
+   "size": "1,024 entries x 193 bits",
+   "index": "PC mod 1024, full PC tag",
+   "fields": [
+    "last line",
+    "stride (lines)"
+   ],
+   "update": [
+    "every load: stride <- line - last if nonzero; last <- line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page table",
+   "kind": "table",
+   "size": "128 entries x 337 bits",
+   "index": "page (assoc), LRU",
+   "fields": [
+    "touched, resident, issued maps",
+    "role context",
+    "transition context"
+   ],
+   "update": [
+    "every load: set touched; set resident on hit",
+    "fill: set resident bit; eviction: clear resident bit",
+    "load miss: allocate; retire LRU page to context counts"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Context offset counts",
+   "kind": "table",
+   "size": "2 x 64 contexts x (64 + 1) x 8-bit",
+   "index": "6-bit role or transition context hash",
+   "fields": [
+    "pages retired",
+    "per-offset touch count"
+   ],
+   "update": [
+    "every load: on page retire with >= 4 lines, +1 pages and touched offsets"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request filter",
+   "kind": "history",
+   "size": "512 entries x 129 bits",
+   "index": null,
+   "fields": [
+    "line",
+    "age"
+   ],
+   "update": [
+    "every load: add accepted lines; drop demanded line",
+    "eviction: drop evicted line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "if PC stride repeats, request line + stride x 1..3 to L1D, same page, unfiltered",
+  "if both contexts have >= 3 pages, scan offsets not touched, issued or resident",
+  "keep offsets with both counts >= 2; best 32 min + sum, not filtered",
+  "request it: L1D if both counts >= 4, else L2"
+ ],
+ "throttle": null,
+ "degree": "up to 3 stride lines plus 1 footprint line",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "ipt[1024]; pg[128]; rp, tp[64]; ro, to[64][64]; req[512]; prev",
+  "operate": [
+   "t ++; L <- addr / 64; P <- L / 64; o <- L mod 64",
+   "p <- page entry P; if absent then retire LRU entry, allocate:",
+   "  p.rc <- h1(PC, o); p.tc <- h2(PC, prev) // 6-bit each",
+   "p.touched[o] <- 1; if hit then p.resident[o] <- 1; drop L from req",
+   "if ipt[PC] hit and d <- L - last, d != 0 and d == ipt.stride then",
+   "  for k in 1..3 do",
+   "    T <- L + d k; if T not in page of L then break",
+   "    if T not in req and prefetch(T, L1) then add T to req",
+   "update ipt[PC]: stride <- d if d != 0; last <- L",
+   "if rp[p.rc] >= 3 and tp[p.tc] >= 3 then",
+   "  for f in 0..63 not touched, issued or resident in p do",
+   "    a <- ro[p.rc][f]; b <- to[p.tc][f]",
+   "    if a >= 2 and b >= 2 and line not in req then score 32 min(a, b) + a + b",
+   "  if best f exists then",
+   "    lvl <- (a >= 4 and b >= 4) ? L1 : L2",
+   "    if prefetch(P * 64 + f, lvl) then add to req; p.issued[f] <- 1",
+   "prev <- o",
+   "retire(e): if 4+ touched then rp, tp ++; ro, to ++ per touched offset"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  clear resident bit of E in its page entry if tracked; drop E from req",
+   "set resident bit of filled line in its page entry if tracked"
+  ]
+ },
+ "storage_bits": 373577,
+ "storage_note": "addresses, strides and ages at declared 64 bits; bitmaps 64 bits; counters 8-bit",
+ "inert": [
+  "The stride loop guards distance > line and target < line never bind; the same-page check already stops those targets."
+ ],
+ "bugs": [
+  "Request filter ages come from a request counter but expiry compares them to the load counter, so the 4096 TTL measures neither and can wrap."
+ ],
+ "confidence": "high"
+}

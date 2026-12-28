@@ -1,0 +1,139 @@
+{
+ "id": "F057",
+ "title": "Quantized-Recency Return Predictor with PC Stride",
+ "family": "hybrid/classifier",
+ "summary": "Maintains a 12-bit 6-step quantized way-recency context per set, 16 eviction records per set, a 512-entry pending buffer, and a 1024-entry PC-stride table. Because note_eviction sets awaiting_return and try_context_prediction skips awaiting_return records, evicted lines are never prefetched while evicted, leaving the degree-6 same-page PC-stride fallback to issue nearly all requests.",
+ "novel_element": "Trains per-set evicted-line return contexts on both hits and misses using a 12-bit history of 2-bit quantized way recency ranks, with exact and 4-step suffix matching plus PC-stride fallback.",
+ "inputs": [
+  "PC",
+  "line address",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Way & context state",
+   "kind": "table",
+   "size": "64 sets x (12 ways x 123b + 15b ctx)",
+   "index": "line % 64",
+   "fields": [
+    "line/last_use/valid (123b)",
+    "context_sig (12b)",
+    "context_depth (3b)"
+   ],
+   "update": [
+    "every load: compute recency rank, shift 2b code into context_sig",
+    "load hit: update way last_use timestamp",
+    "fill: install filled line, set valid and last_use"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Eviction records",
+   "kind": "table",
+   "size": "64 sets x 16 records x 142 bits",
+   "index": "line % 64 (16-way associative)",
+   "fields": [
+    "line/ctx/last_ev (134b)",
+    "confidence (3b)",
+    "flags (5b)"
+   ],
+   "update": [
+    "eviction: record evicted_addr, set awaiting_return, penalize unused",
+    "every load: train_return on matching awaiting record, clear flag",
+    "first use of prefetched line: mark useful, inc confidence"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "1,024 entries x 187 bits",
+   "index": "ip % 1024",
+   "fields": [
+    "tag (64b)",
+    "last_line (58b)",
+    "stride (64b) + valid (1b)"
+   ],
+   "update": [
+    "every load: update stride (if nonzero) and last_line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Pending buffer",
+   "kind": "history",
+   "size": "512 entries x 123 bits",
+   "index": null,
+   "fields": [
+    "line (58b)",
+    "last_event (64b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "every load: insert accepted prefetch line, expire > 65536 events",
+    "fill: clear matching line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Shift 2-bit quantized way recency rank (3 on miss) into per-set 12-bit context_signature",
+  "If depth == 6, match non-resident, non-pending, non-awaiting record by 12-bit exact or 8-bit suffix",
+  "If context match issues 1 L1D line, suppress PC stride; otherwise run PC-stride fallback",
+  "PC stride: if nonzero stride repeats, request line + stride*(1..6) to L1D within same 4 KiB page"
+ ],
+ "throttle": "Suppresses PC stride when context issues; skips resident or pending lines",
+ "degree": "up to 6 lines, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "records[64][16]; ways[64][12]; ctx_sig[64](12b); ctx_dep[64](3b); ip_tab[1024]; pend[512]; ev_cnt",
+  "operate": [
+   "ev_cnt++; line <- addr >> 6; set <- line % 64; w <- find_way(set, line)",
+   "rank <- (cache_hit and w >= 0) ? access_rank(set, w) : 12",
+   "code <- (rank <= 2 ? 0 : (rank <= 5 ? 1 : (rank <= 9 ? 2 : 3)))",
+   "ctx_sig[set] <- ((ctx_sig[set] << 2) | code) & 0xFFF",
+   "if ctx_dep[set] < 6 then ctx_dep[set]++",
+   "if cache_hit and w >= 0 then ways[set][w].last_use <- ev_cnt",
+   "train_return(set, line) // runs on hits and misses; clears awaiting_return",
+   "if cache_hit and useful_prefetch then reward_context_record(set, line)",
+   "ctx_ok <- try_context_prediction(set, line) // skips awaiting_return records",
+   "e <- ip_tab[ip % 1024]",
+   "if not e.valid or e.tag != ip then e <- (ip, line, 0, 1); return",
+   "st <- line - e.last_line",
+   "if not ctx_ok and st != 0 and st == e.stride then",
+   "  for d in 1..6 do",
+   "    t <- line + st * d",
+   "    if t < 0 or (t >> 6) != (line >> 6) then break",
+   "    issue_l1(t) // skips resident/pending; does not break on refusal",
+   "if st != 0 then e.stride <- st; e.last_line <- line"
+  ],
+  "fill": [
+   "ev_cnt++; line <- addr >> 6; clear_pending(line)",
+   "if evicted_addr != 0 then",
+   "  note_eviction(set, evicted_addr >> 6) // sets awaiting_return=1, penalizes unused",
+   "r <- find_record(set, line)",
+   "if r >= 0 and r.ctx_req_issued then",
+   "  r.ctx_req_issued <- 0; r.ctx_prefetched <- 1; r.ctx_useful <- 0",
+   "ways[set][way] <- (line, ev_cnt, 1)"
+  ]
+ },
+ "storage_bits": 495360,
+ "storage_note": "1024x142b records + 768x123b ways + 64x15b ctx + 1024x187b ip + 512x123b pend + 64b clock.",
+ "inert": [
+  "Return value of update_stride is ignored by pf_operate; access_rank invalid-way guard is unreachable from pf_operate."
+ ],
+ "bugs": [
+  "note_eviction sets awaiting_return=true and try_context_prediction skips awaiting_return records, preventing evicted lines from being prefetched while evicted."
+ ],
+ "confidence": "high"
+}

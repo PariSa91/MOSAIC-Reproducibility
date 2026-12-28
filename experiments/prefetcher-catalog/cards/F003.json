@@ -1,0 +1,132 @@
+{
+ "id": "F003",
+ "title": "Stride degree from owner utility",
+ "family": "PC stride",
+ "summary": "A tagged PC table learns repeated nonzero strides. Useful first hits reward the issuing PC generation, while unused evictions and refusals penalize it. Utility sets the number of same-page stride positions examined, with the first two targeting L1D and the rest L2.",
+ "novel_element": "A refusal costs one utility point and ends the scan. Skipped positions still count toward the two-position L1D limit.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC strides",
+   "kind": "table",
+   "size": "512 entries x 158 bits",
+   "index": "hash(PC) mod 512",
+   "fields": [
+    "PC, valid, generation",
+    "last line, stride",
+    "confidence, utility"
+   ],
+   "update": [
+    "every load: train nonzero stride and adjust utility on refusal",
+    "first use of prefetched line: add two to matching owner utility",
+    "eviction: subtract one for unused owned prefetch"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Pending requests",
+   "kind": "table",
+   "size": "128 sets x 4 ways x 116 bits",
+   "index": "hash(line) mod 128",
+   "fields": [
+    "line, load timestamp",
+    "owner or empty",
+    "generation"
+   ],
+   "update": [
+    "every load: remember accepted requests, expire ages above 4096 on lookup",
+    "fill: remove matching request"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "L1 mirror",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 87 bits",
+   "index": "L1 set and way",
+   "fields": [
+    "line, valid",
+    "owner, generation",
+    "prefetched, used"
+   ],
+   "update": [
+    "fill: install line, attribute prefetch to pending owner",
+    "first use of prefetched line: mark used"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Load clock",
+   "kind": "global",
+   "size": "32 bits",
+   "index": null,
+   "fields": [
+    "load count"
+   ],
+   "update": [
+    "every load: increment modulo 2^32"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "require a repeated nonzero stride of magnitude at most 1024; zero retains predictions",
+  "select 1, 2, 3, 5 or 6 positions by owner utility",
+  "walk same-page multiples, skipping resident and pending lines",
+  "request positions one and two in L1D and later positions in L2"
+ ],
+ "throttle": "Stop on page exit or refusal; utility at most -5 limits distance to one.",
+ "degree": "Up to 2 L1D and 4 L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "PC[512], pending[128][4], resident[64][12], clock; owner checks generation",
+  "operate": [
+   "clock++, x <- addr >> 6",
+   "if useful and resident x is prefetched and unused then",
+   "  add 2 to owner U within [-8,8], mark used",
+   "if PC tag miss then",
+   "  reset slot, cycle generation 1..65535, last <- x, return",
+   "d <- x - last, last <- x",
+   "if abs(d) > 1024 then S <- 0, C <- 0",
+   "else if d != 0 and d == S then C <- min(3, C + 1)",
+   "else if d != 0 then S <- d, C <- 0",
+   "if C == 0 then return",
+   "D <- 1 + (U > -5) + (U > -2) + 2 * (U >= 4) + (U >= 7)",
+   "for i in 1..D do",
+   "  y <- x + i * S",
+   "  if outsidePage(y,x) then return",
+   "  if resident(y) or pending(y, maxAge 4096) then continue",
+   "  ok <- prefetch(y, L1) if i <= 2 else prefetch(y, L2)",
+   "  if not ok then U <- max(-8, U - 1), return",
+   "  save y, owner and clock in first free or last oldest pending way"
+  ],
+  "fill": [
+   "r <- resident[set,way], x <- addr >> 6",
+   "if valid r and r.line != x and r.prefetched and not r.used then",
+   "  subtract 1 from owner U down to -8",
+   "p <- remove pending match for x within 4096 loads",
+   "install x valid, unused, with fill flag and no owner",
+   "if prefetch fill and p exists then copy p owner and generation"
+  ]
+ },
+ "storage_bits": 207136,
+ "storage_note": "58-bit lines, 12-bit stride, 10-bit nullable owners, 16-bit generations, 32-bit timestamps and clock.",
+ "inert": [
+  "The local found_free flag is discarded. The selected slot itself determines the pending replacement."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

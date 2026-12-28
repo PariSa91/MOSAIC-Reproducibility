@@ -1,0 +1,135 @@
+{
+ "id": "F092",
+ "title": "Joint Stride, XOR, and Pressure-Transition Prefetcher",
+ "family": "hybrid/classifier",
+ "summary": "Three predictors generate candidates scored jointly (corroboration adds +3) to issue up to 2 prefetches per load: a 256-entry PC table proposing <= 4 same-page stride lines and 1 XOR-mask line, plus a 256x2 transition table keyed by (16-set pressure class, offset) from each page's 4-entry history ring. Corroboration or low set heat routes to L1, else L2.",
+ "novel_element": "Jointly scores PC stride, PC XOR-mask, and pressure-classified page-offset transition candidates with a +3 multi-source corroboration bonus that also promotes fills to L1.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride/XOR table",
+   "kind": "table",
+   "size": "256 entries x 257 bits",
+   "index": "hash32(PC) & 255",
+   "fields": [
+    "tag (64b), last_line (58b)",
+    "stride (59b), stride_support/good (8b)",
+    "xor_mask (58b), xor_support/good (8b)"
+   ],
+   "update": [
+    "every load: update stride and xor_mask support on line change",
+    "first use of prefetched line: increment stride_good or xor_good (cap 15)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "pressure transition table",
+   "kind": "table",
+   "size": "96x122b pages + 512x15b transitions + 64x8b heat",
+   "index": "hash(page) mod 48; (pressure_class<<6)|offset",
+   "fields": [
+    "page 4-entry (class,offset) history ring",
+    "transition target (6b), count (4b), useful (4b)",
+    "set_heat[64] (8b each)"
+   ],
+   "update": [
+    "every load: +2 set_heat on miss; decay all every 64 loads; train transitions",
+    "first use of prefetched line: increment transition useful (cap 15)",
+    "fill: +1 set_heat[set]"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "request and shadow L1D",
+   "kind": "table",
+   "size": "256x136b requests + 768x59b shadow + 32b load_clk",
+   "index": "hash(line) & 127 (2 ways); L1 (set, way)",
+   "fields": [
+    "req line, stamp, owner/kind/slot, flags (3b)",
+    "resident line (58b), valid (1b)",
+    "load_clock (32b)"
+   ],
+   "update": [
+    "every load: credit useful hit; record accepted (512) or refused (8) request",
+    "fill: install line; clear evicted_addr from shadow and requests"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "fill clock counter",
+   "kind": "global",
+   "size": "one 32-bit counter",
+   "index": null,
+   "fields": [
+    "fill_clock (32b)"
+   ],
+   "update": [
+    "fill: increment by 1"
+   ],
+   "novel": false,
+   "read_at_decision": false
+  }
+ ],
+ "decision": [
+  "Update set_heat and train transitions from each unique key in the page's 4-entry ring to offset.",
+  "Collect candidates from PC stride (<=4 same-page), PC XOR (1 line), and transitions (<=2 same-page).",
+  "Merge duplicate targets by summing scores and adding +3 when >=2 sources corroborate.",
+  "Issue top 2 non-resident, non-pending candidates (score >= 4); L1 if corroborated or (score>=8 and heat<8)."
+ ],
+ "throttle": "Requires score >= 4; demotes uncorroborated candidates to L2 when set heat >= 8.",
+ "degree": "up to 2 lines, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[256]; pages[48][2]; trans[256][2]; req[128][2]; l1[64][12]; heat[64]",
+  "operate": [
+   "load_clk++ ; if (load_clk & 63) == 0 then decrement all non-zero heat[0..63]",
+   "line <- addr >> 6 ; page <- line >> 6 ; off <- line & 63 ; set <- line & 63",
+   "if not cache_hit then heat[set] <- min(heat[set] + 2, 255)",
+   "if find_request(line) >= 0 then if useful_prefetch then credit(r) ; clear r",
+   "pcls <- pressure_class(sum of 16-set band heat: <12:0,<40:1,<96:2,else:3)",
+   "p <- get_page(page) ; train trans[k][0..1] -> off for unique k in p.history",
+   "e <- pc[hash32(ip) & 255] ; update e.stride/support and e.xor_mask/support",
+   "cands <- empty",
+   "if e.stride_sup >= 2 then add <=4 same-page stride lines (3+sup+good/2-d)",
+   "if e.xor_sup >= 2 and e.xor_mask then add line^e.xor_mask (3+sup+good/2)",
+   "for slot in trans[(pcls<<6)|off] with cnt>=2 do add target (2*cnt+use/2)",
+   "for c in cands with >=2 sources do c.score += 3 // corroboration bonus",
+   "for i <- 1 to 2 do",
+   "  pick highest-score c >= 4 not resident and not in req ; if none then break",
+   "  l1 <- (c.sources >= 2) or (c.score >= 8 and heat[c.line & 63] < 8)",
+   "  acc <- prefetch(c.line, L1 if l1 else L2) ; remember_request(c, acc)",
+   "e.last_line <- line ; e.have_last <- 1",
+   "push (pcls << 6) | off into p.history[0..3]"
+  ],
+  "fill": [
+   "fill_clk++ ; heat[set] <- min(heat[set] + 1, 255)",
+   "if evicted_addr != 0 then",
+   "  clear evicted_line in l1[evicted_line & 63] and in requests",
+   "l1[set][way] <- (addr >> 6, valid <- 1)",
+   "if find_request(addr >> 6) >= 0 then req.flags |= 4 // bit 2 never read"
+  ]
+ },
+ "storage_bits": 165888,
+ "storage_note": "256x257b PC + 96x122b pages + 512x15b trans + 256x136b req + 768x59b shadow + 512b heat + 64b clocks.",
+ "inert": [
+  "fill_clock is incremented on every pf_fill call and never read anywhere.",
+  "RequestEntry.flags bit 2 (filled in L1) is set in pf_fill and never read anywhere.",
+  "In pf_operate, observed_stride is always non-zero inside line != last_line, making the : 0 branch in stride_support unreachable."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,118 @@
+{
+ "id": "F031",
+ "title": "Per-PC page footprint plus stride",
+ "family": "hybrid/classifier",
+ "summary": "A 128-entry PC table keeps a stride, direction, the current page's touched-offset mask and 64 per-offset 3-bit confidences. When the PC moves to a new page, touched offsets gain and untouched offsets lose confidence. Each load requests up to 2 stride lines, then the nearest untouched offsets with confidence >= 4 in the stride direction, at most 3.",
+ "novel_element": "Per-offset confidence is trained by page completion and by per-request feedback: +2 when a prefetched offset is used, -2 when evicted unused.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC footprint table",
+   "kind": "table",
+   "size": "128 entries x 499 bits",
+   "index": "ip mod 128, full ip tag",
+   "fields": [
+    "page, active mask (64b)",
+    "last line, stride, direction",
+    "offset conf (64 x 3b)"
+   ],
+   "update": [
+    "every load: stride, direction, mask; page change learns mask",
+    "first use of prefetched line: offset conf += 2",
+    "eviction: tracked prefetched line, offset conf -= 2"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "256 sets x 2 ways x 201 bits",
+   "index": "hash(line) mod 256",
+   "fields": [
+    "line, last touch",
+    "owner index, owner tag",
+    "offset, prefetched"
+   ],
+   "update": [
+    "every load: demanded line freed; issued lines allocated",
+    "prefetch fill: mark prefetched; demand fill frees entry",
+    "eviction: entry freed"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "track_hand pointers",
+   "kind": "global",
+   "size": "256 x 8 bits",
+   "index": null,
+   "fields": [
+    "way pointer"
+   ],
+   "update": [
+    "every load: set after each allocation"
+   ],
+   "novel": false,
+   "read_at_decision": false
+  }
+ ],
+ "decision": [
+  "if stride conf >= 2: request line + stride x 1 (L1D), x 2 (L2)",
+  "then pick nearest untouched offset with conf >= 4 ahead in direction",
+  "distance <= 2 fills L1D, else L2; repeat until 3 issued or none",
+  "stop stride at page boundary; skip lines tracked within 256 loads"
+ ],
+ "throttle": "offsets with conf below 4 or behind the direction are not requested",
+ "degree": "up to 3 lines, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[128]: tag, page, mask, last, stride, dir, sconf, conf[64]; trk[256][2]",
+  "operate": [
+   "n_acc++; t <- trk_find(line)",
+   "if t != null and useful_prefetch and t.pf then conf_add(t, 2)",
+   "if t != null then t.valid <- 0",
+   "e <- pc[ip mod 128]",
+   "if e.tag != ip then clear e; set tag, page, last, mask; return",
+   "d <- line - e.last",
+   "if d != 0 and d == e.stride then e.sconf <- min(3, e.sconf + 1)",
+   "else if d != 0 then e.stride <- d; e.sconf <- 1",
+   "if d != 0 then e.dir <- sign(d)",
+   "e.last <- line",
+   "if e.page != page then learn(e.mask, e.conf); e.page <- page; mask 0",
+   "e.mask[off] <- 1; n <- 0",
+   "if e.sconf >= 2 then for k in 1 .. 2 do // stop at page edge",
+   "  if k == 1 then prefetch(line + k * e.stride, L1)",
+   "  else prefetch(line + k * e.stride, L2) // skip tracked",
+   "for o in nearest offsets, conf[o] >= 4, unmasked, ahead in dir do",
+   "  if n == 3 then break",
+   "  if dist(o) <= 2 then prefetch(page.o, L1) else prefetch(page.o, L2)"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  t <- trk_find(evicted)",
+   "  if t != null and t.pf then conf_add(t, -2)",
+   "  if t != null then t.valid <- 0",
+   "t <- trk_find(line)",
+   "if t != null and prefetch then t.pf <- 1",
+   "else if t != null then t.valid <- 0"
+  ]
+ },
+ "storage_bits": 167104,
+ "storage_note": "PC 128x499, tracker 512x201, track_hand 256x1, 64-bit access count; 58-bit lines, 64-bit stride.",
+ "inert": [
+  "track_hand[256] is written on each allocation but never decides the victim; the scan always overrides it."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

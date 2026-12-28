@@ -1,0 +1,136 @@
+{
+ "id": "F084",
+ "title": "Useful-Anchored Page Cohort and Stride Prefetcher",
+ "family": "hybrid/classifier",
+ "summary": "Both a useful-prefetch-anchored page-cohort predictor (96 pages) and an unconditional degree-12 PC stride predictor (256 entries) issue on every load. Useful hits open 96-load page windows that record per-offset same-set fill lead and evidence, issuing up to 2 L1/L2 cohort lines first; then repeated PC strides issue up to 12 same-page L1 lines (which also bootstrap cohort windows).",
+ "novel_element": "Opens 96-load page-cohort observation windows on useful-prefetch hits, ranking offsets by evidence and same-set fill lead while blocking unused-evicted offsets.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "page cohort table",
+   "kind": "table",
+   "size": "96 entries x 1,878 bits",
+   "index": "mix32(page) mod 48 (48 sets x 2 ways)",
+   "fields": [
+    "tag (52b), cohort/active/blocked masks (192b)",
+    "base_fill[64] (1024b), anchor/touch clocks",
+    "evidence[64], lead[64], active_lead[64]"
+   ],
+   "update": [
+    "first use of prefetched line: commit window and start 96-load observation",
+    "every load: record offset fill-lead delta; commit after 96 loads",
+    "eviction: clear evidence/cohort and set blocked_mask on unused prefetch"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "256 entries x 182 bits",
+   "index": "mix32(PC) & 255",
+   "fields": [
+    "tag (64b), last_line (58b)",
+    "stride (59b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "every load: update stride and last_line on non-zero delta"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "shadow L1D and fill clocks",
+   "kind": "table",
+   "size": "768x61b shadow + 64x16b set_fill_count",
+   "index": "L1 set (64 sets x 12 ways)",
+   "fields": [
+    "line (58b), valid/prefetched/used (3b)",
+    "set_fill_count[64] (16b each)"
+   ],
+   "update": [
+    "first use of prefetched line: set resident_used bit",
+    "fill: increment set_fill_count[set]; install line; evict unused prefetch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "request filter",
+   "kind": "table",
+   "size": "256 entries x 92 bits + 32b load_clock",
+   "index": "hash(line) & 127 (128 sets x 2 ways)",
+   "fields": [
+    "line (58b), stamp (32b)",
+    "valid (1b), accepted (1b)"
+   ],
+   "update": [
+    "every load: record accepted (512-load) or refused (8-load) request; clear on demand",
+    "fill: clear filled and evicted_addr entries"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Commit expired (>96 loads) or superseded cohort window; start new window on useful_prefetch.",
+  "Record offset's same-set fill lead in active window and clear its blocked bit.",
+  "Issue <= 2 cohort offsets (ev>=2, lead<=6) by 16*ev-2*lead (L1 if ev>=4 and lead<=2).",
+  "Unconditionally run PC stride: on repeated non-zero stride, issue up to 12 same-page L1 lines."
+ ],
+ "throttle": "Blocks unused-evicted cohort offsets until re-demanded; suppresses refused lines for 8 loads.",
+ "degree": "up to 8 lines (2 cohort, 12 stride)",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pages[48][2]; pc[256]; req[128][2]; l1[64][12]; fill_cnt[64]; load_clk",
+  "operate": [
+   "load_clk++ ; line <- addr >> 6 ; page <- line >> 6 ; off <- line & 63",
+   "clear req(line) ; if useful_prefetch then mark l1_used(line)",
+   "p <- get_page(page)",
+   "if p.active and load_clk - p.anchor > 96 then commit_observation(p)",
+   "if useful_prefetch then",
+   "  if p.active then commit_observation(p)",
+   "  start_observation(p) // snapshot base_fill[0..63] <- fill_cnt[0..63]",
+   "p.blocked[off] <- 0",
+   "if p.active and not p.active_mask[off] then",
+   "  p.active_mask[off] <- 1 ; p.act_lead[off] <- min(fill_cnt[off]-base[off],7)",
+   "for i <- 1 to 2 do // cohort path first",
+   "  pick best off in cohort (ev>=2, lead<=6, not active/res/req) by 16*ev-2*lead",
+   "  if none then break ; l1 <- (ev >= 4 and lead <= 2)",
+   "  if not issue_prefetch((page << 6) | off, L1 if l1 else L2) then break",
+   "e <- pc[mix32(ip) & 255] ; if miss then init e(last <- line) ; return",
+   "stride <- line - e.last",
+   "if stride != 0 and stride == e.stride then",
+   "  for d <- 1 to 12 do if in-page then issue_prefetch(line + stride * d, L1)"
+  ],
+  "fill": [
+   "if fill_cnt[set] != 65535 then fill_cnt[set]++",
+   "if evicted_addr != 0 then",
+   "  find old_line in l1[set] ; if prefetched and not used then",
+   "    clear cohort/evidence and set blocked[off] in page(old_line)",
+   "  clear l1[old_slot] and req(old_line)",
+   "l1[set][way] <- (addr >> 6, valid <- 1, pf <- prefetch, used <- 0)",
+   "clear req(addr >> 6)"
+  ]
+ },
+ "storage_bits": 298336,
+ "storage_note": "256x182b PC + 96x1878b pages + 256x92b requests + 768x61b shadow L1D + 64x16b fill_cnt + 32b clock.",
+ "inert": [
+  "Guard (p.blocked_mask & bit) in issue_cohort is always false because cohort_mask and blocked_mask are kept disjoint by remove_evicted_unused and commit_observation."
+ ],
+ "bugs": [
+  "set_fill_count saturates at 65535 instead of wrapping, making all subsequent observed same-set leads permanently 0 and promoting all cohort offsets to L1."
+ ],
+ "confidence": "high"
+}

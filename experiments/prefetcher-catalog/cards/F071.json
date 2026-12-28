@@ -1,0 +1,135 @@
+{
+ "id": "F071",
+ "title": "Pressure-indexed offset pair templates",
+ "family": "spatial footprint",
+ "summary": "Two prior offsets on a page select a shared target row, using average nonprefetch fill pressure at those offsets. Template support generates same-page candidates, with local demand counts relaxing eligibility. Pressure also gates training and L1D placement; it does not generate addresses.",
+ "novel_element": "The mean pressure of the two source offsets selects a template bank. A nonprefetch replacement counts both incoming and displaced offsets, normally incrementing the same set twice.",
+ "inputs": [
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Set pressure",
+   "kind": "table",
+   "size": "64 x 4 bits plus 6-bit phase",
+   "index": "line modulo 64",
+   "fields": [
+    "pressure",
+    "fill phase"
+   ],
+   "update": [
+    "fill: on nonprefetch increment incoming and nonzero victim sets to 15",
+    "fill: every 64 nonprefetch fills decrement all positive pressures"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page histories",
+   "kind": "table",
+   "size": "32 buckets x 4 entries x 418 bits plus 32-bit clock",
+   "index": "folded page number modulo 32",
+   "fields": [
+    "page, stamp, offsets, flags",
+    "three 64-bit masks",
+    "64 demand counts (2b)"
+   ],
+   "update": [
+    "every load: increment demand count and shift offset history",
+    "fill: clear pending, install resident and prefetch status",
+    "eviction: clear residency; reduce local count for unused prefetch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Shared templates",
+   "kind": "table",
+   "size": "3 x 64 x 64 entries x 2 bits",
+   "index": "pressure class, offset-pair hash, target offset",
+   "fields": [
+    "support (2b)"
+   ],
+   "update": [
+    "every load: increment support to three unless average pressure reaches 14"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "L2 filter",
+   "kind": "table",
+   "size": "256 entries x 91 bits plus 32-bit load clock",
+   "index": "line modulo 256",
+   "fields": [
+    "line",
+    "timestamp",
+    "valid"
+   ],
+   "update": [
+    "every load: stamp accepted L2 requests"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "use two previous page offsets and their mean pressure to select template",
+  "require support 3, or 2 with local demand; exclude current, resident, pending and recent L2 lines",
+  "scan descending support after pairwise swaps and continue after refusals",
+  "support 3 with mean pressure below 8 targets L1D; otherwise L2"
+ ],
+ "throttle": "No prior page load or eligible offset means no request.",
+ "degree": "up to 2 accepted, L1D or L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "Pages P with counts D, offsets a,b, pressure Q, template C, filter T, tick t",
+  "operate": [
+   "t++, find or allocate page, stamp with next page clock",
+   "allocation uses last free else minimum stamp and advances page clock too",
+   "if useful then clear prefetch bit for current offset o",
+   "D[o] <- min(3,D[o] + 1)",
+   "if no history then a,b <- o,o, mark history valid, return",
+   "m <- (Q[a] + Q[b]) div 2, k <- bin(m,3,8)",
+   "h <- (13 * a + 7 * b + 3 * (a xor b)) mod 64",
+   "if m < 14 then C[k,h,o] <- min(3,C[k,h,o] + 1)",
+   "A <- increasing offsets j != o with C[k,h,j] >= 3 - int(D[j] > 0)",
+   "for i then each later j in order do swap if support[j] > support[i]",
+   "for each j in A until two accepted do",
+   "  x <- page_base + j, skip resident or pending",
+   "  if T matches x with age < 96 then continue",
+   "  if C[k,h,j] == 3 and m < 8 then",
+   "    if prefetch(x, L1) then mark pending j",
+   "  else if prefetch(x, L2) then stamp T[x mod 256] with x,t",
+   "a,b <- b,o"
+  ],
+  "fill": [
+   "find or allocate incoming page as on load and update stamp",
+   "mark resident, clear pending, set prefetch bit to fill type",
+   "if evicted_addr != 0 and victim page present then",
+   "  if victim prefetch bit then clear bit and decrement D to floor zero",
+   "  clear victim resident and pending bits",
+   "if not prefetch_fill then",
+   "  increment Q at incoming and nonzero victim offsets separately up to 15",
+   "  every 64 such fills decrement all Q to floor zero"
+  ]
+ },
+ "storage_bits": 101702,
+ "storage_note": "52-bit page, 58-bit lines, packed masks and counters, two 32-bit clocks and six nonprefetch phase bits.",
+ "inert": [
+  "Offset hash is always even, so odd template rows are never indexed.",
+  "Pressure class is called only with valid history; its no-history return is unreachable. Both offsets already fit six bits.",
+  "Allocation stamp is overwritten immediately, but its extra clock increment remains. Upper nonprefetch counter bits do not affect decay."
+ ],
+ "bugs": [
+  "The offset hash adds terms whose low bits cancel, restricting each pressure class to 32 of 64 rows."
+ ],
+ "confidence": "high"
+}

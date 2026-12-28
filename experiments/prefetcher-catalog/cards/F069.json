@@ -1,0 +1,139 @@
+{
+ "id": "F069",
+ "title": "Short-lag trigger offsets with pressure gating",
+ "family": "spatial footprint",
+ "summary": "Each PC class and source offset learns target offsets reached within eight loads on the same page. These targets supply requests in slot order; useful and unused outcomes plus the target set's live count gate admission and placement. Displaced-line reuse does not affect either decision.",
+ "novel_element": "Each load trains only the newest occurrence of each recent same-page trigger. Feedback uses seven of the ten PC-class bits and the target set's pressure bucket.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Load/request histories",
+   "kind": "history",
+   "size": "24 x 139 and 256 x 123 bits, 32/8-bit cursors, 64-bit clock",
+   "index": null,
+   "fields": [
+    "page, event",
+    "key, offset, valid",
+    "recent line, event, valid"
+   ],
+   "update": [
+    "every load: append page and trigger after prediction",
+    "every load: append accepted targets and advance load clock"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Trigger targets",
+   "kind": "table",
+   "size": "2048 x 65 bits",
+   "index": "hash(10-bit PC class, source offset)",
+   "fields": [
+    "key, valid",
+    "four offsets and counts"
+   ],
+   "update": [
+    "every load: train same-page offsets from preceding eight loads"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Admission feedback",
+   "kind": "table",
+   "size": "32 x 132 pending, 128 x 140 sponsor bits, 512 x 8 counters, 64 x 8 live bits",
+   "index": "line search and class-pressure pair",
+   "fields": [
+    "pending line, event, cell",
+    "sponsor, set, status",
+    "useful, unused, live"
+   ],
+   "update": [
+    "prefetch fill: transfer pending target to live sponsor in fill set",
+    "first use of prefetched line: retire live target as useful",
+    "eviction: retire live target as unused, also after 4096 loads"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Displacement feedback",
+   "kind": "table",
+   "size": "128 x 59 sponsor bits plus 512 x 4 bits",
+   "index": "sponsor slot and class-pressure pair",
+   "fields": [
+    "displaced line, seen",
+    "reuse count"
+   ],
+   "update": [
+    "prefetch fill: record displaced line on pending match",
+    "every load: count first displaced match to 15"
+   ],
+   "novel": false,
+   "read_at_decision": false
+  }
+ ],
+ "decision": [
+  "train distinct recent same-page triggers, then inspect four slots for the current trigger in order",
+  "require count at least two and no recent matching request",
+  "apply useful and unused thresholds by seven-bit PC class and target-set pressure",
+  "continue after refusal until two requests succeed or slots run out"
+ ],
+ "throttle": "Suppress repeated targets within 256 loads and cells with excess unused outcomes.",
+ "degree": "Up to 2 total, L1D and L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "H[24], T[2048][4], pending[32], sponsors[128], recent[256], U,X,R[128][4]",
+  "operate": [
+   "tick++, expire sponsors aged over 4096, count live expirations unused",
+   "finish live useful matches, count first displaced match, saturate at 15",
+   "k <- (hash10(PC),offset)",
+   "for latest occurrence of each other-offset key on page within 8 loads do",
+   "  increment matching target to 15 else install at 1 in first empty",
+   "  if full and absent then select first minimum",
+   "    if minimum == 1 then replace at 1 else decrement minimum",
+   "for each slot in T[k] until two accepted do",
+   "  y <- page base + slot.offset",
+   "  if count < 2 or y in recent within 256 loads then continue",
+   "  b <- bucket(live[y mod 64], 0, 1..2, 3..5, 6 or more)",
+   "  u,x <- useful and unused for low7(PC class),b",
+   "  if (x >= 4 and u == 0) or (x >= 6 and 2*u < x) then continue",
+   "  if b == 3 or (x >= 3 and 2*u < x) then ok <- prefetch(y, L2)",
+   "  else ok <- prefetch(y, L1)",
+   "  if ok then append y to recent and save L1 acceptances in pending",
+   "append page, tick, k and offset to H"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then finish matching live targets as unused",
+   "if prefetch fill and first pending match exists then",
+   "  remove pending match, choose first free or expired sponsor else oldest",
+   "  if replacing live sponsor then decrement its set count without feedback",
+   "  store line, evicted_addr >> 6, tick, pending cell and fill set as live",
+   "  increment fill set live count"
+  ]
+ },
+ "storage_bits": 204400,
+ "storage_note": "58-bit lines, 52-bit pages, 64-bit stamps, eight-bit offset sentinel, 512 feedback triples, cursors, clock and live counts.",
+ "inert": [
+  "Displaced-line tags, seen bits and reuse counters cannot change placement. Their only test returns L1 where the default also returns L1.",
+  "The target_used field is assigned but never read. The live bit alone controls sponsor retirement.",
+  "Pressure bucket three always routes to L2 and cannot train a sponsor. Its feedback cells remain zero.",
+  "Live counts cannot reach 65535 with 128 sponsors. Live sponsor decrements always have a positive count and finish_target always receives live entries.",
+  "Source-offset equality cannot occur in a learned slot. Empty offsets already fail the minimum count test.",
+  "Sponsors older than 4096 are cleared each load before any fill allocation. Pending entries instead expire only when reused for allocation.",
+  "The recent cursor uses only eight low bits. Reapplying class, pressure and set masks to bounded values cannot change them.",
+  "A zero evicted address is recorded as displaced line zero, so a later demand for line zero can train a spurious but inert reuse count."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

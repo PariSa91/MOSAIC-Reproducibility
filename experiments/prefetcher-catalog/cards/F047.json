@@ -1,0 +1,150 @@
+{
+ "id": "F047",
+ "title": "Return signatures gate adaptive PC stride",
+ "family": "hybrid/classifier",
+ "summary": "Eviction records learn a six-rank signature on a returning miss. A context request requires the line to have returned but not yet filled, so replay already has it in flight. Repeated PC stride generates new fetches unless context selects a candidate.",
+ "novel_element": "The set signature bins six access ranks. After exact matches, high-confidence three-code suffix matches precede the remaining four-code suffix candidates.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Set history",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 63 bits plus 15 bits per set",
+   "index": "line modulo 64",
+   "fields": [
+    "line and valid (59b)",
+    "rank (4b)",
+    "signature and depth"
+   ],
+   "update": [
+    "every load: shift in two-bit rank bin, retain last six",
+    "load hit: update recency after sampling rank",
+    "fill: install line as most recent"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Return records",
+   "kind": "table",
+   "size": "64 sets x 8 records x 110 bits plus 32-bit event clock",
+   "index": "set, then exact line",
+   "fields": [
+    "line and timestamp",
+    "signature and confidence",
+    "five flags"
+   ],
+   "update": [
+    "eviction: reset flags and await demand return",
+    "load miss: train awaiting record within 65536 events, save signature",
+    "fill: update matching context flags"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride",
+   "kind": "table",
+   "size": "128 entries x 174 bits",
+   "index": "PC modulo 128",
+   "fields": [
+    "PC and last line",
+    "signed stride (32b)",
+    "degree, generation, valid"
+   ],
+   "update": [
+    "every load: update only on fallback, preserving stride across zero deltas",
+    "first use of prefetched line: increment generation-matched degree up to six",
+    "eviction: lower degree for unused tracked stride resident"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracking",
+   "kind": "history",
+   "size": "256 records x 119 bits",
+   "index": null,
+   "fields": [
+    "line and event stamp",
+    "PC slot and generation",
+    "five flags"
+   ],
+   "update": [
+    "every load: remember accepted requests in first free or oldest slot",
+    "fill: mark prefetch resident or remove demand entry",
+    "eviction: remove reported victim from tracker"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "after six set loads consider recent returned records excluding current, resident and pending lines",
+  "assign exact, four-code and three-code matches at confidence 2, 4 and 6 respectively",
+  "prefer exact then three then four, maximizing confidence; exact ties favor younger records",
+  "otherwise walk same-page repeated strides until resident, pending, refusal or degree limit"
+ ],
+ "throttle": "Refused stride or unused resident reduces degree; any context choice prevents stride.",
+ "degree": "up to 6 accepted, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "uint32 t, signature H, depth n, records R, shadow A, tracker T, PC P",
+  "operate": [
+   "t++, r <- record(line), rank <- 12 unless hit in shadow",
+   "if shadow hit then rank <- stored rank",
+   "H <- (4 * H + bin(rank,3,6,10)) mod 4096, n <- min(6,n + 1)",
+   "if shadow hit then move front, increment useful matching owner D up to 6",
+   "if useful marked hit then mark context used, c <- min(7,c+1), stamp",
+   "if not shadow hit and r.awaiting and age(r) <= 65536 then",
+   "  c <- 1 if zero else clamp(c + (1 if H matches else -2),0,7)",
+   "  r.context <- H, clear awaiting, stamp r",
+   "if n == 6 then consider returned records age <= 65536 except current",
+   "  omit resident or pending, assign first qualifying match 6:2,4:4,3:6",
+   "  choose by 6,3,4 then max c, break exact ties by age then slot",
+   "  if chosen and prefetch(chosen.line, L1) then track, flag, return",
+   "  if chosen then return",
+   "p <- P[ip mod 128], reset on tag miss with D 4 and uint16 gen++",
+   "d <- signed32_delta_or_zero(line,last), if last == 0 save line, return",
+   "save line, test d against old stride then retain d if nonzero",
+   "if d != 0 and repeated then for x in next D same-page strides do",
+   "  stop on resident or pending, track if prefetch(x, L1) else D-- to 1, stop"
+  ],
+  "fill": [
+   "t++, victim <- shadow slot if valid else nonzero reported victim",
+   "if victim exists and different then find record or allocate free then oldest",
+   "  lower c by one to floor 0 for unused context prefetch",
+   "  reset request and use flags, set awaiting and stamp t",
+   "if reported victim then lower unused stride owner D to floor 1 and untrack",
+   "if prefetch_fill then restamp tracking as resident else untrack line",
+   "if prefetch_fill and context requested then mark context prefetched",
+   "age other valid ranks up to 11, install line at rank 0"
+  ]
+ },
+ "storage_bits": 158432,
+ "storage_note": "58-bit lines, full PC, 32-bit timestamps and clock, 12-bit signatures, packed flags, depth and confidence.",
+ "inert": [
+  "Replay has already initiated demand for any eligible context target. Its request cannot start another fetch, but it can suppress stride fallback.",
+  "Replay demand returns fill as demand. Context-prefetched and context-useful flags never activate, so request flags cannot train context outcomes.",
+  "Stride requests always receive a valid PC index; nonnegative and upper-bound slot guards cannot reject them.",
+  "Context issue repeats resident and pending guards already passed by selection. Fill index bounds hold under the API.",
+  "The hit rank loop excludes the touched way redundantly: its rank cannot be less than itself."
+ ],
+ "bugs": [
+  "Eviction sets awaiting, which blocks prediction until demand itself misses. After fill, residency blocks prediction again.",
+  "Line zero doubles as an uninitialized last line, skipping stride training after address zero.",
+  "A negative distance of exactly 2147483648 negates INT32_MIN after conversion, causing signed overflow."
+ ],
+ "confidence": "high"
+}

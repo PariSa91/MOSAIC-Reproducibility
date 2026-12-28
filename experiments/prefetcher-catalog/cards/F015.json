@@ -1,0 +1,136 @@
+{
+ "id": "F015",
+ "title": "Stride and footprint with shared budget",
+ "family": "hybrid/classifier",
+ "summary": "Each PC tracks a stride, four two-delta mappings and page masks; confidence selects a stride or a recursive delta path, and repeated completed masks supply additional targets on page entry. Useful and unused L1D outcomes change depth and placement. Skipped duplicates consume the six-position budget.",
+ "novel_element": "Repeated page masks supply extra candidates after the selected path. A previously tracked L2 target can be requested again in L1D and reassigned to another PC.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC predictors",
+   "kind": "table",
+   "size": "192 entries x 295 bits",
+   "index": "PC mod 192",
+   "fields": [
+    "PC, line, stride, utility",
+    "two deltas, crossing flags",
+    "4 mappings x 33 bits"
+   ],
+   "update": [
+    "every load: train nonzero steps through magnitude 256, retain four mappings",
+    "first use of prefetched line: reward matched L1 owner by two",
+    "eviction: penalize tracked filled L1 owner by two"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page footprints",
+   "kind": "table",
+   "size": "192 entries x 183 bits",
+   "index": "PC mod 192",
+   "fields": [
+    "page, valid",
+    "two masks (64b each)",
+    "repetitions (2b)"
+   ],
+   "update": [
+    "every load: mark offset, compare completed mask on page change"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "96 x 4 x 165 bits plus 32-bit clock",
+   "index": "folded line mod 96",
+   "fields": [
+    "line, owner PC/slot",
+    "stamp, valid",
+    "L1 requested, filled"
+   ],
+   "update": [
+    "every load: increment clock, expire ages above 1536 on lookup",
+    "every load: retire demand match, record accepted targets or upgrades",
+    "prefetch fill: refresh tracked L1 request stamp and mark filled"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Fallback pointers",
+   "kind": "table",
+   "size": "96 entries x 2 bits",
+   "index": "tracking set",
+   "fields": [
+    "way"
+   ],
+   "update": [
+    "every load: no change because replacement always finds a way"
+   ],
+   "novel": false,
+   "read_at_decision": false
+  }
+ ],
+ "decision": [
+  "choose confidence at least two, preferring stride on ties; repeated lines allow only context replay",
+  "follow stride or recursive mapping, requiring directional crossing evidence for page changes",
+  "on page entry replay repeated footprint offsets in ascending order excluding the demand offset",
+  "count duplicates toward six positions; allow upgrades of L2 requests to L1D"
+ ],
+ "throttle": "Confidence two caps path depth at two; refusal ends only the current phase.",
+ "degree": "Up to 6 total, L1D and L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "PC[192] with 4 mappings, masks; T[96][4], TTL 1536 loads, utility U in 0..15",
+  "operate": [
+   "tick++, x <- addr >> 6, t <- remove live track(x)",
+   "if useful and t.L1 then add 2 to matching owner U up to 15",
+   "if PC miss then reset, seed line and page mask, U <- 7, return",
+   "on page change count equal completed masks to 3 else restart at 1",
+   "start new mask on change, mark offset, d <- x - last, last <- x",
+   "if abs(d) > 256 then reset stride, history and crossing flags",
+   "else if d != 0 then",
+   "  train old pair to d, use first empty else weakest, shift d into pair",
+   "  stride and mapping counts start or change at 1, repeat up to 3",
+   "  clear crossings on stride change, learn direction on repeated crossing",
+   "choose stronger of pair and nonzero step stride at 2 or more, ties stride",
+   "H <- 1 + (U >= 3) + (U >= 6) + (U >= 10) + 2 * (U >= 13)",
+   "walk winner up to H steps, cap 2 at confidence 2, require each pair >= 2",
+   "stop on overflow or unlearned page crossing, L1 depth <- 1 + (U >= 8)",
+   "on page change with count >= 2 scan old minus new mask low first, L1 depth 2",
+   "for y in each phase until six nonrefusals including skips do",
+   "  skip tracked y except L2 upgrades, stop phase on refusal",
+   "  track accepted prefetch(y, L1) within depth else prefetch(y, L2)"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  old <- remove live track(evicted_addr >> 6)",
+   "  if old.L1 and old.filled then subtract 2 from matching owner U to 0",
+   "t <- live track(addr >> 6)",
+   "if t exists and prefetch fill and t.L1 then t.filled <- 1, t.stamp <- tick",
+   "else if t exists and demand fill then invalidate t"
+  ]
+ },
+ "storage_bits": 155360,
+ "storage_note": "478 bits per PC including 10-bit deltas, 58-bit lines, 52-bit pages; 165-bit records, clock and fallback pointers.",
+ "inert": [
+  "The page-valid bit is always set for a matching PC. Its missing-page initialization branch is unreachable.",
+  "Fallback pointers never select a victim. The tracking scan always selects a free way or the first oldest way."
+ ],
+ "bugs": [
+  "The accepted counter increments on suppressed duplicate targets. This can stop footprint replay before six requests have been accepted."
+ ],
+ "confidence": "high"
+}

@@ -1,0 +1,119 @@
+{
+ "id": "F011",
+ "title": "2-Way PC Stride with Shadow L1",
+ "family": "PC stride",
+ "summary": "Keeps a 128-set 2-way PC stride table with per-PC degree (1..8), a 1,024-entry 4-way prefetch tracker, and a 768-entry shadow L1 directory. Useful hits and unused L1 evictions adjust degree every 12 outcomes (>=75% up, <=40% down), while 2 late misses raise degree. Confirmed strides prefetch up to degree lines to L1D within the page.",
+ "novel_element": "Pairs a 2-way set-associative PC stride table with a 12-outcome accuracy and 2-miss lateness degree controller (1..8) plus shadow L1 and tracker deduplication.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "2-way PC table",
+   "kind": "table",
+   "size": "128 sets x 2 ways x 187 bits + 128x1b RR",
+   "index": "PC mod 128",
+   "fields": [
+    "tag, last_line, stride (32b)",
+    "conf (2b), degree (4b), gen",
+    "outcomes, useful, late"
+   ],
+   "update": [
+    "every load: update stride/conf; on tag miss allocate with deg 2",
+    "first use of prefetched line: ++out, ++use; adjust deg at 12",
+    "load miss: if tracked pending, ++late; ++deg at 2"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Prefetch line tracker",
+   "kind": "table",
+   "size": "256 sets x 4 ways x 85 bits + 256x2b RR",
+   "index": "(mix(line) >> 56) mod 256",
+   "fields": [
+    "line (58b), state (3b)",
+    "owner (8b), gen (16b)"
+   ],
+   "update": [
+    "every load: state 3 on useful, 4 on late miss, 0 on hit",
+    "prefetch fill: state 1->2, state 4->0; demand fill clears state",
+    "eviction: if state 2, record unused outcome and clear state"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Shadow L1 directory",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 59 bits",
+   "index": "line mod 64",
+   "fields": [
+    "line (58b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "fill: retire old line at (set,way) and install new line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Process demand feedback for current line in prefetch tracker (useful, hit, or late miss).",
+  "Look up PC in 128x2 table; update 32-bit signed stride and 2-bit confidence.",
+  "If confidence >= 2, iterate distance 1..degree within the 4 KiB page.",
+  "Skip lines in shadow L1 or tracker; request L1D prefetch, stopping on refusal."
+ ],
+ "throttle": "Per-PC degree drops (min 1) when <= 40% of 12 tracked outcomes are useful.",
+ "degree": "up to 8 lines, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "pc[128][2](tag,last,str,gen,conf,deg,out,use,late); trk[256][4]; l1[64][12]",
+  "operate": [
+   "ln <- addr >> 6; t <- find_trk(ln)",
+   "if t != null then",
+   "  if useful_prefetch and t.st != 3 then record_out(t, 1); t.st <- 3",
+   "  else if t.st == 1 and cache_hit then t.st <- 0",
+   "  else if t.st == 1 and not cache_hit then record_late(t); t.st <- 4",
+   "s <- find_pc(ip); if s < 0 then alloc_pc(ip, ln, deg=2); return",
+   "e <- pc[s]; d <- ln - e.last",
+   "if fits_i32(d) and d != 0 then",
+   "  if d == e.str then e.conf <- min(3, e.conf + 1) else e.str <- d; e.conf <- 1",
+   "  if e.conf >= 2 then",
+   "    for k in 1..e.deg do",
+   "      tgt <- ln + e.str * k; if (tgt >> 6) != (ln >> 6) then break",
+   "      if l1_has(tgt) or find_trk(tgt) != null then continue",
+   "      if prefetch(tgt, L1) == 0 then break",
+   "      alloc_trk(tgt, s, e.gen, st=1)",
+   "else if not fits_i32(d) then e.str <- 0; e.conf <- 0",
+   "e.last <- ln"
+  ],
+  "fill": [
+   "ln <- addr >> 6",
+   "if l1[set][way].valid and l1[set][way].ln != ln then retire(l1[set][way].ln)",
+   "if evicted_addr != 0 then retire(evicted_addr >> 6)",
+   "l1[set][way] <- (ln, valid=1)",
+   "t <- find_trk(ln)",
+   "if t == null then return",
+   "if prefetch then t.st <- (t.st == 1) ? 2 : ((t.st == 4) ? 0 : t.st)",
+   "else if t.st in (1, 2, 4) then t.st <- 0"
+  ]
+ },
+ "storage_bits": 180864,
+ "storage_note": "256*187 PC + 128 RR + 1024*85 tracker + 256*2 RR + 768*59 shadow L1 bits.",
+ "inert": [
+  "The < 255 caps on outcomes, useful and late never bind; outcomes and useful reset at 12, late resets at 2."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

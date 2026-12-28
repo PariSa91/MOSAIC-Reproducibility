@@ -1,0 +1,138 @@
+{
+ "id": "F056",
+ "title": "IP stride gated by recency-rank context",
+ "family": "PC stride",
+ "summary": "A per-set 12-bit signature of quantized recency ranks labels records of evicted lines; a returning miss trains record confidence. A matching record blocks a 1024-entry IP stride path that issues up to 6 lines. All new fetches come from the stride path: a context target always has a demand miss outstanding.",
+ "novel_element": "Per-set sequence of quantized L1D recency ranks (6 x 2-bit codes, prefetch fills count as uses) stored on return and matched to pick a context target.",
+ "inputs": [
+  "PC",
+  "line address",
+  "hit/miss",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Way mirror",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 129 bits",
+   "index": "set, way from pf_fill",
+   "fields": [
+    "line",
+    "last use time",
+    "valid"
+   ],
+   "update": [
+    "fill: store line; last use <- now",
+    "load hit: last use <- now"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Rank signature",
+   "kind": "global",
+   "size": "64 x 12-bit signature + 64 x 3-bit depth",
+   "index": null,
+   "fields": [
+    "6 x 2-bit codes",
+    "depth (sat 6)"
+   ],
+   "update": [
+    "every load: shift in code of hit rank (0-2, 3-5, 6-9, else or miss)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Return records",
+   "kind": "table",
+   "size": "64 sets x 16 entries x 148 bits",
+   "index": "set, line (assoc), oldest-event replacement",
+   "fields": [
+    "line, context (12b)",
+    "conf (3b), last event",
+    "awaiting, issued, prefetched, useful"
+   ],
+   "update": [
+    "eviction: create or reset; awaiting <- 1",
+    "load miss: if awaiting, conf +1 on same context else -2",
+    "prefetch fill: issued -> prefetched"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "IP stride table",
+   "kind": "table",
+   "size": "1,024 entries x 193 bits + 512-entry pending list",
+   "index": "PC mod 1024, full PC tag",
+   "fields": [
+    "last line",
+    "stride (lines)"
+   ],
+   "update": [
+    "every load without context match: stride <- line - last if nonzero"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "after 6 loads to the set, pick a returned, non-resident record matching the signature",
+  "match: exact signature with conf >= 2, else last 4 codes with conf >= 4",
+  "if found, request that line to L1D; skip stride path and its training",
+  "else if PC stride repeats, request line + stride x 1..6, stop at page end or refusal"
+ ],
+ "throttle": "stride path and its table skipped when a context record is selected",
+ "degree": "1 context line or up to 6 stride lines, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "way[64][12]; sig[64], depth[64]; rec[64][16]; ipt[1024]; pend[512]; t",
+  "operate": [
+   "t ++; L <- addr / 64; s <- L mod 64; r <- (hit) ? rank of L by last use : 12",
+   "sig[s] <- (sig[s] * 4 + code(r)) mod 4096; depth[s] <- min(depth[s] + 1, 6)",
+   "if hit then way[s][L].last <- t",
+   "else if rec for L awaiting and t - rec.ev <= 65536 then",
+   "  if conf == 0 then conf <- 1",
+   "  else conf <- (ctx == sig[s]) ? min(conf + 1, 7) : max(conf - 2, 0)",
+   "  rec.ctx <- sig[s]; rec.await <- 0",
+   "c <- best conf (then newest) rec in set s: not awaiting, not L, fresh,",
+   "  not resident, not pending, and (ctx == sig, conf >= 2)",
+   "  or (ctx low 8 bits == sig low 8 bits, conf >= 4)",
+   "if c exists and depth[s] == 6 then",
+   "  if prefetch(c.line, L1) accepted then pend add c.line; c.issued <- 1",
+   "else if ipt[PC] hit and d <- L - last, d != 0 and d == ipt.stride then",
+   "  for k in 1..6 do",
+   "    T <- L + d k; if T not in page of L or T < 0 then break",
+   "    if T not resident and not pending then",
+   "      if not prefetch(T, L1) then break // refused",
+   "  update ipt[PC]: stride <- d if d != 0; last <- L // only on this path"
+  ],
+  "fill": [
+   "t ++; L <- addr / 64; remove L from pend",
+   "if evicted_addr != 0 then",
+   "  rec for E <- evicted_addr / 64 in set: create if absent (oldest)",
+   "  if rec.prefetched and not rec.useful then rec.conf -2 // floor 0",
+   "  rec.await <- 1; issued, prefetched, useful <- 0; rec.ev <- t",
+   "if rec for L issued then issued <- 0; if prefetch then prefetched <- 1",
+   "way[set][w] <- L; last use <- t"
+  ]
+ },
+ "storage_bits": 515328,
+ "storage_note": "addresses, times and strides at declared 64 bits; records 148b x 1024; ways 129b x 768; ip 193b x 1024; pending 129b x 512",
+ "inert": [
+  "Context requests fetch nothing: the target line already has a demand miss in flight. Their only effect is suppressing stride issue and stride training on that load.",
+  "context_prefetched and context_useful never become 1: context targets fill as demand lines, so the eviction penalty and useful +1 branches are dead.",
+  "On hits the way >= 0 guard is always true, because the way mirror follows every fill; the pf_fill set/way range guard never fires.",
+  "The target < 0 check in the stride loop is redundant with the same-page check."
+ ],
+ "bugs": [
+  "Context candidates must be non-awaiting (returned since eviction) and non-resident, which holds only while the returning demand miss is outstanding; context prediction cannot prefetch.",
+  "When a context record is selected the IP table is not updated, so last line goes stale and the next stride for that PC is wrong."
+ ],
+ "confidence": "high"
+}

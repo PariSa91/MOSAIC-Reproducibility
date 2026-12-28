@@ -1,0 +1,144 @@
+{
+ "id": "F063",
+ "title": "Offset transitions with displacement feedback",
+ "family": "spatial footprint",
+ "summary": "Same-page loads in a 24-load history train up to four successor offsets per PC class and trigger offset. Those offsets generate requests in slot order. Useful, unused and displaced-line return counts by trigger class and target-set occupancy suppress or route requests; they do not generate targets.",
+ "novel_element": "An accepted L1D request can associate its target with the reported victim on prefetch fill. Subsequent demand for that victim contributes independently of target usefulness.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Demand history",
+   "kind": "table",
+   "size": "24 entries x 139 bits plus 32-bit cursor",
+   "index": "history cursor modulo 24",
+   "fields": [
+    "page and offset",
+    "trigger key",
+    "event and valid"
+   ],
+   "update": [
+    "every load: append after training and prediction"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Offset transitions",
+   "kind": "table",
+   "size": "2048 entries x 65 bits",
+   "index": "hash(10-bit PC class,6-bit offset)",
+   "fields": [
+    "key and valid",
+    "four offsets",
+    "four 4-bit counts"
+   ],
+   "update": [
+    "every load: train recent same-page triggers on different current offset",
+    "every 8192 loads: halve all support counts"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request records",
+   "kind": "history",
+   "size": "256 recent x 123 bits, 32 pending x 132 bits, 8-bit ring cursor",
+   "index": null,
+   "fields": [
+    "line and event",
+    "pending class and pressure",
+    "valid"
+   ],
+   "update": [
+    "every load: log acceptances; save L1D requests in available or oldest slot",
+    "prefetch fill: remove first matching pending request"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Displacement feedback",
+   "kind": "table",
+   "size": "128 records x 199 bits, 64 live counts, 512 counter triples",
+   "index": "line search; counters by 7-bit PC class and pressure",
+   "fields": [
+    "target, victim, event",
+    "class, pressure, set, flags",
+    "useful, unused, returned"
+   ],
+   "update": [
+    "prefetch fill: pair pending line with reported victim and increase live count",
+    "every load: credit first victim return and resolve useful live target",
+    "eviction: resolve live target as unused"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "scan current trigger slots for support at least 2; skip requests remembered within 256 loads",
+  "bucket live target count by destination set: zero, 1-2, 3-5, or 6 and above",
+  "use class and bucket counters to suppress or select L1D versus L2",
+  "continue after refusal, stopping at two accepted same-page targets"
+ ],
+ "throttle": "Suppress at two unused and twice displaced returns greater than useful count.",
+ "degree": "up to 2 accepted, L1D or L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "History H, transitions C, pending P, recent R, sponsors S, U,X,V, live, tick t",
+  "operate": [
+   "t++, halve support every 8192 loads, expire sponsors older than 4096",
+   "k <- tuple(hash10(ip),offset), c <- hash10(ip) mod 128",
+   "for each valid sponsor do",
+   "  if useful and live target matches then finish useful",
+   "  if first victim match then mark seen and increment V up to 15",
+   "for h in H on same page within 24 loads and different offset do",
+   "  increment C[h.key,offset] to 15, replacing colliding trigger on lookup",
+   "  on new target use empty or weakest at 1 if weak <= 1 else weaken by 1",
+   "for each target o in lookup_or_reset(C,k) until 2 accepted do",
+   "  x <- page_base + o, skip if support < 2 or R match age <= 256",
+   "  b <- bin(live[o],1,3,6), u,m,r <- U,X,V at c,b",
+   "  if m >= 2 and 2 * r > u then continue",
+   "  L <- b < 3 and (m < 4 or r != 0 or (u >= 2 and m <= u + 1))",
+   "  if L then ok <- prefetch(x, L1) else ok <- prefetch(x, L2)",
+   "  if ok then append x to R and count acceptance",
+   "  if ok and L then save x,t,c,b in P, first free or age > 4096 else oldest",
+   "append page,t,k,offset to H"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then finish every matching live target as unused",
+   "finish clears live status, decrements live and increments U or X to 15",
+   "if not prefetch_fill or no matching pending line then return",
+   "remove first matching P entry even if old",
+   "choose first free or expired S slot else smallest timestamp",
+   "if replacing live sponsor then decrement its set count",
+   "store line,evicted_addr div 64,t,pending class and pressure,set in S",
+   "mark live, unused and unseen, increment live[set]"
+  ]
+ },
+ "storage_bits": 204464,
+ "storage_note": "58-bit lines, 52-bit pages, 64-bit events and clocks, 8-bit sentinel offsets and live counts, packed fields; cursors 32 and 8.",
+ "inert": [
+  "Pressure bucket 3 always routes to L2 and never creates pending L1D records. Its useful, unused and victim-return counters stay zero.",
+  "Sponsor target_used is assigned but never read. Finished targets stay searchable for victim returns.",
+  "Live counts cannot reach 65535 with 128 slots. Live sponsors imply positive counts; finish callers already require a live target.",
+  "Current offset cannot be its own learned successor. Invalid offset 255 already has support zero.",
+  "The explicit displaced count >= 1 follows from twice that count exceeding useful count. Class, pressure and set masks repeat established bounds.",
+  "Sponsor expiry during insertion repeats the load sweep; fills do not advance the clock. Only eight recent cursor bits address the ring."
+ ],
+ "bugs": [
+  "A no-victim prefetch fill records displaced line zero, allowing address-zero demand to count as displaced reuse.",
+  "Pending age limits replacement selection, not fill matching. A later fill can consume a stale entry before a newer match."
+ ],
+ "confidence": "high"
+}

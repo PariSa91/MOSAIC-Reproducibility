@@ -1,0 +1,226 @@
+{
+ "prior": [
+  [
+   "Next-line / sequential prefetching",
+   1978,
+   "On an access or miss to line X, prefetch X+1 (or the next N lines); tagged variants continue on first use of a prefetched line."
+  ],
+  [
+   "Stream buffers",
+   1990,
+   "Detect ascending or descending miss streams and keep a few FIFO streams running a fixed distance ahead of the demand pointer."
+  ],
+  [
+   "Stride / reference prediction table (IP-stride)",
+   1992,
+   "PC-indexed table with last address, stride and a confidence state; prefetch along the stride once it repeats."
+  ],
+  [
+   "Markov prefetching",
+   1997,
+   "Table mapping a miss address to the addresses that followed it before; prefetch the recorded successors."
+  ],
+  [
+   "Content-directed prefetching",
+   2002,
+   "Scan fetched lines for values that look like pointers and prefetch their targets."
+  ],
+  [
+   "GHB delta correlation (G/DC, PC/DC)",
+   2004,
+   "Global history buffer of misses linked by PC or globally; match the last two deltas in the history and replay the deltas that followed."
+  ],
+  [
+   "Spatial Memory Streaming (SMS)",
+   2006,
+   "Record the bit pattern of lines touched in a region during a generation, keyed by the trigger PC and offset; replay the pattern on the next trigger."
+  ],
+  [
+   "Feedback-directed prefetching (FDP)",
+   2007,
+   "Measure accuracy, lateness and pollution of a stream prefetcher and move its distance and degree up or down with them."
+  ],
+  [
+   "Access map pattern matching (AMPM)",
+   2009,
+   "Per-zone 2-bit access map; test candidate strides against the map around the current access and prefetch matches."
+  ],
+  [
+   "Sampled temporal memory streaming (STMS)",
+   2009,
+   "Off-chip global miss history with an index table; on a miss, find its last occurrence and replay the following miss sequence."
+  ],
+  [
+   "Irregular stream buffer (ISB)",
+   2013,
+   "Map PC-localised correlated addresses to a structural address space so temporal streams become sequential; prefetch the next structural addresses."
+  ],
+  [
+   "Sandbox prefetching",
+   2014,
+   "Evaluate candidate offsets in a Bloom-filter sandbox without issuing them; activate the offsets whose simulated accuracy passes a threshold."
+  ],
+  [
+   "Indirect memory prefetcher (IMP)",
+   2015,
+   "Detect A[B[i]] patterns by correlating a stride-accessed index value with a later miss address; prefetch base + (index << shift)."
+  ],
+  [
+   "Variable length delta prefetcher (VLDP)",
+   2015,
+   "Per-page delta histories of several lengths index delta prediction tables; the longest matching history predicts the next delta, with lookahead."
+  ],
+  [
+   "Best-offset prefetching (BOP)",
+   2016,
+   "Score a list of offsets by testing whether X minus offset was recently requested, using a recent-requests table that accounts for timeliness; prefetch with the single best offset."
+  ],
+  [
+   "Signature path prefetching (SPP) and perceptron filter (PPF)",
+   2016,
+   "Compress the per-page delta history into a signature, look up delta candidates with confidence, and follow the signature path speculatively while path confidence stays high; PPF filters the candidates with a perceptron."
+  ],
+  [
+   "Domino temporal prefetching",
+   2018,
+   "Look up the miss history with the last one and the last two misses to find the stream to replay."
+  ],
+  [
+   "Bingo spatial prefetcher",
+   2019,
+   "One footprint history table looked up first with PC+address, then PC+offset, to replay region footprints."
+  ],
+  [
+   "DSPatch",
+   2019,
+   "Per-PC dual spatial bit patterns, one biased to coverage and one to accuracy, chosen by memory bandwidth utilisation."
+  ],
+  [
+   "Multi-lookahead offset prefetching (MLOP)",
+   2019,
+   "Score offsets against an access map for several lookahead levels and pick the best offset per level."
+  ],
+  [
+   "Triage / Triangel",
+   2019,
+   "On-chip temporal prefetcher: PC-localised address pairs in a compressed metadata table kept in part of the LLC, with a Hawkeye-like policy for metadata; Triangel adds sampling-based pattern and reuse confidence."
+  ],
+  [
+   "Instruction pointer classifier prefetching (IPCP)",
+   2020,
+   "Classify each load PC as constant stride, complex stride or global stream, with a small per-class predictor and a priority order between classes; next-line fallback."
+  ],
+  [
+   "Pythia",
+   2021,
+   "Reinforcement learning agent: state from PC and delta features, action is a prefetch offset, reward from accuracy, timeliness and bandwidth usage; tile-coded Q-value tables."
+  ],
+  [
+   "Berti",
+   2022,
+   "Per-PC local deltas learned from the history of that PC's accesses with timestamps: a delta is credited when the earlier access happened long enough before to cover the measured fetch latency; deltas with high coverage are issued to L1D, medium ones to L2."
+  ]
+ ],
+ "canon": [
+  "NextLine",
+  "Stride",
+  "Berti"
+ ],
+ "instruction": "You are an experienced ISCA / HPCA / MICRO program committee member. Score the NOVELTY OF THE IDEA in an L1 data-cache prefetcher, exactly as you would for the novelty field of a review form. Do not score performance, code quality, naming, or writing. Procedure: (1) Read the CODE and work out the mechanism it actually implements. Ignore the author's names, comments and claims; if a claimed mechanism is not in the code or can never take effect, it does not count. (2) Compare that mechanism with every listed prior work, judging the idea, not the text: renaming, different table sizes, thresholds, hash functions, bit widths, degrees, distances, packing or helper functions are not differences. (3) For each prior work named in the overlap fields, give the fraction (0 to 1) of the prefetcher's core idea already present in it. 1.00 = same idea; 0.8 = same idea with routine tuning; 0.6 = same principle with one real mechanism change; 0.4 = shares a building block but a different principle; 0.2 = only shares generic elements such as a PC-indexed table; 0 = nothing. (4) Give the review score. 1 = known idea; 2 = incremental, obvious extension or a combination a reviewer would expect; 3 = some new idea, a non-obvious mechanism beyond the prior work; 4 = clearly new principle, signal or objective; 5 = opens a new direction. Most combinations of known pieces are 2. Use one decimal. Be calibrated and consistent.",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "mechanism": {
+    "type": "string",
+    "description": "What the code really does, two sentences, no invented names"
+   },
+   "signal": {
+    "type": "string",
+    "description": "Information used to predict which lines will be needed"
+   },
+   "learning": {
+    "type": "string",
+    "description": "What it learns and from what feedback, or none"
+   },
+   "decision": {
+    "type": "string",
+    "description": "How it chooses what to prefetch, how far, how many, to which level, and when to stay silent"
+   },
+   "nearest_prior": {
+    "type": "string"
+   },
+   "delta": {
+    "type": "string",
+    "description": "The one real difference from the nearest prior work, or none"
+   },
+   "overlap_NextLine": {
+    "type": "number"
+   },
+   "overlap_Stride": {
+    "type": "number"
+   },
+   "overlap_Berti": {
+    "type": "number"
+   },
+   "overlap_nearest": {
+    "type": "number",
+    "description": "Overlap with the nearest work in the whole list"
+   },
+   "novelty": {
+    "type": "number",
+    "description": "Review-form novelty score, 1.0 to 5.0"
+   }
+  },
+  "required": [
+   "mechanism",
+   "signal",
+   "learning",
+   "decision",
+   "nearest_prior",
+   "delta",
+   "overlap_NextLine",
+   "overlap_Stride",
+   "overlap_Berti",
+   "overlap_nearest",
+   "novelty"
+  ]
+ },
+ "open_instruction": "Act as Reviewer 2 on an architecture conference program committee. The input is the source of an L1 data-cache prefetcher with comments removed. State the one idea that drives its decisions, looking only at logic that can change which lines are prefetched, when, or to which cache level. Then search your knowledge of all published data prefetching work and name the closest paper. Give the share (0 to 1) of the prefetcher's idea that a knowledgeable reader would call the same as next-line prefetching, as a PC-indexed stride prefetcher, as Berti, and as that closest paper: 1 = the same idea in other words, 0.5 = same principle with a real mechanism change, 0 = unrelated. Finally give the novelty score a fair but demanding committee would settle on: 1 = published before, 2 = incremental, 3 = some new insight, 4 = clearly new, 5 = surprising and new. Decimals allowed. Ignore code size, style, parameter values and performance.",
+ "open_schema": {
+  "type": "object",
+  "properties": {
+   "idea": {
+    "type": "string",
+    "description": "The core idea in one sentence, from the code"
+   },
+   "closest_published": {
+    "type": "string",
+    "description": "Closest published data prefetcher you know, any venue, any year"
+   },
+   "shared_NextLine": {
+    "type": "number"
+   },
+   "shared_Stride": {
+    "type": "number"
+   },
+   "shared_Berti": {
+    "type": "number"
+   },
+   "shared_closest": {
+    "type": "number"
+   },
+   "novelty": {
+    "type": "number"
+   }
+  },
+  "required": [
+   "idea",
+   "closest_published",
+   "shared_NextLine",
+   "shared_Stride",
+   "shared_Berti",
+   "shared_closest",
+   "novelty"
+  ]
+ }
+}

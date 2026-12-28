@@ -1,0 +1,122 @@
+{
+ "id": "F036",
+ "title": "Two-delta chains compete with PC stride",
+ "family": "delta correlation",
+ "summary": "Each PC learns a stride and two-delta context. A matching context can displace the stride, but continuation requires maximum confidence. Tracked useful prefetches and unused evictions adjust the issuing PC's degree; the first two distances target L1D and later distances target L2.",
+ "novel_element": "The first transition can win at confidence two unless stride confidence is three. Later transitions require three, with no mid-chain stride fallback.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Tracked requests",
+   "kind": "table",
+   "size": "128 sets x 4 entries x 86 bits plus 2 bits per set",
+   "index": "mix64(line) modulo 128",
+   "fields": [
+    "line (58b)",
+    "slot and generation",
+    "state and valid"
+   ],
+   "update": [
+    "every load: track both levels; first invalid else rotating hand",
+    "load miss: mark pending request raced",
+    "fill: clear demand or raced record; otherwise mark unused"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stream",
+   "kind": "table",
+   "size": "256 entries x 243 bits",
+   "index": "PC modulo 256",
+   "fields": [
+    "PC, last, generation, valid",
+    "two deltas, stride, confidence",
+    "feedback and degree"
+   ],
+   "update": [
+    "every load: train on nonzero deltas within signed magnitude limit",
+    "first use of prefetched line: add one to matching owner feedback",
+    "eviction: subtract one for unused tracked prefetch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Delta contexts",
+   "kind": "table",
+   "size": "512 entries x 67 bits",
+   "index": "mix64(hash32(PC,older,newer)) modulo 512",
+   "fields": [
+    "key (32b)",
+    "next delta (32b)",
+    "confidence and valid (3b)"
+   ],
+   "update": [
+    "every load: train complete context; decrement mismatches above one, otherwise replace"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "select correlation at confidence 2 unless stride is stronger; correlation wins ties",
+  "otherwise use stride at confidence 2 or higher; require 3 for subsequent correlations",
+  "skip tracked targets; stop on missing prediction, page exit, degree limit or refusal",
+  "depths 1 and 2 target L1D, depths 3 and 4 target L2"
+ ],
+ "throttle": "Feedback reaching minus three lowers degree by one, minimum one.",
+ "degree": "2 to L1D, 2 to L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "PC(last,a,b,s,c,D,F,gen), context C, tracker T and rotating hands",
+  "operate": [
+   "r <- lookup(T,line) // feedback requires matching generation",
+   "if r and useful then feedback(r,1), r.state <- 4",
+   "else if r.state == 1 and miss then r.state <- 3",
+   "else if hit and r.state != 4 then invalidate r",
+   "if PC miss then reset with last line,D set to 2,next nonzero gen, return",
+   "d <- line - last, last <- line, return if d == 0",
+   "if abs(d) > 2147483647 then clear a,b,s,c and return",
+   "if a and b then train C[ip,a,b] on d // match increments to 3",
+   "on key miss install at 1, on mismatch decrement above 1 else replace at 1",
+   "c <- min(3,c + 1) if d == s else 1, s <- d, a,b <- b,d",
+   "q <- C[ip,a,b] confidence if a and matching key else 0",
+   "chain <- q >= max(2,c), x <- line, u,v <- a,b",
+   "for i in 1..D do",
+   "  if chain then step <- C[ip,u,v] requiring confidence min(3,i + 1)",
+   "  else step <- s requiring c >= 2",
+   "  stop if unavailable or off page, advance x,u,v, skip tracked x",
+   "  if i <= 2 then ok <- prefetch(x, L1) else ok <- prefetch(x, L2)",
+   "  if not ok then return else track x in state 1 and advance hand past slot"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  if tracked victim state == 2 then feedback(victim,-1)",
+   "  invalidate victim record",
+   "if prefetch_fill and tracked state != 3 then set matching state to 2",
+   "else invalidate matching record",
+   "feedback(r,b) adds b to matching owner F",
+   "if F >= 4 then D <- min(4,D + 1), F <- F - 4",
+   "if F <= -3 then D <- max(1,D - 1), F <- F + 3"
+  ]
+ },
+ "storage_bits": 140800,
+ "storage_note": "64-bit PC, 58-bit line, 32-bit deltas, 3-bit feedback and degree, 16-bit generation, 8-bit owner and packed flags.",
+ "inert": [
+  "Residual feedback ranges from -2 through 3 after degree adjustment, so the final clamp to -7 through 7 never changes it."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

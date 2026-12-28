@@ -1,0 +1,144 @@
+{
+ "id": "F079",
+ "title": "PC offset catalogue with set routing",
+ "family": "spatial footprint",
+ "summary": "Each PC tracks eight observed offsets and their request outcomes across pages. The catalogue generates up to two same-page targets ranked by observations, usefulness and waste. Pressure in the current load's set chooses L1D or L2, not the target offsets.",
+ "novel_element": "The pressure term includes later demands for lines displaced by prefetch fills. This term uses the trigger set rather than the candidate set.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result",
+  "hit/miss"
+ ],
+ "structures": [
+  {
+   "name": "Set statistics",
+   "kind": "table",
+   "size": "64 sets x 32 bits plus 256 displaced entries x 65 bits",
+   "index": "line modulo 64; hash of displaced line",
+   "fields": [
+    "misses and useful",
+    "waste and returns",
+    "displaced line, set, valid"
+   ],
+   "update": [
+    "load miss: increment misses in trigger set",
+    "prefetch fill: remember nonzero victim for one later demand return",
+    "every 512 loads: halve counters"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC catalogue",
+   "kind": "table",
+   "size": "192 entries x 369 bits",
+   "index": "PC modulo 192",
+   "fields": [
+    "PC and valid",
+    "eight offsets",
+    "observed, issued, useful, bad"
+   ],
+   "update": [
+    "every load: observe offset and count accepted L1D requests",
+    "first use of prefetched line: credit saved catalogue slot",
+    "every 512 loads: halve all counts"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Residency",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 59 bits",
+   "index": "set and way",
+   "fields": [
+    "line plus one"
+   ],
+   "update": [
+    "fill: overwrite slot with incoming line plus one"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Event tracker",
+   "kind": "table",
+   "size": "512 entries x 104 bits plus 32-bit clock and 9-bit phase",
+   "index": "folded line modulo 512",
+   "fields": [
+    "line and stamp",
+    "PC and catalogue indices",
+    "state"
+   ],
+   "update": [
+    "every load: track both levels; pending expires above age 256",
+    "prefetch fill: mark matching event filled, else create ownerless event",
+    "eviction: charge unused filled event, clear filled or used event"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "observe load offset, then score different offsets seen at least twice by this PC",
+  "skip resident, tracked and waste-filtered lines; take first maximum nonnegative score",
+  "compare capped confidence to trigger-set pressure plus 5 to choose L1D versus L2",
+  "repeat after acceptance; stop on refusal"
+ ],
+ "throttle": "Skip after four L1D issues if bad count reaches byte-wrapped useful plus three.",
+ "degree": "up to 2 lines, L1D or L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "PC catalogue O,I,U,B; set M,W,R; tracker E; shadow A; displaced V; clock t",
+  "operate": [
+   "t++, halve set and catalogue counters every 512 loads before updates",
+   "all increments saturate at 255, increment M[set] on miss",
+   "if useful then increment set useful and mark filled E[line] used, credit U",
+   "if V matches line then increment R[saved_set] and invalidate match",
+   "p <- PC[ip mod 192], clear and retag on miss",
+   "choose matching positive O else first zero else clear first minimum O",
+   "store offset and increment O, P <- M[set] div 4 + 3 * W[set] + 4 * R[set]",
+   "for two rounds do",
+   "  consider O >= 2 and noncurrent offsets absent from A and E",
+   "  expire matching pending E above age 256, exclude I >= 4 and B >= uint8(U+3)",
+   "  y <- 12 * U div (I + 1) if I else 4",
+   "  select first maximum 3 * O + y - 2 * B above -1, return if none",
+   "  x <- page_base + chosen offset",
+   "  L <- max(1,min(30,3 * O) + y - min(8,2 * B)) >= P + 5",
+   "  if L then ok <- prefetch(x, L1) else ok <- prefetch(x, L2)",
+   "  if not ok then return",
+   "  overwrite E[x] with pending line,t,PC slot,catalogue slot",
+   "  if L then I++"
+  ],
+  "fill": [
+   "A[set,way] <- line + 1",
+   "if prefetch_fill then",
+   "  mark matching E[line] filled or install ownerless filled event at t",
+   "  if evicted_addr != 0 then V[victim] <- victim line and set",
+   "if evicted_addr != 0 and matching victim event then",
+   "  if filled then increment W[set] and B for recorded slot if owned",
+   "  if filled or used then invalidate victim event"
+  ]
+ },
+ "storage_bits": 188137,
+ "storage_note": "58-bit lines, 59-bit encoded residents, 8-bit PC and 4-bit catalogue fields with sentinels, packed counters and clocks.",
+ "inert": [
+  "Set useful counts are incremented and halved but never influence pressure or scoring. The observed slot return value is ignored.",
+  "Clearing the old resident before overwriting it has no effect. Filled event ages are written but only pending ages affect expiration.",
+  "The confidence floor of one cannot alter placement because the minimum L1D threshold is five. Only nine phase bits affect decay.",
+  "The API supplies valid set and way indices for shadow writes."
+ ],
+ "bugs": [
+  "Events retain slot indices without checking PC or offset identity. Reassignment can credit or penalize a different catalogue entry.",
+  "Reusing an entry whose observation count decayed to zero changes the offset without clearing its outcome counters.",
+  "Casting useful plus three to a byte wraps the bad-count threshold for useful counts of 253 through 255."
+ ],
+ "confidence": "high"
+}

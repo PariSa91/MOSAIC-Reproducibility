@@ -1,0 +1,138 @@
+{
+ "id": "F061",
+ "title": "Fill-count returns before stride fallback",
+ "family": "hybrid/classifier",
+ "summary": "Per-line records measure fills in the same set between eviction and demand return. A rotating scan requests the eligible evicted line with the fewest fills remaining, using late misses and useful hits to adjust lead. Only when no return wins can a repeated PC stride issue up to three requests.",
+ "novel_element": "A scan compares predicted remaining fills across the demand set and 24 rotating set positions. Refusals impose a global delay and a separate retry deadline for return candidates.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Return records",
+   "kind": "table",
+   "size": "64 x 16 x 188 bits",
+   "index": "line mod 64, exact line",
+   "fields": [
+    "line, flags, timestamps",
+    "interval, lead",
+    "confidence, trust"
+   ],
+   "update": [
+    "eviction: record fill count and penalize unused prefetch",
+    "every load: train returning line, increase lead on outstanding miss",
+    "first use of prefetched line: raise trust, shorten lead above ten"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Set clocks",
+   "kind": "table",
+   "size": "64 x 32 bits",
+   "index": "fill set",
+   "fields": [
+    "fill count"
+   ],
+   "update": [
+    "fill: increment before recording eviction"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride",
+   "kind": "table",
+   "size": "256 x 140 bits",
+   "index": "hash(PC) mod 256",
+   "fields": [
+    "PC, valid",
+    "last line, stride"
+   ],
+   "update": [
+    "every load: update last line and retain nonzero strides within 32768"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Scan and retry",
+   "kind": "global",
+   "size": "75 bits",
+   "index": null,
+   "fields": [
+    "cursor (6b)",
+    "clock and deadline (32b each)",
+    "backoff (5b)"
+   ],
+   "update": [
+    "every load: advance cursor by eight, double delay on refusal",
+    "first use of prefetched line: reduce delay toward one"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "scan accessed set then 24 consecutive rotating sets, skipping the accessed set if repeated",
+  "require evicted, retry-ready, not outstanding, confidence and trust at least two",
+  "choose first minimum positive remaining fills within lead and request that exact line",
+  "otherwise try three same-page multiples of a repeated PC stride, skipping resident or pending lines"
+ ],
+ "throttle": "Refusal delays all issues by 2 to 16 loads and return retries by eight.",
+ "degree": "Up to 3 lines, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "R[64][16], fills[64], PC[256], tick, cursor, retry, B initially 1, lead 24",
+  "operate": [
+   "tick++, x <- addr >> 6, touch matching record",
+   "if evicted then clear eviction, a <- clamp(fills[s] - saved,1,65535)",
+   "  if I == 0 then I <- a, C <- 1, T <- max(1,T)",
+   "  else if abs(a-I) <= max(2,floor(I/3)) then",
+   "    C <- min(7,C+1), T <- min(7,T+2), I <- floor((3*I+a+2)/4)",
+   "  else decrement C,T to zero, I <- floor((I+3*a+2)/4)",
+   "if outstanding miss then lead <- min(64,lead+8)",
+   "if useful record then clear prefetch, raise T to 7 by 1, reduce lead if >10",
+   "on tracked useful reduce B to 1 by 1, on tracked hit clear pending, mark live",
+   "train PC on 0 < abs(delta) <= 32768, always update last line",
+   "scan s then cursor..cursor+23 mod 64, cursor <- (cursor+8) mod 64",
+   "pick first eligible minimum I-elapsed in 1..lead with C,T >= 2",
+   "if global retry not due then return",
+   "try winner alone else up to 3 same-page repeated strides, skip live or busy",
+   "for each target y do",
+   "  if prefetch(y, L1) then mark pending, retry <- tick, B <- max(1,B-1)",
+   "  else B <- min(16,2*B), retry <- tick+B, set winner retry tick+8, stop"
+  ],
+  "fill": [
+   "fills[set]++",
+   "if evicted_addr != 0 then",
+   "  get record for evicted_addr >> 6, stamp tick and fills[set]",
+   "  if prefetched then T <- max(0,T-2), C <- max(0,C-1), lead <- max(8,lead-4)",
+   "  mark evicted, clear live, pending and prefetch",
+   "install incoming live at tick, reset flags except valid and fill status",
+   "allocate free else minimum 12*C+4*T+12*evicted+10*busy+4*live+prefetched",
+   "break replacement ties by longest time since touch"
+  ]
+ },
+ "storage_bits": 230475,
+ "storage_note": "58-bit lines, 17-bit stride, five flags, 7-bit lead, 32-bit times, 6-bit cursor and 5-bit backoff.",
+ "inert": [
+  "The candidate set field is written but never read. The invalid replacement score is unreachable because allocation stops on an empty slot.",
+  "The second presence test cannot reject an already screened candidate. After a chosen return fails, global retry always prevents fallback.",
+  "An evicted record cannot also be resident. Confidence of two requires a nonzero interval. Valid fills always pass the set bounds check.",
+  "The low three cursor bits remain zero because each scan advances by eight."
+ ],
+ "bugs": [
+  "Signed deadline checks treat zero or stale deadlines as future deadlines once the unsigned demand-clock difference reaches 2^31."
+ ],
+ "confidence": "high"
+}

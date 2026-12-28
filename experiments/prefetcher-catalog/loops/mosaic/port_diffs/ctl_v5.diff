@@ -1,0 +1,410 @@
+--- ../ctl_v5.py	2026-12-27 00:40:13.783835364 +0000
++++ ctl_pf_v4.py	2026-12-27 20:34:39.928934471 +0000
+@@ -1,251 +1,191 @@
+-"""V5: frozen V4 (v4_h) thought graph and program database over the V5 base library (ctl_v5base.py: demand objective, demand-victim inertness, G-LRU guard)."""
+-import hashlib, json, os, re, sys, random, fcntl, subprocess, glob
+-import ctl_v5base as V
++"""MOSAIC V4 (method v4, metric covgain) and V8 (method v8, metric gain) for L1D prefetchers: ctl_v4.py / ctl_v5.py thought graph and
++quality-diversity database over pfbase.py. V8 = V4 with the V5 changes mapped to the prefetch task (PORT_NOTES.md).
++   python3 ctl_pf_v4.py propose <v4|v8> <rep> | submit <m> <rep> <it> <j> | memory <m> <rep> <mem.json> | select <m> <rep>"""
++import hashlib, json, os, re, sys, random, fcntl, subprocess
++import pfbase as V
+ from pathlib import Path
+ 
+-def dump(path,obj):
+-    tmp=str(path)+".tmp"
+-    with open(tmp,"w") as f: json.dump(obj,f)
+-    os.replace(tmp,path)
++def dump(path, obj):
++    tmp = str(path) + ".tmp"
++    with open(tmp, "w") as f: json.dump(obj, f)
++    os.replace(tmp, path)
++
++# Nearest prior named by the reviewer, normalized to its entry in the 24-entry prior list of reviewer_pf.json (aliases grouped).
++# Specific names first, generic ones (delta correlation, stream, stride, next-line) last.
++FAM = [("stms", r"\bstms\b|sampled temporal"), ("sms", r"\bsms\b|spatial memory streaming"), ("isb", r"\bisb\b|irregular stream"),
++       ("ipcp", r"\bipcp\b|instruction pointer classifier"), ("vldp", r"\bvldp\b|variable.length delta"),
++       ("spp", r"\bspp\b|signature path|\bppf\b|perceptron"), ("bop", r"\bbop\b|best.offset"), ("mlop", r"\bmlop\b|multi.lookahead"),
++       ("berti", r"berti"), ("pythia", r"pythia"), ("bingo", r"bingo"), ("dspatch", r"dspatch"), ("domino", r"domino"),
++       ("triage", r"triage|triangel"), ("ampm", r"\bampm\b|access.map"), ("sandbox", r"sandbox"), ("imp", r"\bimp\b|indirect memory"),
++       ("cdp", r"content.directed|\bcdp\b"), ("markov", r"markov"), ("fdp", r"\bfdp\b|feedback.directed"),
++       ("ghb", r"\bghb\b|global history buffer|delta correlation|\bg/dc\b|\bpc/dc\b"), ("stream", r"stream"),
++       ("stride", r"stride|reference prediction|\brpt\b"), ("nextline", r"next.?line|sequential|tagged")]
+ 
+ def family(rv):
+-    # Collapse common names of the *same* reviewer entry; do not merge SHiP and SHiP++.
+-    n=rv["nearest_prior"].casefold().strip()
+-    for k,pattern in [
+-        ("ship++",r"ship\s*(\+\+|pp|plus)"),("ship",r"\bship\b|signature.based hit"),
+-        ("rrip",r"rrip|re.reference interval"),("dip",r"\b(dip|lip|bip)\b"),
+-        ("sdbp",r"sdbp|sampling dead block"),("eaf",r"\beaf\b|evicted.address"),
+-        ("pdp",r"\bpdp\b|protecting distance"),("mpppb",r"perceptron|mpppb"),
+-        ("rlr",r"\brlr\b|reinforcement"),("care",r"\bcare\b|concurrency.aware"),
+-        *((k,k) for k in ["hawkeye","eva","leeway","harmony","glider","mockingjay","chrome","lru"])]:
+-        if re.search(pattern,n): return k
++    n = rv["nearest_prior"].casefold().strip()
++    for k, pattern in FAM:
++        if re.search(pattern, n): return k
+     return n or "unknown"
+ 
+ def cell(a):
+-    return "none" if float(a["rv"]["overlap_nearest"])<=V.OVL_MAX else family(a["rv"])
++    return "none" if float(a["rv"]["overlap_nearest"]) <= V.OVL_MAX else family(a["rv"])
+ 
+ def elites(s):
+-    grid={}
++    grid = {}
+     for a in s["archive"]:
+-        k=cell(a)
+-        if k not in grid or a["fit"]>grid[k]["fit"]: grid[k]=a
+-    return sorted(grid.values(),key=lambda a:-a["fit"])
++        k = cell(a)
++        if k not in grid or a["fit"] > grid[k]["fit"]: grid[k] = a
++    return sorted(grid.values(), key=lambda a: -a["fit"])
+ 
+ def schedule(it):
+-    if V.SUFFIX=="pilot": return ["Generate","Generate","Aggregate","RefineBest"][it]
+-    return "Generate" if it<5 else ["RefineBest","Aggregate","RefineOther","Generate"][(it-5)%4]
++    return "Generate" if it < 5 else ["RefineBest", "Aggregate", "RefineOther", "Generate"][(it - 5) % 4]
+ 
+-QUESTIONS=[
+-    "What measurable evidence can separate profitable long-term demand residents from one-use traffic? Recover the demand-hit advantage seen in the SHiP++ verifier reference without merely relearning its PC reuse rule.",
+-    "What changes when a line is written back? Can a transition in a line's ownership or request lifecycle reveal whether its slot can now earn more hits elsewhere?",
+-    "What recurring contexts shared across many sets can generalize which lines will earn additional demand hits? Keep enough independent observations to avoid relying on rare coincidences.",
+-    "How could delayed evidence reveal the opportunity cost of retaining or discarding a line? Infer which class of decisions would have earned more total hits.",
+-    "What should adapt when the workload changes? Infer the local cost of protecting one class of residents at the expense of another, rather than selecting between entire policies."
++QUESTIONS = [
++    "What does the fill latency of earlier prefetches say about how far ahead to go? Turn the observed arrival time of prefetched lines into the decision of how far ahead to prefetch, without merely relearning a per-PC stride.",
++    "What happens to a prefetched line after its first use? Can the moment a prefetched line is first used, or evicted unused, reveal which lines to fetch next or which requests to stop?",
++    "What recurring contexts shared across many PCs or pages can generalize which lines will be needed next? Keep enough independent observations to avoid relying on rare coincidences.",
++    "What cost does a useless prefetch impose on later demand misses? Use delayed evidence to infer which class of prefetch decisions removed more misses than it delayed or displaced.",
++    "What should adapt when the workload changes phase? Infer the local cost of prefetching for one class of loads at the expense of another, rather than selecting between entire prefetchers."
+ ]
+ 
+ def choose(c):
+-    s=c.s; it=s["it"]; E=elites(s)
+-    rng=random.Random(f"{c.dir}:{it}")
+-    op=schedule(it); source="scheduled"; parents=[]
+-    if op!="Generate" and not E: source="empty-grid";op="Generate"
+-    if op=="Aggregate":
+-        if len({family(a["rv"]) for a in E})>=2:
+-            a=rng.choice(E);parents=[a,rng.choice([b for b in E if family(b["rv"])!=family(a["rv"])])]
++    s = c.s; it = s["it"]; E = elites(s)
++    rng = random.Random(f"{c.dir}:{it}")
++    op = schedule(it); source = "scheduled"; parents = []
++    if op != "Generate" and not E: source = "empty-grid"; op = "Generate"
++    if op == "Aggregate":
++        if len({family(a["rv"]) for a in E}) >= 2:
++            a = rng.choice(E); parents = [a, rng.choice([b for b in E if family(b["rv"]) != family(a["rv"])])]
+         else:
+-            # All low-overlap mechanisms have a single 'none' cell. Only here
+-            # expose a second history node to preserve an actual merge.
+-            other={}
++            other = {}
+             for a in s["archive"]:
+-                k=family(a["rv"])
+-                if k!=family(E[0]["rv"]) and (k not in other or a["fit"]>other[k]["fit"]): other[k]=a
++                k = family(a["rv"])
++                if k != family(E[0]["rv"]) and (k not in other or a["fit"] > other[k]["fit"]): other[k] = a
+             if other:
+-                parents=[rng.choice(E),rng.choice(list(other.values()))];source="one-family-distinct-nearest-history"
+-            else: op="Generate";source="no-distinct-family"
++                parents = [rng.choice(E), rng.choice(list(other.values()))]; source = "one-family-distinct-nearest-history"
++            else: op = "Generate"; source = "no-distinct-family"
+     elif op.startswith("Refine"):
+-        if op=="RefineOther" and len(E)<2: source="sole-cell"
+-        parents=[rng.choice(E[1:]) if op=="RefineOther" and len(E)>1 else E[0]]
+-        op="Refine"
+-    return dict(scheduled=schedule(it),kind=op,source=source,parents=[a["it"] for a in parents],
+-                families=[family(a["rv"]) for a in parents],parent_cells=[cell(a) for a in parents],
+-                examples=[a["it"] for a in E[:2]],grid_before={cell(a):a["it"] for a in E})
+-
+-DEMAND_NOTE=("V5 OBJECTIVE (overrides any statement above about total or writeback hits): the score counts DEMAND hits only, i.e. LLC hits on LOAD and RFO accesses, "
+-    "because the core stalls on demand misses and not on writebacks. Writeback hits do not count, and a writeback miss costs nothing. Evicting a line that will next be touched "
+-    "only by a writeback is free; a line that will next be touched by a load or RFO is the one worth keeping. The reference to beat on the training stream is SHiP++'s demand gain "
+-    "listed in the verifier facts.")
++        if op == "RefineOther" and len(E) < 2: source = "sole-cell"
++        parents = [rng.choice(E[1:]) if op == "RefineOther" and len(E) > 1 else E[0]]
++        op = "Refine"
++    return dict(scheduled=schedule(it), kind=op, source=source, parents=[a["it"] for a in parents],
++                families=[family(a["rv"]) for a in parents], parent_cells=[cell(a) for a in parents],
++                examples=[a["it"] for a in E[:2]], grid_before={cell(a): a["it"] for a in E})
++
++# V8 only (mapped from the V5 DEMAND_NOTE: demand/writeback distinction -> gain/covgain distinction).
++IPC_NOTE = ("V8 OBJECTIVE (overrides any statement above about coverage): the score counts model IPC over IP-stride only, because the core stalls on the "
++            "misses that are not removed in time. Coverage, accuracy and lateness do not count by themselves: a prefetch that removes a miss but arrives late, "
++            "evicts a useful line or delays a demand miss at memory can lower IPC, and a missed prefetch for a load off the critical path costs little. "
++            "The reference to beat is IP-stride, listed in the verifier facts.")
+ 
+ def tried(c):
+-    return "\n".join(c.s.get("history",[])) or "(none yet)"
++    return "\n".join(c.s.get("history", [])) or "(none yet)"
+ 
+ def propose(c):
+-    s=c.s;it=s["it"]
+-    if s.get("memreq"): return dict(action="memory",it=it-1,text=s["memreq"])
+-    if it>=V.ITERS: return dict(action="done")
++    s = c.s; it = s["it"]
++    if s.get("memreq"): return dict(action="memory", it=it - 1, text=s["memreq"])
++    if it >= V.ITERS: return dict(action="done")
+     if not s["pend"]:
+-        edge=choose(c); op=edge["kind"]
+-        body=[V.CONTRACT,V.exemplar(),V.GOAL.replace("GOAL: maximize","GOAL: maximize the robust version of"),V.facts(V.refs()),
+-              V.mem_block(s["mem"]),V.novelty(s["mem"])]
+-        body.append("Interface check: paddr and BLOCK.full_addr are byte addresses. In replay BLOCK.address and BLOCK.tag already equal the full line address (paddr >> 6), NOT a tag with set bits removed. Set = (paddr >> 6) & 2047. Contiguous lines from one 4 KiB page therefore map to different sets. Check that a signal can separate the 16 ways, that its evidence survives until a decision, and that integer scaling cannot flatten all scores to zero. A novel signal that rarely fires is not useful.")
++        edge = choose(c); op = edge["kind"]
++        body = [V.CONTRACT, V.exemplar(), V.GOAL.replace("GOAL: maximize", "GOAL: maximize the robust version of"), V.facts(V.refs()),
++                V.mem_block(s["mem"]), V.novelty(s["mem"])]
++        body.append("Interface check: addr is a physical byte address; the line address is addr >> 6 and the L1D set is (addr >> 6) & 63. pf_operate sees only loads that reach the L1D; pf_fill sees every fill, demand or prefetch, load or store. A request for a line that is already in the L1D or on its way is accepted but fetches nothing. Check that a signal fires on most loads, that its evidence survives until a decision, and that integer scaling cannot flatten all scores to zero. A novel signal that rarely fires is not useful.")
+         body.append("BEST-SHOT ELITES: best fitness per distinct reviewer cell. These are measured observations, not instructions to copy. Negative gains are losses.")
+         for i in edge["examples"]:
+-            a=c.get(i)
+-            label=f"Elite {i} / cell {cell(a)}, fitness {a['fit']:.3f}"
+-            if i in edge["parents"]: body.append(label+" (shown as parent below)");continue
+-            body.append(V.show_v3(a,label)+"\n"+V.review_note(a))
+-        for n,i in enumerate(edge["parents"]):
+-            a=c.get(i); label=f"PARENT {'AB'[n]} #{i} / cell {cell(a)}, fitness {a['fit']:.3f}"
+-            body.append(V.show_v3(a,label)+"\n"+V.review_note(a))
+-        body.append("Design for net extra hits. LRU already hits nearly every writeback: the opportunity is EXTRA DEMAND HITS while retaining those writeback hits. Think separately about the short time a line may still be dirty above the LLC and its long-term value AFTER a writeback. Do not assume RFO is the only source of future writebacks. Infer which lines deserve scarce long-term residency from repeated, observable evidence; don't merely protect recent lines. Make the new mechanism choose among multiple plausible victims on most misses. Avoid repeated ties on a single way. Use at least one meaningful adjustable behavioral parameter (a literal integer #define or static const on its own line; safe at half and double the value, not an array size, mask or geometry). Keep all indices safe. Avoid overfitting to absolute addresses, names or instruction counts.")
+-        body.append(DEMAND_NOTE)
+-        if op=="Generate":
+-            body.append("GENERATE: discover an untried mechanism family distinct from every built mechanism. Start with a specific regularity suggested by the verifier diagnostics; derive an online signal, update rule and eviction rule. Target frequent, not exceptional, decisions. Seek an empty cell without sacrificing performance or novelty.")
+-            edge["question"]=s.get("generated",0)%len(QUESTIONS)
+-            body.append("BRANCH QUESTION: "+QUESTIONS[edge["question"]])
+-        elif op=="Refine":
+-            body.append("REFINE ONLY PARENT A. Diagnose the bottleneck from its phase gains, gap captured, divergence and demand/writeback tradeoff. Improve the mechanism without losing its useful signal or hiding it behind a fallback. Return exact SEARCH/REPLACE edits against the unguarded PARENT A code instead of a complete file for this step.")
++            a = c.get(i)
++            label = f"Elite {i} / cell {cell(a)}, fitness {a['fit']:.3f}"
++            if i in edge["parents"]: body.append(label + " (shown as parent below)"); continue
++            body.append(V.show_v3(a, label) + "\n" + V.review_note(a))
++        for n, i in enumerate(edge["parents"]):
++            a = c.get(i); label = f"PARENT {'AB'[n]} #{i} / cell {cell(a)}, fitness {a['fit']:.3f}"
++            body.append(V.show_v3(a, label) + "\n" + V.review_note(a))
++        body.append("Design for net extra misses removed in time. IP-stride already covers regular per-PC strides: the opportunity is EXTRA TIMELY COVERAGE without useless fills that evict useful lines or delay demand misses at memory. Think separately about how far ahead a prefetch must be issued to arrive in time and whether the line will be used at all. Infer which lines deserve a prefetch from repeated, observable evidence; don't merely prefetch the next lines. Make the new mechanism decide on most loads. Avoid issuing the same few requests over and over. Use at least one meaningful adjustable behavioral parameter (a literal integer #define or static const on its own line; safe at half and double the value, not an array size, mask or geometry). Keep all indices safe. Avoid overfitting to absolute addresses, names or instruction counts.")
++        if c.m == "v8": body.append(IPC_NOTE)
++        if op == "Generate":
++            body.append("GENERATE: discover an untried mechanism family distinct from every built mechanism. Start with a specific regularity suggested by the verifier diagnostics; derive an online signal, update rule and prefetch rule. Target frequent, not exceptional, decisions. Seek an empty cell without sacrificing performance or novelty.")
++            edge["question"] = s.get("generated", 0) % len(QUESTIONS)
++            body.append("BRANCH QUESTION: " + QUESTIONS[edge["question"]])
++        elif op == "Refine":
++            body.append("REFINE ONLY PARENT A. Diagnose the bottleneck from its phase gains, coverage, accuracy, lateness, useless fills and refused requests. Improve the mechanism without losing its useful signal or hiding it behind a throttle. Return exact SEARCH/REPLACE edits against the PARENT A code instead of a complete file for this step.")
+         else:
+-            body.append("AGGREGATE: make ONE mechanism with an identifiable contribution from BOTH parents' signals. Derive a joint decision, not a switch. Use the strengths and weaknesses in each parent's verifier diagnostics; correct the phases and access types with losses. Keep both signals active on common decisions.")
+-        body.append(V.NGOAL.replace("mean demand hit rate gain","the robust demand hit rate score"))
+-        s["pend"]=dict(**edge,tries=0,text="\n\n".join(body));c.save()
+-    p=s["pend"]
+-    if p.get("repair"):return p["repair"]
+-    return dict(action="generate",it=it,kind=p["kind"],text=p["text"],tried=tried(c),
+-                parent_code=c.get(p["parents"][0])["code"] if p["kind"]=="Refine" else None)
+-
+-def replay(exe,first=False):
+-    rows=[]; errors=[]
+-    for path,skip in V.STREAMS:
+-        calls["stream_attempts"]+=1
+-        try:
+-            r=subprocess.run([exe,path,str(skip),str(V.KPH)],capture_output=True,text=True,errors="replace",timeout=90)
+-        except subprocess.TimeoutExpired:
+-            errors.append(path+": timeout");continue
+-        m=re.search(r"REPLAY (\d+) (\d+) (\d+) (\d+)",r.stdout)
+-        d=re.search(r"DIV (\d+) (\d+) (\d+)",r.stdout)
+-        ph=[list(map(int,x)) for x in re.findall(r"PHASE \d+ (\d+) (\d+) (\d+) (\d+)",r.stdout)]
+-        expected=os.path.getsize(path)//24-skip
+-        if first: expected=(expected+V.KPH-1)//V.KPH
+-        if r.returncode or not m or not d or len(ph)!=V.KPH or int(m[1])!=expected:
+-            errors.append(path+(": forbidden writeback bypass" if "WBBYPASS" in r.stdout else f": invalid replay (exit {r.returncode})"));continue
+-        rows.append(dict(path=path,skip=skip,c=list(map(int,m.groups())),ph=ph[:1] if first else ph,div=list(map(int,d.groups()))))
+-    calls["passes"].append(dict(first=first,exe=os.path.basename(exe),errors=errors,rows=rows if errors else None))
+-    return (None,"; ".join(errors)) if errors else (rows,"")
+-
+-def prefix(src,exe,R):
+-    r=subprocess.run(["g++","-O2","--std=c++11","-w","-I","inc","-o",exe,src,"v5/harness_v5_prefix.cc"],capture_output=True,text=True)
+-    if r.returncode:return None,r.stderr[:3000],None
+-    rows,err=replay(exe,True);os.remove(exe)
+-    if not rows:return None,err,None
+-    ref={k:[dict(x,c=x["ph"][0],ph=x["ph"][:1]) for x in R[k]] for k in ("lru","opt")}
+-    return V.score(rows,ref),"",rows
+-
+-def call_log(c,it):
+-    fs=glob.glob(f"{c.dir}/calls/{it:03d}_*.json")
+-    return [os.path.basename(x)[4:-5] for x in sorted(fs)]
+-
+-def refresh(c):
+-    path=Path(c.dir)/"log.jsonl"
+-    if not path.is_file():return
+-    records=[json.loads(line) for line in path.read_text().splitlines()]
+-    for r in records:
+-        if r["it"]<1000:
+-            r["llm_calls"]=call_log(c,r["it"]);r["n_llm"]=len(r["llm_calls"])
+-    tmp=path.with_suffix(".tmp")
+-    tmp.write_text("".join(json.dumps(r)+"\n" for r in records));os.replace(tmp,path)
+-
+-def submit(c,it,j):
+-    s=c.s;p=s["pend"]
+-    if it!=s["it"] or not p or j!=p["tries"]:return dict(action="stale")
+-    o=json.load(open(f"{c.dir}/gen{it}_{j}.json"));rv=o["rv"]
+-    code=re.sub(r"^\x60\x60\x60\w*\n|\n\x60\x60\x60\s*$","",o["code"].strip())
+-    stem=f"{c.dir}/code/{it:03d}";src=f"{stem}_{j}.cc";Path(src).write_text(code)
+-    tag=os.path.basename(c.dir)+f"_{it}";exe=f"/tmp/{tag}"
+-    R=V.refs();V.phases=replay
+-    sc,err,rows=prefix(src,exe,R)
+-    ok=bool(calls["passes"])
+-    if not ok and j<V.RMAX:
+-        p["tries"]+=1
+-        p["repair"]=dict(action="repair",it=it,tries=j+1,text=V.CONTRACT+"\n\nThe following code failed to compile. FIX COMPILATION ONLY. Do not redesign. Do not rename.\n\nCODE\n"+code+"\n\nCOMPILER DIAGNOSTIC\n"+err)
+-        dump(f"{c.dir}/diagnostic{it}_{j}.json",p["repair"]);c.save();return dict(action="repair")
+-    inert=bool(sc and sc["inert"])
+-    raw=g=gsrc=None;nev=0
++            body.append("AGGREGATE: make ONE mechanism with an identifiable contribution from BOTH parents' signals. Derive a joint decision, not a switch. Use the strengths and weaknesses in each parent's verifier diagnostics; correct the phases with losses. Keep both signals active on common decisions.")
++        body.append(V.ngoal())
++        s["pend"] = dict(**edge, tries=0, text="\n\n".join(body)); c.save()
++    p = s["pend"]
++    if p.get("repair"): return p["repair"]
++    return dict(action="generate", it=it, kind=p["kind"], text=p["text"], tried=tried(c),
++                parent_code=c.get(p["parents"][0])["code"] if p["kind"] == "Refine" else None)
++
++def submit(c, it, j):
++    s = c.s; p = s["pend"]
++    if it != s["it"] or not p or j != p["tries"]: return dict(action="stale")
++    o = json.load(open(f"{c.dir}/gen{it}_{j}.json")); rv = o["rv"]
++    code = re.sub(r"^\x60\x60\x60\w*\n|\n\x60\x60\x60\s*$", "", o["code"].strip())
++    stem = f"{c.dir}/code/{it:03d}"; src = f"{stem}_{j}.cc"; Path(src).write_text(code)
++    tag = os.path.basename(c.dir) + f"_{it}"; exe = f"/tmp/pf_{tag}_{os.getpid()}"
++    ok, err = V.build(src, exe); sc = rows = None
++    if ok:                                         # stage 1: phase 0 only
++        x, err = V.run(exe, first=True); os.remove(exe)
++        if x: sc = V.score(x, first=True); rows = x["tot"]
++    if not ok and j < V.RMAX:
++        p["tries"] += 1
++        p["repair"] = dict(action="repair", it=it, tries=j + 1, text=V.CONTRACT + "\n\nThe following code failed to compile. FIX COMPILATION ONLY. Do not redesign. Do not rename.\n\nCODE\n" + code + "\n\nCOMPILER DIAGNOSTIC\n" + err)
++        dump(f"{c.dir}/diagnostic{it}_{j}.json", p["repair"]); c.save(); return dict(action="repair")
++    inert = bool(sc and sc["inert"])
++    raw = None; nev = 0
+     if sc and not inert:
+-        raw,g,gok,err,nev=V.eval_code(code,tag)
+-        if gok:gsrc=f"{stem}_{j}_g.cc";Path(gsrc).write_text(V.guard_src(code))
+-    status="prefix_inert" if inert else "ok" if g else "guard_failed" if raw else "full_failed" if sc else "prefix_failed" if ok else "compile_failed"
+-    edge={k:v for k,v in p.items() if k not in ("text","repair")}
+-    rec=dict(it=it,**edge,compiled=ok,name=o["name"],desc=o["description"],sha=hashlib.sha256(code.encode()).hexdigest()[:12],
+-             src=src,gsrc=gsrc,status=status,stage1=sc,stage1_counts=rows,stage1_evals=int(ok),sim_evals=nev,tune_evals=0,
+-             reward=g and g["gain"],raw_reward=raw and raw["gain"],R_raw=raw and raw["R"],R_g=g and g["R"],raw=raw,g=g,
+-             error=err[:300] if err else None,rv_loop=rv,card=o.get("card"),edit=o.get("edit"),cell=cell({"rv":rv}),evaluation_trace=calls)
+-    for key,scored in [("",raw),("g_",g)]:
+-        for field in ["hr","load_hr"]:
+-            rec[key+field]=scored and sum(x[field] for x in scored["streams"])/len(scored["streams"])
+-    records=[rec]
++        raw, err, nev = V.eval_code(code, tag)
++    status = "prefix_inert" if inert else "ok" if raw else "full_failed" if sc else "prefix_failed" if ok else "compile_failed"
++    edge = {k: v for k, v in p.items() if k not in ("text", "repair")}
++    rec = dict(it=it, method=c.m, rep=c.rep, **edge, compiled=ok, inert=(inert or bool(raw and raw["inert"])) if (sc or raw) else None,
++               name=o["name"], desc=o["description"], sha=hashlib.sha256(code.encode()).hexdigest()[:12],
++               src=src, status=status, stage1=sc, stage1_counts=rows, stage1_evals=int(ok), sim_evals=nev, tune_evals=0,
++               metrics=raw and raw["metrics"], R=raw and raw["R"], raw=raw,
++               error=err[:300] if err else None, rv_loop=rv, card=o.get("card"), edit=o.get("edit"), cell=cell({"rv": rv}), evaluation_trace=V.calls)
++    records = [rec]
+     if raw:
+-        prev=max([a["raw"]["R"] for a in s["archive"]] or [-1e9])
+-        rec["fit"]=V.fitness_v3(raw,rv)
+-        a=dict(it=it,name=o["name"],desc=o["description"],code=code,fit=rec["fit"],rv=rv,raw=raw,g=g,src=src,gsrc=gsrc)
++        prev = max([a["raw"]["R"] for a in s["archive"]] or [-1e9])
++        rec["fit"] = V.fitness_v3(raw, rv)
++        a = dict(it=it, name=o["name"], desc=o["description"], code=code, fit=rec["fit"], rv=rv, raw=raw, src=src)
+         s["archive"].append(a)
+-        if raw["R"]>prev and not raw.get("inert"):
+-            tc,traw,tg,n,ch=V.tune(code,raw,tag);rec["tune_evals"]=n
++        if raw["R"] > prev and not raw.get("inert"):
++            tc, traw, n, ch = V.tune(code, raw, tag); rec["tune_evals"] = n
+             if tc and traw:
+-                ts=stem+"_t.cc";Path(ts).write_text(tc);gs=None
+-                if tg:gs=stem+"_t_g.cc";Path(gs).write_text(V.guard_src(tc))
+-                b=dict(it=1000+it,name=o["name"]+" (tuned)",desc=o["description"]+" Knobs tuned: "+", ".join(ch),code=tc,
+-                       fit=V.fitness_v3(traw,rv),rv=rv,raw=traw,g=tg,src=ts,gsrc=gs,tuned_from=it)
++                ts = stem + "_t.cc"; Path(ts).write_text(tc)
++                b = dict(it=1000 + it, name=o["name"] + " (tuned)", desc=o["description"] + " Knobs tuned: " + ", ".join(ch), code=tc,
++                         fit=V.fitness_v3(traw, rv), rv=rv, raw=traw, src=ts, tuned_from=it)
+                 s["archive"].append(b)
+-                records.append(dict(it=b["it"],kind="tuned",parents=[it],tuned_from=it,changes=ch,src=ts,gsrc=gs,compiled=True,
+-                                    name=b["name"],reward=tg and tg["gain"],raw_reward=traw["gain"],R_raw=traw["R"],R_g=tg and tg["R"],
+-                                    raw=traw,g=tg,fit=b["fit"],rv_loop=rv,cell=cell(b),n_llm=0,llm_calls=[]))
+-            elif tc:rec["tune_rescore_failed"]=True
+-    elif inert:rec["fit"]=V.fitness_v3(sc,rv)
+-    s.setdefault("history",[]).append(f"#{it} {status} {family(rv)}; novelty {rv['novelty']}, overlap {rv['overlap_nearest']}: {rv['mechanism'][:260]}")
+-    s["grid"]={cell(a):a["it"] for a in elites(s)};rec["grid_after"]=s["grid"]
++                records.append(dict(it=b["it"], method=c.m, rep=c.rep, kind="tuned", parents=[it], tuned_from=it, changes=ch, src=ts, compiled=True,
++                                    inert=traw["inert"], name=b["name"], desc=b["desc"], tries=0, sha=hashlib.sha256(tc.encode()).hexdigest()[:12], metrics=traw["metrics"], R=traw["R"], raw=traw, fit=b["fit"], rv_loop=rv,
++                                    cell=cell(b), n_llm=0, calls=[], error=None))
++            elif tc: rec["tune_rescore_failed"] = True
++    elif inert: rec["fit"] = V.fitness_v3(sc, rv)
++    s.setdefault("history", []).append(f"#{it} {status} {family(rv)}; novelty {rv['novelty']}, overlap {rv['overlap_nearest']}: {rv['mechanism'][:260]}")
++    s["grid"] = {cell(a): a["it"] for a in elites(s)}; rec["grid_after"] = s["grid"]
+     if raw or inert:
+-        parents="\n".join(V.diag(c.get(i)["raw"],f"Parent {i}") for i in p["parents"])
+-        result=V.diag(raw) if raw else V.diag(sc,"FIRST PHASE ONLY, INERT: no full evaluation")
+-        tune_note=("Knobs tuned: "+str(records[-1]["changes"])+" robust score "+str(records[-1]["R_raw"])) if len(records)>1 else ""
+-        s["memreq"]="\n\n".join(["A new cache policy was simulated.",parents,f"CHILD {o['name']}: {o['description']}",result,tune_note,V.mem_block(s["mem"]),
+-                           V.review_note(dict(name=o["name"],rv=rv)),"Record lessons about which mechanisms lose or win hits in which phases, demand versus writeback hits, which ideas reviewers already know and which directions are still open."])
+-    s["it"]+=1;s["pend"]=None
+-    if p["kind"]=="Generate":s["generated"]=s.get("generated",0)+1
+-    with open(c.dir+"/log.jsonl","a") as f:
+-        for r in records:f.write(json.dumps(r)+"\n")
+-    c.save();refresh(c)
+-    return dict(action="submitted",it=it,status=status,R_raw=rec["R_raw"],R_g=rec["R_g"],tuning=rec["tune_evals"])
+-
+-def deploy_files(c,out):
+-    """V5: three deployment files of the selected policy: raw (src), G-LRU (_gl.cc, identical to gsrc) and G-SHiP (_gs.cc).
+-       G-SHiP is replayed once on the training streams (extra replay, counted); it never influences selection."""
+-    code=Path(out["src"]).read_text();stem=out["src"][:-3]
+-    gl=stem+"_gl.cc";gs=stem+"_gs.cc";Path(gl).write_text(V.guard_src(code,"gl"));Path(gs).write_text(V.guard_src(code,"gs"))
+-    R=V.refs();res=dict(deploy_raw=out["src"],deploy_gl=gl,deploy_gs=gs,select_extra_replays=0)
+-    for k,f in (("gs",gs),):
+-        e=f"/tmp/{os.path.basename(c.dir)}_sel_{k}";ok,err=V.build_v3(f,e);res["select_extra_replays"]+=1
+-        rows,err=replay(e) if ok else (None,err)
+-        if ok and os.path.exists(e):os.remove(e)
+-        res[k]=V.score(rows,R) if rows else dict(error=err[:300])
+-    a=next(x for x in c.s["archive"] if x["it"]==out["it"]);res["raw"]=a["raw"];res["gl"]=a["g"]
+-    return res
+-
+-calls=dict(passes=[],stream_attempts=0)
+-if __name__=="__main__":
+-    action,method,rep,*args=sys.argv[1:];assert method=="v5_h"
+-    d=f"runs/{method}_r{rep}_{V.SUFFIX}"
+-    os.makedirs(d+"/calls",exist_ok=True)
+-    with open(d+"/run.lock","a") as lock:
+-        fcntl.flock(lock,fcntl.LOCK_EX)
+-        c=V.Chain(method,rep)
+-        if action=="propose":out=propose(c)
+-        elif action=="submit":out=submit(c,*map(int,args))
+-        elif action=="memory":out=V.memory(c,args[0]);refresh(c)
+-        elif action=="select":
+-            assert c.s["it"]==V.ITERS and not c.s.get("memreq")
+-            refresh(c)
+-            if any(a.get("g") for a in c.s["archive"]):out=V.select_v3(c);out.update(deploy_files(c,out));dump(c.dir+"/selected.json",out)
+-            else:
+-                out=dict(chain=c.dir,error="no fully evaluated guarded policy",src=None,gsrc=None)
+-                dump(c.dir+"/selected.json",out)
+-        else:raise ValueError(action)
++        parents = "\n".join(V.diag(c.get(i)["raw"], f"Parent {i}") for i in p["parents"])
++        result = V.diag(raw) if raw else V.diag(sc, "FIRST PHASE ONLY, INERT: no full evaluation")
++        tune_note = ("Knobs tuned: " + str(records[-1]["changes"]) + " robust score " + str(records[-1]["R"])) if len(records) > 1 else ""
++        s["memreq"] = "\n\n".join(["A new prefetcher was simulated.", parents, f"CHILD {o['name']}: {o['description']}", result, tune_note, V.mem_block(s["mem"]),
++                                   V.review_note(dict(name=o["name"], rv=rv)), "Record lessons about which mechanisms gain or lose in which phases, coverage versus accuracy, lateness and useless fills, which ideas reviewers already know and which directions are still open."])
++    s["it"] += 1; s["pend"] = None
++    if p["kind"] == "Generate": s["generated"] = s.get("generated", 0) + 1
++    with open(c.dir + "/log.jsonl", "a") as f:
++        for r in records: f.write(json.dumps(r) + "\n")
++    c.save(); V.refresh(c)
++    return dict(action="submitted", it=it, status=status, R=rec["R"], tuning=rec["tune_evals"])
++
++if __name__ == "__main__":
++    action, method, rep, *args = sys.argv[1:]; assert method in ("v4", "v8")
++    V.METRIC = "gain" if method == "v8" else "covgain"
++    with open(f"/tmp/pflock_{method}_{rep}", "a") as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        c = V.Chain(method, rep); c.rep = rep
++        if action == "propose": out = propose(c)
++        elif action == "submit": out = submit(c, *map(int, args))
++        elif action == "memory": out = V.memory(c, args[0]); V.refresh(c)
++        elif action == "select":
++            assert c.s["it"] == V.ITERS and not c.s.get("memreq")
++            V.refresh(c); out = V.select_v3(c)
++        else: raise ValueError(action)
+         print(json.dumps(out))

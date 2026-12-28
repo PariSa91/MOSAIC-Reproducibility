@@ -1,0 +1,135 @@
+{
+ "id": "F091",
+ "title": "Useful-hit page cohorts plus PC stride",
+ "family": "hybrid/classifier",
+ "summary": "A demand hit on a useful prefetch opens a 96-load observation of its page, recording which offsets are demanded and how many fills reached each one's set first. Committed offsets form a per-page cohort with evidence and lead. Each load requests up to 2 cohort offsets, L1D or L2, then up to 4 lines from a two-repeat PC stride path.",
+ "novel_element": "Cohort offsets per page are learned only in windows opened by useful-prefetch hits and ranked by fills to the line's own set before demand.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Page cohort table",
+   "kind": "table",
+   "size": "48 buckets x 2 ways x 1,910 bits",
+   "index": "hash(page) mod 48, LRU",
+   "fields": [
+    "cohort, active, blocked masks",
+    "evidence (0..7), lead (0..7) per offset",
+    "64 set fill snapshots"
+   ],
+   "update": [
+    "first use of prefetched line: commit window, start new snapshot",
+    "every load: first demand per offset records fills since snapshot",
+    "eviction: unused prefetched offset loses evidence and is blocked"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Set fill counters",
+   "kind": "global",
+   "size": "64 x 16 bits",
+   "index": null,
+   "fields": [
+    "fills per set (saturates)"
+   ],
+   "update": [
+    "fill: increment, stop at 65535"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Resident shadow",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 61 bits",
+   "index": "fill set and way",
+   "fields": [
+    "line",
+    "valid, prefetched, used"
+   ],
+   "update": [
+    "fill: record line and prefetch flag",
+    "first use of prefetched line: mark used"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "256 entries x 187 bits",
+   "index": "hash(ip) mod 256, full ip tag",
+   "fields": [
+    "last line",
+    "stride"
+   ],
+   "update": [
+    "every load: set last line and nonzero stride"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "cohort offsets with evidence >= 2 and lead <= 6, not current, observed, resident",
+  "request best two by 16 x evidence - 2 x lead",
+  "L1D if evidence >= 4 and lead <= 2, else L2; stop on refusal",
+  "then if stride repeats, request line + stride x 1..4 in page, L1D"
+ ],
+ "throttle": "an offset whose prefetch is evicted unused is blocked until demanded",
+ "degree": "2 cohort lines plus 4 stride lines",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pg[96]: masks, evidence[64], lead[64], base_fill[64]; fills[64]; res[768]; pc[256]",
+  "operate": [
+   "clk++; req_clear(line)",
+   "if useful_prefetch then mark resident line used",
+   "p <- get_page(page) // allocate, LRU of 2",
+   "if p.active and clk - p.anchor > 96 then commit(p)",
+   "if useful_prefetch then commit(p); start(p) // snapshot fills[]",
+   "p.blocked[off] <- 0",
+   "if p.active and not p.act[off] then",
+   "  p.act[off] <- 1; p.alead[off] <- min(7, fills[off] - p.base_fill[off])",
+   "for n in 1 .. 2 do",
+   "  o <- best cohort offset: ev >= 2, lead <= 6, not cur, not active seen",
+   "  if o == none then break",
+   "  if p.ev[o] >= 4 and p.lead[o] <= 2 then ok <- prefetch(page.o, L1)",
+   "  else ok <- prefetch(page.o, L2)",
+   "  if not ok then break // also skip if resident",
+   "e <- pc[hash(ip)]; if e.tag != ip then reset(e, line); return",
+   "d <- line - e.last; if d != 0 and d == e.stride then",
+   "  for k in 1 .. 4 do x <- line + d * k; stop at page edge; prefetch(x, L1)",
+   "if d != 0 then e.stride <- d; e.last <- line"
+  ],
+  "fill": [
+   "if fills[set] != 65535 then fills[set]++",
+   "if evicted_addr != 0 then",
+   "  s <- res_find(set, evicted)",
+   "  if s.prefetched and not s.used then block(evicted) // ev 0, lead 7",
+   "  invalidate s; req_clear(evicted)",
+   "res[set][way] <- (line, prefetch, used 0); req_clear(line)",
+   "commit(p): non-blocked act offsets: lead avg, ev <- min(7, ev+1), cohort"
+  ]
+ },
+ "storage_bits": 302688,
+ "storage_note": "Pages 96x1910, requests 256x92, resident 768x61, fill counters 64x16, PC 256x187, clock 32.",
+ "inert": [
+  "The blocked_mask test in issue_cohort never fires; blocking clears the cohort bit and commit skips blocked offsets.",
+  "The page.active test before the commit on a useful hit repeats the check inside commit."
+ ],
+ "bugs": [
+  "set_fill_count saturates at 65535 instead of wrapping; once a set saturates, every measured lead in it is 0."
+ ],
+ "confidence": "medium"
+}

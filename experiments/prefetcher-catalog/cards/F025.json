@@ -1,0 +1,136 @@
+{
+ "id": "F025",
+ "title": "Per-PC delta correlation with stride fallback",
+ "family": "delta correlation",
+ "summary": "A 512-entry PC table keeps last line, stride, 3-bit confidence, previous delta and a 0..15 utility. A 512-entry table maps (PC, previous delta) to the next delta. Predictions chain correlated deltas, else the stride, within the page; utility and confidence set L1D count (1-2) and horizon (1-6, max 4 accepted).",
+ "novel_element": "Prediction walks a chain of per-PC delta correlations one delta at a time, with utility choosing how many chained targets fill L1D versus L2.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "512 entries x 169 bits",
+   "index": "hash(ip) mod 512, full ip tag",
+   "fields": [
+    "last line, stride, conf (3b)",
+    "previous delta (9b)",
+    "utility (4b), generation"
+   ],
+   "update": [
+    "every load: retrain stride, previous delta, set last line",
+    "first use of prefetched line: owner utility += 2 (+1 untracked)",
+    "eviction: unused L1D prefetch, owner utility -= 2"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Delta correlation table",
+   "kind": "table",
+   "size": "512 entries x 86 bits",
+   "index": "hash(ip, previous delta) mod 512",
+   "fields": [
+    "ip tag, previous delta",
+    "next delta",
+    "conf (3b)"
+   ],
+   "update": [
+    "every load: previous delta to delta trained, conf 1..7"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Tracked prefetches",
+   "kind": "table",
+   "size": "256 sets x 4 ways x 118 bits",
+   "index": "hash(line) mod 256",
+   "fields": [
+    "line, stamp",
+    "owner, generation",
+    "state, fill level"
+   ],
+   "update": [
+    "every load: issued lines replace free or oldest way",
+    "prefetch fill: L1D in-flight entry becomes resident unused",
+    "eviction: entry freed"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Recent demands",
+   "kind": "table",
+   "size": "256 entries x 91 bits",
+   "index": "hash(line) mod 256",
+   "fields": [
+    "line",
+    "stamp",
+    "valid"
+   ],
+   "update": [
+    "every load: record demanded line and stamp"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "if stride conf >= 2 or (PC, delta) correlation conf >= 2, predict",
+  "chain: next delta from correlation of last delta, else stride if conf >= 2",
+  "stop at page boundary or refusal; skip tracked or demanded within 40 loads",
+  "first l1_degree targets fill L1D, rest L2; at most 4 accepted"
+ ],
+ "throttle": "utility < 9 or conf < 3 limits to 1 line, L1D",
+ "degree": "up to 4 lines, at most 2 L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[512]: tag, last, stride, conf, prev, util, gen; cor[512]; trk[256][4]; rec[256]",
+  "operate": [
+   "stamp++; note_demand(line, useful_prefetch) // utility credit",
+   "e <- pc[hash(ip)]; if e.tag != ip then reset(e, util 8); return",
+   "d <- line - e.last",
+   "if d == 0 then return",
+   "if abs(d) > 4096 then e.stride <- 0; e.conf <- 0; e.pv <- 0",
+   "if abs(d) > 4096 then e.last <- line; return",
+   "if e.pv and abs(d) <= 256 then cor_train(ip, e.prev, d)",
+   "e.pv <- abs(d) <= 256; if e.pv then e.prev <- d",
+   "if d == e.stride then e.conf <- min(7, e.conf + 1)",
+   "else e.stride <- d; e.conf <- 1",
+   "cr <- e.pv and cor_hit(ip, e.prev)",
+   "if e.conf >= 2 or cr then (l1, hz) <- levels(e.util, e.conf)",
+   "x <- line; c <- e.prev; n <- 0",
+   "for k in 1 .. hz do",
+   "  if e.pv and cor_hit(ip, c) then c <- cor_next(ip, c)",
+   "  else if e.conf >= 2 then c <- e.stride else break",
+   "  x <- x + c; stop if page change; skip if tracked or recent",
+   "  if k <= l1 then prefetch(x, L1) else prefetch(x, L2) // 4 max"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  t <- trk_find(evicted)",
+   "  if t != null and t.state == 2 then util_add(t.owner, -2)",
+   "  if t != null then t.state <- 0",
+   "t <- trk_find(line)",
+   "if t != null and prefetch and t.state == 1 and t.l1 then t.state <- 2",
+   "else if t != null and not prefetch and t.state == 1 then t.state <- 3"
+  ]
+ },
+ "storage_bits": 274720,
+ "storage_note": "PC 512x169, correlation 512x86, tracked 1024x118, recent 256x91, 32-bit stamp; 58-bit lines.",
+ "inert": [
+  "The utility <= 2 reset of l1_degree and the horizon cap of 6 never change a value."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

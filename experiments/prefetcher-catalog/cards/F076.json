@@ -1,0 +1,133 @@
+{
+ "id": "F076",
+ "title": "Victim-Return Gated PC Offset Catalog Prefetcher",
+ "family": "spatial footprint",
+ "summary": "Only the per-PC offset catalog issues requests (no stride or next-line fallback). A 128-entry PC table records up to 8 frequent page offsets per PC and picks the highest-count non-resident other offset (count >= 2). A 64x64 class-by-set outcome table tracks useful hits, unused evictions, and shadow-tracked victim returns to route the single prefetch to L1, L2, or silence.",
+ "novel_element": "Uses per-set 12-deep demand shadow lists to detect when a prefetch evicts a recently demanded line that returns, gating L1, L2, or silence per (PC class, set).",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC offset catalog",
+   "kind": "table",
+   "size": "128 entries x 177 bits",
+   "index": "mix32(PC) & 127",
+   "fields": [
+    "tag (64b), valid (1b)",
+    "8 x offset (6b)",
+    "8 x count (8b)"
+   ],
+   "update": [
+    "every load: increment offset count or replace weakest slot with 1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "class-set outcome table",
+   "kind": "table",
+   "size": "4,096 entries x 32 bits + 10b clock",
+   "index": "[mix32(PC) & 63][target_set]",
+   "fields": [
+    "issued (8b), useful (8b)",
+    "waste (8b), returned (8b)"
+   ],
+   "update": [
+    "every load: increment issued (L1), useful, or returned on hit",
+    "eviction: increment waste on unused L1 prefetch",
+    "every 1024 loads: halve all four counters"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "demand shadow and victims",
+   "kind": "table",
+   "size": "768x59b shadow + 512x71b victims",
+   "index": "L1 set (12-deep LRU); victim_hash(line)",
+   "fields": [
+    "shadow line (58b), valid (1b)",
+    "victim line (58b), cls (6b), set (6b)"
+   ],
+   "update": [
+    "every load: touch line in shadow LRU; expire shifted-out victim",
+    "prefetch fill: record evicted_addr in victims if in shadow LRU",
+    "fill: touch demand fill in shadow LRU"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "request and resident tables",
+   "kind": "table",
+   "size": "2,048x104b requests + 768x59b resident",
+   "index": "mix32(line) & 2047; L1 (set, way)",
+   "fields": [
+    "req line (58b), age (32b), cls/set/state (14b)",
+    "resident line+1 (59b)",
+    "load_clock (32b)"
+   ],
+   "update": [
+    "every load: record accepted L1/L2 request (256-load expiry)",
+    "fill: update resident[set][way]; promote L1 request state 1 to 2"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Record useful hit, victim return, and shadow LRU touch; halve outcomes every 1024 loads.",
+  "Update PC's 8-entry offset catalog and pick highest-count non-resident, non-pending offset (count >= 2).",
+  "Choose L1 if issued < 4 or (useful > 0 and 4*useful > 5*returned + 3*waste).",
+  "Else choose L2 if useful > 0 and 2*useful + issued > 3*returned + 2*waste."
+ ],
+ "throttle": "Demotes to L2 or stays silent when victim returns and waste outweigh useful hits.",
+ "degree": "up to 1 line, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[128]: 8x(off,cnt); out[64][64]; shadow[64][12]; req[2048]; vic[512]; res[64*12]",
+  "operate": [
+   "load_clock++ ; if ++decay_clock >= 1024 then decay_clock <- 0 ; halve out[][]",
+   "line <- addr >> 6 ; set <- line & 63",
+   "if useful_prefetch and req(line).state == 2 then out[c][s].useful++ ; clear r",
+   "if vic(line) valid then out[v.cls][v.set].returned++ ; v.valid <- false",
+   "shadow_touch(line, set) // LRU push; expires pushed-out line from victims",
+   "p <- pc[mix32(ip) & 127] ; reset if miss ; observe_offset(p, line & 63)",
+   "pick best offset != (line & 63) with count >= 2, not resident, not in req",
+   "if none then return",
+   "target <- (line & ~63) + best_off ; o <- out[mix32(ip) & 63][target & 63]",
+   "to_l1 <- (o.issued<4) or (o.useful>0 and 4*o.useful > 5*o.returned+3*o.waste)",
+   "to_l2 <- not to_l1 and o.useful>0 and 2*o.useful+o.issued > 3*o.ret+2*o.waste",
+   "if not to_l1 and not to_l2 then return",
+   "if prefetch(target, L1 if to_l1 else L2) then",
+   "  record req(target, state <- 1 if to_l1 else 3)",
+   "  if to_l1 then o.issued++"
+  ],
+  "fill": [
+   "line <- addr >> 6 ; res[set*12 + way] <- line + 1",
+   "if evicted_addr != 0 and req(evicted_line).state == 2 then",
+   "  out[r.cls][r.set].waste++ ; r.state <- 0",
+   "if prefetch then",
+   "  if req(line).state == 1 then req(line).state <- 2",
+   "  if evicted_addr != 0 and shadow_has(evicted_line, set) and req(line) then",
+   "    victims[victim_hash(evicted_line)] <- (evicted_line, req.cls, req.set)",
+   "else shadow_touch(line, line & 63)"
+  ]
+ },
+ "storage_bits": 493738,
+ "storage_note": "128x177b PC + 4096x32b outcomes + 768x59b shadow + 2048x104b req + 512x71b victims + 768x59b resident + 42b clocks.",
+ "inert": [
+  "In pf_fill, clearing resident[slot] to 0 when evicted_addr != 0 is dead code immediately overwritten by resident[slot] = line + 1."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,13 @@
+none refs/none.cc
+nl1 cal/nl.cc -DN=1
+nl2 cal/nl.cc -DN=2
+nl4 cal/nl.cc -DN=4
+far8 cal/nl.cc -DN=1 -DD0=8
+ips1 cal/ips.cc -DDEG=1
+ips3 cal/ips.cc -DDEG=3
+ips6 cal/ips.cc -DDEG=6
+ipsnl cal/ips.cc -DDEG=3 -DNLX=1
+junk2 cal/junk.cc -DK=2
+junk6 cal/junk.cc -DK=6
+pgd2 cal/pgdelta.cc -DDEG=2
+pgd5 cal/pgdelta.cc -DDEG=5

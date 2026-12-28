@@ -1,0 +1,103 @@
+{
+ "id": "F038",
+ "title": "Feedback-Degree Associative-Tracked IP Stride Prefetcher",
+ "family": "PC stride",
+ "summary": "A 480-entry PC stride table stores stride and an adaptive degree (1 to 6) controlled by a signed feedback counter, paired with a 512x2-way LRU prefetch tracker. Useful hits add +1 and unused evictions subtract 1 from feedback, stepping degree every +/-2 net outcomes. Any repeated non-zero stride issues same-page L1D prefetches up to degree.",
+ "novel_element": "Uses a 2-way LRU line tracker with a per-PC +/-2 net-outcome feedback counter to step stride prefetch degree between 1 and 6.",
+ "inputs": [
+  "PC",
+  "line address",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "480 entries x 208 bits",
+   "index": "PC mod 480",
+   "fields": [
+    "tag, last line, stride (59b)",
+    "degree (3b), feedback (4b), gen (16b)",
+    "confidence (3b), valid (1b)"
+   ],
+   "update": [
+    "every load: update stride and confidence on non-zero delta",
+    "first use of prefetched line: feedback += 1; degree++ at +2",
+    "eviction: feedback -= 1 on state-2 entry; degree-- at -2"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "prefetch tracker",
+   "kind": "table",
+   "size": "1,024 entries x 87 bits + 512 x 1b",
+   "index": "mix64(line) & 511 (512 sets x 2 ways)",
+   "fields": [
+    "line (58b), state (3b), valid (1b)",
+    "owner_slot (9b), generation (16b)",
+    "lru_way (1b per set)"
+   ],
+   "update": [
+    "every load: mark useful (4), demand race (3), or clear hit",
+    "fill: mark resident (2) on prefetch fill unless state 3, else clear",
+    "eviction: penalize state-2 entry and clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "On PC miss, allocate entry with degree 3 and feedback 0, then return.",
+  "Compute signed delta from last_line; reset stride if delta overflows int64.",
+  "If non-zero delta matches stored stride, issue distances 1..degree within the 4 KiB page.",
+  "Skip tracked lines; issue to L1D only, stopping on page boundary or refusal."
+ ],
+ "throttle": "Decrements degree down to 1 on every 2 net unused prefetch evictions.",
+ "degree": "up to 6 lines, L1D only",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "pc[480]: tag, last, stride, gen, fb, deg, conf; track[512][2]; lru[512]",
+  "operate": [
+   "line <- addr >> 6 ; t <- find_track(line)",
+   "if t != null then",
+   "  if useful_prefetch then apply_fb(owner(t), +1) ; t.state <- 4",
+   "  else if t.state == 1 and not cache_hit then t.state <- 3",
+   "  else if cache_hit and t.state != 4 then t.valid <- false",
+   "e <- pc[ip % 480]",
+   "if not e.valid or e.tag != ip then init e(deg<-3, fb<-0, gen++) ; return",
+   "delta <- line - e.last // reset stride if out of int64",
+   "if delta != 0 then",
+   "  if delta == e.stride then",
+   "    e.conf <- min(e.conf + 1, 7)",
+   "    for d <- 1 to e.deg do",
+   "      pf <- line + e.stride * d ; if (pf >> 6) != (line >> 6) then break",
+   "      if find_track(pf) != null then continue",
+   "      if not prefetch(pf, L1) then break else record track(pf, state <- 1)",
+   "  else e.conf <- 0",
+   "  e.stride <- delta",
+   "e.last <- line"
+  ],
+  "fill": [
+   "if evicted_addr != 0 and find_track(evicted_addr >> 6) != null then",
+   "  if old.state == 2 then apply_fb(owner(old), -1) // +/-2 steps degree 1..6",
+   "  old.valid <- false",
+   "t <- find_track(addr >> 6)",
+   "if t != null then",
+   "  if prefetch and t.state != 3 then t.state <- 2 else t.valid <- false"
+  ]
+ },
+ "storage_bits": 189440,
+ "storage_note": "480x208b PC table + 1024x87b tracker + 512x1b lru_way.",
+ "inert": [
+  "PcEntry.confidence counts up to 7 on matching strides, but the check confidence >= 1 is always true after incrementing from >= 0."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,138 @@
+{
+ "id": "F017",
+ "title": "PC Delta-Context Chain with L1/L2 Staging",
+ "family": "delta correlation",
+ "summary": "Keeps a 256-entry PC table with utility (0..15) and two recent deltas, 256-entry 1-delta and 2-delta transition tables, a 256-entry prefetch tracker, and a 256-entry recent-demand filter. Useful hits raise utility and unused L1 evictions lower it. Chained predictions roll out up to 7 steps (max 3 accepted), staging near steps to L1D and far steps to L2.",
+ "novel_element": "Combines per-PC 2-delta and 1-delta transition tables with a stride fallback, and uses per-PC utility and prediction strength to set L1 degree (1..3) and L2 rollout horizon (up to 7).",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC history table",
+   "kind": "table",
+   "size": "256 entries x 179 bits",
+   "index": "(PC ^ PC>>11 ^ PC>>23) mod 256",
+   "fields": [
+    "ip, last_line, stride (13b)",
+    "older/last delta (18b), hist",
+    "stride_conf (3b), utility (4b)"
+   ],
+   "update": [
+    "every load: update deltas, stride, conf; init utility 8 on miss",
+    "first use of prefetched line: utility += 2 (tracked) or +1",
+    "eviction: if tracked unused L1 prefetch, utility -= 2"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Delta transition tables",
+   "kind": "table",
+   "size": "256x86b 1-delta + 256x95b 2-delta",
+   "index": "hash(PC, prev) and hash(PC, older, prev)",
+   "fields": [
+    "ip (64b), context deltas",
+    "next_delta (9b)",
+    "conf (3b), valid (1b)"
+   ],
+   "update": [
+    "every load: on |delta| <= 256, ++conf on match else replace"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Prefetch tracker",
+   "kind": "table",
+   "size": "64 sets x 4 ways x 117 bits + 32b clock",
+   "index": "(line ^ line>>9 ^ line>>21) mod 64",
+   "fields": [
+    "line (58b), stamp (32b)",
+    "owner (8b), gen (16b)",
+    "state (2b), fill_l1 (1b)"
+   ],
+   "update": [
+    "every load: expire stale entries; mark state 3 on demand",
+    "prefetch fill: promote state 1 to 2 if fill_l1",
+    "eviction: penalize owner utility if state 2, then clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Recent demand filter",
+   "kind": "table",
+   "size": "256 entries x 91 bits",
+   "index": "(line ^ line>>13 ^ line>>27) mod 256",
+   "fields": [
+    "line (58b)",
+    "stamp (32b), valid (1b)"
+   ],
+   "update": [
+    "every load: record line and stamp (48-load filter window)"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Update recent filter and tracked-line utility feedback; train 1-delta, 2-delta, and stride on |delta| <= 4096.",
+  "Predict next delta via 2-delta (conf>=2), else 1-delta (conf>=2), else stride (conf>=2, |stride|<=256).",
+  "Set l1_degree (1..3) and horizon (up to 7) from PC utility and first-step strength.",
+  "Roll out predictions within page until 3 accepted, targeting L1D for distance <= l1_degree else L2."
+ ],
+ "throttle": "Lower utility reduces L1 degree to 1 and horizon to 1; cap at 3 accepted.",
+ "degree": "up to 3 accepted (L1D 1..3, L2 rest)",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[256]; d1[256]; d2[256]; trk[64][4]; rec[256]; u32 clk",
+  "operate": [
+   "clk++; ln <- addr >> 6; idx <- pc_idx(ip)",
+   "note_demand(ln, useful_prefetch, idx) // updates rec and utility (+2/+1)",
+   "e <- pc[idx]; if not e.valid or e.ip != ip then init_pc(e, ip, ln, util=8); return",
+   "d <- ln - e.last",
+   "if d != 0 and abs(d) <= 4096 then",
+   "  if abs(d) <= 256 then train d1, d2 from e.older, e.last_d",
+   "  if d == e.str then e.sconf <- min(7, e.sconf + 1) else e.str <- d; e.sconf <- 1",
+   "  shift e.older, e.last_d (or reset hist if abs(d) > 256)",
+   "  if predict(ip, e, pred, str0) then",
+   "    l1d <- 1 + (e.util>=10 and str0>=3) + (e.util>=13 and str0>=5)",
+   "    hor <- min(7, l1d + 2*(e.util>=8 and str0>=3) + 2*(e.util>=12 and str0>=5))",
+   "    tgt <- ln; acc <- 0",
+   "    for k in 1..hor while acc < 3 do",
+   "      if not predict_step(ip, older, prev, e.str, p) then break",
+   "      tgt <- tgt + p; if (tgt >> 6) != ((tgt - p) >> 6) then break",
+   "      r <- issue(tgt, k <= l1d ? L1 : L2, idx, e.gen)",
+   "      if r == 0 then break; if r == 1 then acc++",
+   "e.last <- ln"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  t <- find_trk(evicted_addr >> 6)",
+   "  if t != null and t.st == 2 then adj_util(t.owner, t.gen, -2); t.st <- 0",
+   "t <- find_trk(addr >> 6)",
+   "if t == null then return",
+   "if prefetch and t.st == 1 and t.fill_l1 then t.st <- 2",
+   "else if not prefetch and t.st == 1 then t.st <- 3; t.stamp <- clk"
+  ]
+ },
+ "storage_bits": 145440,
+ "storage_note": "256*179 PC + 256*86 d1 + 256*95 d2 + 256*117 trk + 256*91 recent + 32 clock bits.",
+ "inert": [
+  "The horizon cap of 7 never binds; l1_degree 3 plus 2 plus 2 is at most 7.",
+  "first_prediction and the loop strength value are written by predict_delta but never read."
+ ],
+ "bugs": [
+  "With history_count 0 after a delta beyond 256, the single-delta lookup still uses the stale last_delta as its context."
+ ],
+ "confidence": "high"
+}

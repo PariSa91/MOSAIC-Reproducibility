@@ -1,0 +1,117 @@
+{
+ "id": "F014",
+ "title": "Shadow-Directory Late-Aware Adaptive Stride Prefetcher",
+ "family": "PC stride",
+ "summary": "A 256-entry PC stride table adapts degree (1 to 8) from 12-outcome usefulness windows and late-prefetch counts, backed by a 1024-entry prefetch tracker and a 768-entry shadow L1D directory. Repeated strides issue same-page L1D prefetches while skipping lines already resident in the shadow L1D or tracked.",
+ "novel_element": "Maintains an exact 64x12 shadow L1D directory to suppress resident prefetches and detect unused evictions, and boosts degree after 3 late prefetches.",
+ "inputs": [
+  "PC",
+  "line address",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "256 entries x 187 bits",
+   "index": "PC mod 256",
+   "fields": [
+    "tag, last line, stride (32b)",
+    "conf (2b), degree (4b), gen (16b)",
+    "outcomes (4b), useful (4b), late (2b)"
+   ],
+   "update": [
+    "every load: update stride, confidence, useful, and late counters",
+    "eviction: record unused outcome; step degree every 12 outcomes"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "prefetch tracker",
+   "kind": "table",
+   "size": "1,024 entries x 85 bits + 128 x 3b",
+   "index": "mix(line) >> 56 (128 sets x 8 ways)",
+   "fields": [
+    "line (58b), state (3b)",
+    "owner (8b), generation (16b)",
+    "replace_way (3b per set)"
+   ],
+   "update": [
+    "every load: mark useful (3), late miss (4), or clear hit (0)",
+    "prefetch fill: promote state 1 to resident state 2",
+    "eviction: score state-2 entry unused and clear to state 0"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "shadow L1D directory",
+   "kind": "table",
+   "size": "768 entries x 59 bits",
+   "index": "L1 set (64 sets x 12 ways)",
+   "fields": [
+    "line (58b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "fill: retire replaced shadow line and install filled line"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "On PC miss, allocate entry with degree 2 and confidence 0, then return.",
+  "Update 32-bit stride and confidence (0..3) on non-zero delta; reset if out of range.",
+  "If confidence >= 2, scan distances 1..degree within the 4 KiB page.",
+  "Skip lines in shadow L1D or tracker; issue to L1D and stop on refusal."
+ ],
+ "throttle": "Reduces degree down to 1 when <= 3 of 12 tracked prefetches are useful.",
+ "degree": "up to 8 lines, L1D only",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "pc[256]: tag, last, stride, gen, conf, deg, out, use, late; track[128][8]; l1[64][12]",
+  "operate": [
+   "line <- addr >> 6 ; t <- find_track(line)",
+   "if t != null then",
+   "  if useful_prefetch and t.state != 3 then score_useful(t) ; t.state <- 3",
+   "  else if t.state == 1 and cache_hit then t.state <- 0",
+   "  else if t.state == 1 and not cache_hit then",
+   "    t.state <- 4 ; owner.late++ // if late >= 3: deg++, late <- 0",
+   "e <- pc[ip % 256]",
+   "if not e.valid or e.tag != ip then init e(deg<-2, conf<-0, gen++) ; return",
+   "delta <- line - e.last",
+   "if delta fits in int32 and delta != 0 then",
+   "  if delta == e.stride then e.conf <- min(e.conf + 1, 3)",
+   "  else e.stride <- delta ; e.conf <- 1",
+   "  if e.conf >= 2 then",
+   "    for d <- 1 to e.deg do",
+   "      pf <- line + e.stride * d ; if (pf >> 6) != (line >> 6) then break",
+   "      if l1_contains(pf) or find_track(pf) != null then continue",
+   "      if not prefetch(pf, L1) then break else record track(pf, state <- 1)",
+   "e.last <- line"
+  ],
+  "fill": [
+   "line <- addr >> 6",
+   "if l1[set][way] valid and != line then retire_line(l1[set][way])",
+   "if evicted_addr != 0 and evicted != l1[set][way] then retire_line(evicted)",
+   "l1[set][way] <- line ; t <- find_track(line)",
+   "if t != null and prefetch and t.state == 1 then t.state <- 2",
+   "else if t != null and not prefetch and t.state in (1, 2, 4) then t.state <- 0"
+  ]
+ },
+ "storage_bits": 180608,
+ "storage_note": "256x187b PC table + 1024x85b tracker + 128x3b pointers + 768x59b shadow L1D.",
+ "inert": [],
+ "bugs": [
+  "select_slot evicts state 3, 2, and 1 entries before state 4, preserving completed late records over active resident and outstanding entries."
+ ],
+ "confidence": "high"
+}

@@ -1,0 +1,135 @@
+{
+ "id": "F085",
+ "title": "Nearby offsets by first page touch",
+ "family": "spatial footprint",
+ "summary": "Pages leaving a tracking table train offset counts grouped only by their first touched offset. The counts supply nearby targets, with no PC or stride predictor. Target-set fill churn can suppress requests, and churn plus useful hits and unused evictions choose placement.",
+ "novel_element": "Page cohorts ignore the PC. A candidate skipped for churn or duplicate tracking is marked issued for the rest of the page entry's lifetime.",
+ "inputs": [
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Tracked pages",
+   "kind": "table",
+   "size": "256 x 251 bits",
+   "index": "physical page, associative",
+   "fields": [
+    "page, role, valid",
+    "touched and issued masks",
+    "last touch"
+   ],
+   "update": [
+    "every load: mark touched offset and refresh age",
+    "every load: on replacement train old first-offset role"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Role support",
+   "kind": "table",
+   "size": "64 x 265 bits",
+   "index": "first demand offset of tracked page",
+   "fields": [
+    "pages, decay phase",
+    "64 offset counts"
+   ],
+   "update": [
+    "every load: count offsets of displaced page, decay every 32 finalizations"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request records",
+   "kind": "table",
+   "size": "512 x 130 bits",
+   "index": "line, associative",
+   "fields": [
+    "line, age",
+    "set, valid, filled"
+   ],
+   "update": [
+    "every load: retire demand match and track acceptances",
+    "prefetch fill: refresh or create filled record",
+    "eviction: remove record and penalize filled target"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Set feedback",
+   "kind": "table",
+   "size": "64 x 72 bits plus three 64-bit clocks",
+   "index": "target line mod 64 or fill set",
+   "fields": [
+    "churn, survival",
+    "churn timestamp",
+    "load, page, request clocks"
+   ],
+   "update": [
+    "fill: add one churn to 15 after lazy decay",
+    "first use of prefetched line: add one survival to 15",
+    "eviction: subtract two survival for filled tracked victim"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "within eight offsets choose untouched and unissued candidates with support at least two",
+  "select highest count first, breaking ties by lowest offset",
+  "mark duplicates and churn above ten issued without requesting",
+  "request L1D if survival at least eight and churn at most four, otherwise L2"
+ ],
+ "throttle": "Stop after two successes or any refusal. Suppress target sets above ten churn.",
+ "degree": "Up to 2 total, L1D and L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pages[256], role[64], requests[512], churn initially 0, survival initially 9",
+  "operate": [
+   "tick++, x <- addr >> 6, o <- x mod 64, forget request x",
+   "if useful then survival[o] <- min(15,survival[o]+1)",
+   "if page absent then",
+   "  select first free else oldest touched page",
+   "  if occupied then every 32nd finalization decrement positive role counts",
+   "  count displaced page and its touched offsets to 15 if occupied",
+   "  reset page with role o",
+   "refresh page age and mark offset o touched",
+   "if role.pages < 2 then return",
+   "for up to two acceptances do",
+   "  choose first highest support >= 2 within 8, untouched and unissued",
+   "  if none then return",
+   "  y <- page base + chosen offset s",
+   "  if tracked(y) then mark issued and continue",
+   "  decay churn[s] by one per 64 loads to zero",
+   "  if churn[s] > 10 then mark issued and continue",
+   "  ok <- prefetch(y, L1) if survival[s]>=8 and churn[s]<=4 else prefetch(y, L2)",
+   "  if ok then mark issued and track y unfilled else return"
+  ],
+  "fill": [
+   "decay churn[set] by one per 64 loads to zero, then add one to 15",
+   "if evicted_addr != 0 then",
+   "  r <- remove matching request for evicted_addr >> 6",
+   "  if r filled then survival[r.set] <- max(0,survival[r.set]-2)",
+   "if prefetch fill then refresh or create filled line record with fill set",
+   "request insertions use first free else oldest, refresh stamps on fill"
+  ]
+ },
+ "storage_bits": 152576,
+ "storage_note": "52-bit pages, 58-bit lines, 64-bit masks and timestamps, 6-bit sets and roles, 4-bit counts and 5-bit phase.",
+ "inert": [
+  "The pages threshold cannot block an eligible offset: count two requires at least two finalized pages. The page count decrement is immediately restored.",
+  "The first offset is always touched, so its own role count cannot supply a candidate. A selected target cannot equal the current line.",
+  "Churn above ten already excludes L1D, making the non-L1D test redundant. The request allocation return slot is ignored."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,136 @@
+{
+ "id": "F060",
+ "title": "Set-Fill Recurrence and Stride Fallback Prefetcher",
+ "family": "hybrid/classifier",
+ "summary": "A 1536-entry per-set timing table records each evicted line's recurrence interval in same-set fills and schedules 1 L1D prefetch when elapsed fills enter an adaptive lead window before expected return. When no set-return candidate is ready, a 256-entry PC stride fallback issues up to 3 same-page L1D lines. Refusals trigger exponential cooldown.",
+ "novel_element": "Predicts when an evicted line will return in units of same-set fills and adapts per-set prefetch lead (2 to 24 fills) from late and useful outcomes.",
+ "inputs": [
+  "PC",
+  "line address",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "set-return timing table",
+   "kind": "table",
+   "size": "1,536 entries x 114 bits",
+   "index": "set * 24 + mix(line >> 6) mod 24",
+   "fields": [
+    "tag_plus_one (59b), last_evict_fill (32b)",
+    "interval (16b), confidence (2b)",
+    "flags (5b: valid/res/await/inflight/pf)"
+   ],
+   "update": [
+    "eviction: record evicted_addr last_evict_fill; penalize unused prefetch (-2 conf)",
+    "every load: train interval EWMA on return; credit useful (+1 conf)",
+    "fill: mark resident and prefetch-origin flag"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "per-set fill clocks",
+   "kind": "table",
+   "size": "64 sets x 37 bits",
+   "index": "L1 set (line & 63)",
+   "fields": [
+    "set_fill_count (32b)",
+    "set_lead (5b, 2..24)"
+   ],
+   "update": [
+    "fill: increment set_fill_count[set]",
+    "every load: set_lead += 2 on late inflight demand, -= 1 on useful hit"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "256 entries x 140 bits",
+   "index": "mix(PC) & 255",
+   "fields": [
+    "tag (64b), last_line (58b)",
+    "stride (17b)",
+    "valid (1b)"
+   ],
+   "update": [
+    "every load: update stride for abs(delta) <= 32768"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "scan and backoff",
+   "kind": "global",
+   "size": "three counters (15 bits total)",
+   "index": null,
+   "fields": [
+    "scan_cursor (6b)",
+    "refusal_streak (4b, 0..8)",
+    "refusal_cooldown (5b, 0..16)"
+   ],
+   "update": [
+    "every load: decrement cooldown; advance scan_cursor by 4",
+    "every load: set cooldown = 1 << min(streak, 4) on refusal"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Train returning record's fill-interval EWMA and update per-set lead on late/useful hits.",
+  "Scan accessed set plus 4 rotating sets for awaiting records (conf>=2) within lead window.",
+  "Pick smallest remaining fills and issue 1 L1D prefetch if not in refusal cooldown.",
+  "If no return candidate exists, issue up to 3 same-page L1D lines on repeated PC stride."
+ ],
+ "throttle": "Blocks all prefetches for 2 to 16 loads after prefetch_line refusals.",
+ "degree": "1 set-return or up to 3 stride, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "rec[64*24]; fill_cnt[64]; lead[64]; ip[256]; cursor; streak; cooldown",
+  "operate": [
+   "if cooldown != 0 then cooldown--",
+   "line <- addr >> 6 ; set <- line & 63 ; r <- find_record(line)",
+   "if r != null then",
+   "  if r.await then train_return(r, set) // EWMA interval, conf 0..3",
+   "  if r.inflight then lead[set] <- min(lead[set] + 2, 24)",
+   "  if useful_prefetch then lead[set] <- max(lead[set]-1,2) ; r.conf++ ; r.pf<-0",
+   "  if cache_hit then r.resident <- 1",
+   "stride_ready <- update_ip_stride(line, ip, stride)",
+   "cand <- best awaiting (conf>=2, interval-lead<=elapsed<interval) in 5 sets",
+   "if cand found then",
+   "  if cooldown == 0 and prefetch(cand.line, L1) then",
+   "    streak <- max(streak - 1, 0) ; cand.r.inflight <- 1 ; return",
+   "  if cooldown == 0 then streak++ ; cooldown <- 1 << min(streak, 4)",
+   "  return // stride fallback here always fails because cooldown > 0",
+   "if stride_ready then",
+   "  for d <- 1 to 3 do",
+   "    pf <- line + stride * d ; if pf < 0 or leaves page then break",
+   "    if cooldown != 0 or not prefetch(pf, L1) then update_backoff() ; break"
+  ],
+  "fill": [
+   "fill_cnt[set]++",
+   "if evicted_addr != 0 then",
+   "  old <- get_record(evicted_addr >> 6)",
+   "  if old.pf then old.conf <- max(old.conf - 2, 0) ; old.pf <- 0",
+   "  old.last_evict_fill <- fill_cnt[set] ; old.flags <- (old.flags|4) & ~10",
+   "inc <- get_record(addr >> 6)",
+   "inc.flags <- (inc.flags | 2) & ~28 ; if prefetch then inc.flags |= 16"
+  ]
+ },
+ "storage_bits": 213327,
+ "storage_note": "1536x114b records + 64x37b set clocks/leads + 256x140b IP table + 15b global counters.",
+ "inert": [
+  "Candidate.set is written in best_in_set and never read anywhere.",
+  "Stride fallback after a failed candidate request in pf_operate can never issue because refusal_cooldown is guaranteed non-zero."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

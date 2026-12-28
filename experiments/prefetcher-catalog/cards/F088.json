@@ -1,0 +1,135 @@
+{
+ "id": "F088",
+ "title": "Page evidence, PC XOR and stride",
+ "family": "hybrid/classifier",
+ "summary": "Three paths issue requests. Per-page decaying counts of demanded offsets nominate up to 2 offsets of the current page; a per-PC repeated XOR of consecutive lines nominates line XOR mask, boosted by its page count or a page match. The top 2 go to L1D or L2 by count, and a per-PC stride path adds up to 6 L1D lines.",
+ "novel_element": "Per-PC repeating XOR between consecutive lines as a target transform, scored by target-page offset counts, plus 8 when it equals a page candidate.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC table",
+   "kind": "table",
+   "size": "256 entries x 288 bits",
+   "index": "hash(PC) mod 256, full PC tag",
+   "fields": [
+    "last line",
+    "stride, support (4b)",
+    "XOR mask, support (4b)"
+   ],
+   "update": [
+    "every load: new line, same stride or mask +1 support, else reset to 1"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Page evidence",
+   "kind": "table",
+   "size": "48 x 2-way, 368 bits each",
+   "index": "hash(page), LRU by load stamp",
+   "fields": [
+    "page tag",
+    "64 x 4-bit offset count",
+    "decay counter"
+   ],
+   "update": [
+    "every load: count +1 at offset; every 16th halve all",
+    "eviction: unused prefetched line zeroes its offset count"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Residency mirror",
+   "kind": "table",
+   "size": "64 x 12 slots x 88 bits",
+   "index": "set, way from pf_fill",
+   "fields": [
+    "line",
+    "prefetched",
+    "used"
+   ],
+   "update": [
+    "fill: store line, prefetch flag",
+    "first use of prefetched line: used <- 1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request filter",
+   "kind": "table",
+   "size": "128 x 2-way, 112 bits each",
+   "index": "multiplicative hash of line",
+   "fields": [
+    "line",
+    "stamp",
+    "accepted"
+   ],
+   "update": [
+    "every load: record each issue try; drop demanded line",
+    "fill: drop filled line; eviction: drop evicted line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "page path: top 2 other offsets with count >= 3; L1D if >= 6, else L2",
+  "XOR path: support >= 3 adds line XOR mask; page match adds 8 and L1D",
+  "issue top 2 scores not resident or filtered (accepted 512, refused 8 loads)",
+  "stride support >= 2: request line + stride x 1..6 to L1D, same page"
+ ],
+ "throttle": "refused lines retried after 8 loads, accepted not re-sent for 512",
+ "degree": "up to 2 joint lines plus 6 stride lines",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[256]; pg[48][2]; res[64][12]; req[128][2]; t",
+  "operate": [
+   "t ++; L <- addr / 64; P <- L / 64; o <- L mod 64; drop L from req",
+   "if useful then mark L used in res",
+   "g <- page entry P (allocate LRU); g.ev[o] ++ (cap 15), halve all every 16",
+   "C <- top 2 offsets f != o with g.ev[f] >= 3: score 2 ev, L1 if ev >= 6",
+   "e <- pc[hash(PC)] (reset on tag miss)",
+   "if e has last and L != e.last then",
+   "  d <- L - e.last; same as e.stride ? e.ss ++ : (e.stride, e.ss) <- (d, 1)",
+   "  m <- L xor e.last; same as e.mask ? e.xs ++ : (e.mask, e.xs) <- (m, 1)",
+   "if e.xs >= 3 then",
+   "  T <- L xor e.mask; v <- ev of T in its page if tracked and >= 3, else 0",
+   "  add T to C: score 4 + e.xs + 3 v, L1 if v >= 6",
+   "  if T already in C then add score, +8, L1",
+   "for k in 1..2 do",
+   "  c <- top score in C not resident, not in req; if none then break",
+   "  prefetch(c, c.L1 ? L1 : L2); record accepted or refused in req",
+   "if e.ss >= 2 then for k in 1..6 do // stop at page end",
+   "  T <- L + e.stride k; if not resident, not in req then prefetch(T, L1)",
+   "e.last <- L"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  if E in res and prefetched and not used then zero ev of E in its page",
+   "  clear res slot of E; drop E from req",
+   "res[set][way] <- (line, prefetch, used 0); drop line from req"
+  ]
+ },
+ "storage_bits": 205344,
+ "storage_note": "lines, tags, masks, strides at declared 64 bits; offset counts 4-bit; stamps 32-bit",
+ "inert": [
+  "cohort_added is write-only.",
+  "The 8-entry candidate cap never binds: at most 3 candidates form per load.",
+  "Inside the L != last guard the zero-stride, zero-mask and target != line checks are always true.",
+  "The stride target < 0 check is redundant with the same-page check, and the pf_fill set/way range guard never fires."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

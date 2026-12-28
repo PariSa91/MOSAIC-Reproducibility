@@ -1,0 +1,130 @@
+{
+ "id": "F086",
+ "title": "Miss-wave context same-page miss association",
+ "family": "spatial footprint",
+ "summary": "The miss-association table issues the requests itself, with no PC. Each miss trains offsets that missed in the same page within 192 loads of an earlier miss, keyed by that miss's miss-rate wave and 8-line band. Outside quiet waves one target per load is requested; every request goes to L2 because the L1D condition is unreachable.",
+ "novel_element": "Context of global miss-rate phase (short versus long EWMA, 4 waves) and source 8-line band, mapping to same-page target offsets learned from miss pairs.",
+ "inputs": [
+  "line address",
+  "page offset",
+  "hit/miss",
+  "fill events",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Miss-rate wave",
+   "kind": "global",
+   "size": "2 x 17 bits",
+   "index": null,
+   "fields": [
+    "short miss rate (EWMA 1/96)",
+    "long miss rate (EWMA 1/384)",
+    null
+   ],
+   "update": [
+    "every load: both EWMAs move toward 1 on miss, 0 on hit"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Miss anchors",
+   "kind": "history",
+   "size": "128 entries x 154 bits",
+   "index": null,
+   "fields": [
+    "page, load stamp",
+    "source band (offset shr 3), wave",
+    "trained-target bitmap"
+   ],
+   "update": [
+    "load miss: write anchor at slot load number mod 128"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Target candidates",
+   "kind": "table",
+   "size": "32 contexts x 8 x 241 bits",
+   "index": "wave x 8 + source band",
+   "fields": [
+    "target offset, support (0..15)",
+    "useful count, average lead, average lag",
+    "last 4 page tags"
+   ],
+   "update": [
+    "load miss: same-page anchors within 192 loads, other band, train once per anchor",
+    "train: new page only, support++ to 15, lead EWMA; replace lowest 4 support + useful"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Requests and mirror",
+   "kind": "table",
+   "size": "256 x 2 x 100 plus 768 x 60 bits",
+   "index": "hash(line) mod 256; mirror by set, way",
+   "fields": [
+    "request line, stamp, accepted flag",
+    "context, candidate index",
+    "mirrored L1D line, valid"
+   ],
+   "update": [
+    "every request: remember (accepted live 512 loads, refused 8)",
+    "load of line or demand fill: drop request",
+    "fill: mirror slot <- line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "wave 0 (short < 18 percent, not rising 3 points) issues nothing",
+  "row = wave x 8 + current band; candidates with support >= 2, other offset",
+  "skip mirrored or remembered targets; best 8 support + 3 useful + lead/8",
+  "request that same-page line; L1D needs useful >= 2, so always L2"
+ ],
+ "throttle": "no requests while the short miss rate is low and not rising",
+ "degree": "1 line per load, L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "sr, lr; anc[128]; cand[32][8]: off, sup, use, lead, pages[4]; req[256][2]",
+  "operate": [
+   "clk++; ln <- addr shr 6; off <- ln mod 64; m <- not hit",
+   "sr <- sr + (m - sr) / 96; lr <- lr + (m - lr) / 384",
+   "w <- 0 if sr < .18 and sr - lr < .03 else 1 if sr > lr + .04 and sr > .12",
+   "  // else 2 if sr > .35 else 3",
+   "if req(ln) then (if useful then use++ of its candidate); drop req(ln)",
+   "if m then",
+   "  for a in anc, same page, clk - a.stamp <= 192, off not in a.done do",
+   "    a.done += off; if band(off) != a.band then train(a.w x 8 + a.band, off)",
+   "  anc[clk mod 128] <- (page, band(off), w, clk)",
+   "if w == 0 then return",
+   "row <- cand[w x 8 + band(off)]",
+   "c <- best in row: sup >= 2, c.off != off, line not mirrored or in req",
+   "if no c then return",
+   "t <- page(ln) + c.off",
+   "lvl <- L1 if c.sup >= 3 and c.use >= 2 and c.lead >= 6 else L2",
+   "ok <- prefetch(t, lvl); req.add(t, ok, row, c)"
+  ],
+  "fill": [
+   "if evicted then clear mirror entry of evicted line; drop req(evicted)",
+   "mirror[set][way] <- (ln, pf <- prefetch)",
+   "if not prefetch then drop req(ln)"
+  ]
+ },
+ "storage_bits": 178754,
+ "storage_note": "candidates 256x241 (4 page tags), anchors 128x154, requests 512x100, mirror 768x60, clock and rates 66.",
+ "inert": [
+  "Candidate useful count stays 0: only L1D prefetch fills raise the useful flag, and L1D needs useful >= 2. All requests go to L2.",
+  "Hence the L1D path, the 3 x useful score term and record_useful never matter.",
+  "avg_demand_lag and resident_prefetched are written but never read.",
+  "Eviction-time mirror clearing is redundant: the same slot is overwritten by the new line."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

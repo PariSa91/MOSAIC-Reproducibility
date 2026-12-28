@@ -1,0 +1,141 @@
+{
+ "id": "F055",
+ "title": "Return signatures precede fixed PC stride",
+ "family": "hybrid/classifier",
+ "summary": "Eviction records learn a six-rank signature on a returning miss. A context request requires the line to have returned but not yet filled, so replay already has it in flight. Repeated PC stride generates new fetches unless a context request succeeds.",
+ "novel_element": "Each set associates an evicted address with the rank signature at its return miss. An accepted signature request suppresses both prediction and training of PC stride.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Set history",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 123 bits plus 15 bits per set",
+   "index": "line modulo 64",
+   "fields": [
+    "line and valid (59b)",
+    "last use (64b)",
+    "signature and depth"
+   ],
+   "update": [
+    "every load: shift in two-bit rank bin, retain last six",
+    "load hit: update recency after sampling rank",
+    "fill: install line as most recent"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Return records",
+   "kind": "table",
+   "size": "64 sets x 16 records x 142 bits plus 64-bit event clock",
+   "index": "set, then exact line",
+   "fields": [
+    "line and timestamp",
+    "signature and confidence",
+    "five flags"
+   ],
+   "update": [
+    "eviction: reset flags and await demand return",
+    "load miss: train awaiting record within 65536 events, save signature",
+    "fill: update matching context flags"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride",
+   "kind": "table",
+   "size": "1024 entries x 182 bits",
+   "index": "PC modulo 1024",
+   "fields": [
+    "PC and last line",
+    "signed stride (59b)",
+    "valid"
+   ],
+   "update": [
+    "every load: update only on fallback, preserving stride across zero deltas"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracking",
+   "kind": "history",
+   "size": "512 records x 123 bits",
+   "index": null,
+   "fields": [
+    "line and event stamp",
+    "valid"
+   ],
+   "update": [
+    "every load: remember accepted requests in first free or oldest slot",
+    "fill: remove matching pending request"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "after six set loads consider recent returned records excluding current, resident and pending lines",
+  "require exact signature and confidence at least 2; maximize confidence then timestamp",
+  "on no choice or refusal try six same-page repeated strides, skipping residents and pending lines",
+  "stride refusals do not stop later attempts"
+ ],
+ "throttle": "Accepted context request prevents stride; pending lines expire after 65536 events.",
+ "degree": "up to 6 accepted, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "uint64 t, signature H, depth n, records R, shadow A, tracker T, PC P",
+  "operate": [
+   "t++, r <- record(line), rank <- 12 unless hit in shadow",
+   "if shadow hit then rank <- count of newer valid ways",
+   "H <- (4 * H + bin(rank,3,6,10)) mod 4096, n <- min(6,n + 1)",
+   "if shadow hit then stamp way with t",
+   "if useful marked hit then mark context used, c <- min(7,c+1), stamp",
+   "if not shadow hit and r.awaiting and age(r) <= 65536 then",
+   "  c <- 1 if zero else clamp(c + (1 if H matches else -1),0,7)",
+   "  r.context <- H, clear awaiting, stamp r",
+   "if n == 6 then consider returned records age <= 65536 except current",
+   "  omit resident or pending, require H equal and c >= 2",
+   "  choose first maximum (c,timestamp), pending expires above age 65536",
+   "  if chosen and prefetch(chosen.line, L1) then track, flag, return",
+   "p <- P[ip mod 1024], on miss initialize last with line, s <- 0, return",
+   "d <- line - last, last <- line",
+   "test d against old stride then retain d if nonzero",
+   "if d != 0 and repeated then for x in next 6 same-page strides do",
+   "  skip resident or pending, track if prefetch(x, L1)"
+  ],
+  "fill": [
+   "t++, clear pending for line, victim <- nonzero reported victim",
+   "if victim exists and different then find record or allocate free then oldest",
+   "  lower c by one to floor 0 for unused context prefetch",
+   "  reset request and use flags, set awaiting and stamp t",
+   "if context requested then mark prefetched regardless of fill type",
+   "install line in shadow with timestamp t"
+  ]
+ },
+ "storage_bits": 490240,
+ "storage_note": "58-bit lines, full PC, 64-bit timestamps and clock, 12-bit signatures, packed flags, depth and confidence.",
+ "inert": [
+  "Replay has already initiated demand for any eligible context target. Its request cannot start another fetch, but it can suppress stride fallback.",
+  "Replay labels an accepted context target prefetched on demand fill, but that fill cannot supply a useful-prefetch hit. Context useful credits never fire.",
+  "The fallback issued flag and return value are discarded. The changed-context confidence guard is always true after excluding zero.",
+  "Rank helper receives only valid shadow hits. Context issue repeats resident and pending checks; API fill indices are in range.",
+  "The touched timestamp cannot exceed itself. Explicit self-exclusion does not change the computed rank."
+ ],
+ "bugs": [
+  "Eviction sets awaiting, which blocks prediction until demand itself misses. After fill, residency blocks prediction again.",
+  "Any fill after an accepted context request is marked prefetched even for a demand fill, causing unused-prefetch penalties on eviction."
+ ],
+ "confidence": "high"
+}

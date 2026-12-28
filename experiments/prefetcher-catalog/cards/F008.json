@@ -1,0 +1,114 @@
+{
+ "id": "F008",
+ "title": "Demand-Filtered Outcome-Adaptive IP Stride Prefetcher",
+ "family": "PC stride",
+ "summary": "A 384-entry PC stride table tracks stride, confidence, degree (1 to 6), and L1 depth (1 to 3), paired with a 512-entry recent-line table filtering demands (32 loads) and prefetches (512 loads). Every eight L1 outcomes adjust degree and L1 depth. Confirmed strides issue to L1 then L2, crossing pages only after a repeated stride crosses a page.",
+ "novel_element": "Per-PC 8-outcome windows adapt degree and L1/L2 depth while a unified recent-line table filters recent demands and prefetches and refreshes prefetch timestamps on fill.",
+ "inputs": [
+  "PC",
+  "line address",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "384 entries x 173 bits",
+   "index": "hash(PC) mod 384",
+   "fields": [
+    "tag, last line, stride (18b)",
+    "conf (2b), degree (3b), l1_depth (2b)",
+    "gen (16b), outcomes/useful (8b), crossed (1b)"
+   ],
+   "update": [
+    "every load: update stride, confidence, and crossed-page flag",
+    "first use of prefetched line: increment outcomes and useful",
+    "eviction: increment outcomes; adjust degree and l1_depth every 8"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "recent line table",
+   "kind": "table",
+   "size": "512 entries x 118 bits",
+   "index": "hash(line) & 511",
+   "fields": [
+    "line (58b), stamp (32b)",
+    "owner (9b), generation (16b)",
+    "kind (2b), valid (1b)"
+   ],
+   "update": [
+    "every load: resolve useful L1 prefetch, then mark demand",
+    "fill: mark demand fill or refresh prefetch fill timestamp",
+    "eviction: resolve unused L1 prefetch and clear slot"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "load counter",
+   "kind": "global",
+   "size": "one 32-bit counter",
+   "index": null,
+   "fields": [
+    "operate_count (32b)"
+   ],
+   "update": [
+    "every load: increment by 1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "On PC miss, allocate entry with degree 2 and L1 depth 1, then return.",
+  "Update stride and confidence (0..3); reset if abs(delta) exceeds 65536 lines.",
+  "Set crossed_page only when a repeated stride crosses a 4 KiB page boundary.",
+  "If confidence >= 2, issue distances 1..degree (L1 up to l1_depth, rest L2), skipping recent lines."
+ ],
+ "throttle": "Steps L1 depth then degree down to 1 when <= 2/8 prefetches are useful.",
+ "degree": "up to 6 lines, L1D and L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "entries[384]: tag, last, stride, gen, conf, deg, l1_d, out, use, crossed; recent[512]; op_cnt",
+  "operate": [
+   "op_cnt++ ; line <- addr >> 6",
+   "if useful_prefetch then resolve_useful_l1(line) // +1 useful outcome",
+   "mark recent[h(line)] as demand at op_cnt",
+   "e <- entries[hash(ip) % 384]",
+   "if not e.valid or e.tag != ip then init e(deg<-2, l1_d<-1, gen++) ; return",
+   "delta <- line - e.last ; if delta == 0 then return",
+   "if abs(delta) > 65536 then reset_stride(e) ; e.last <- line ; return",
+   "if delta == e.stride then",
+   "  e.conf <- min(e.conf + 1, 3)",
+   "  if (line >> 6) != (e.last >> 6) then e.crossed <- 1",
+   "else e.stride <- delta ; e.conf <- 1 ; e.crossed <- 0",
+   "if e.conf >= 2 and e.stride != 0 then",
+   "  for d <- 1 to e.deg do",
+   "    pf <- line + e.stride * d",
+   "    if pf < 0 or ((pf >> 6) != (line >> 6) and not e.crossed) then break",
+   "    if recently_seen(pf) then continue // 32 demand, 512 prefetch",
+   "    if prefetch(pf, L1 if d <= e.l1_d else L2) then record recent[h(pf)]",
+   "e.last <- line"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  r <- recent[h(evicted_addr >> 6)]",
+   "  if r matches evicted L1 prefetch then record_outcome(r, false) ; clear r",
+   "line <- addr >> 6",
+   "if not prefetch then mark recent[h(line)] as demand at op_cnt",
+   "else if recent[h(line)] matches prefetch then recent[h(line)].stamp <- op_cnt"
+  ]
+ },
+ "storage_bits": 126880,
+ "storage_note": "384x173b PC entries + 512x118b recent table + 32b operate_count, using needed field widths.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

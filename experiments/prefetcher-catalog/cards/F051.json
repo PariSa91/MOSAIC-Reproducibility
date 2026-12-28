@@ -1,0 +1,134 @@
+{
+ "id": "F051",
+ "title": "Evicted-line return by set-fill interval",
+ "family": "temporal/address correlation",
+ "summary": "Per-set records keep, for each evicted line, the number of fills to its set between eviction and return,, with confidence and a lead in fills. On each load the accessed set and 24 others are scanned; the record due back soonest within its lead is requested into L1D. A two-repeat PC stride path runs only when no return candidate exists.",
+ "novel_element": "Return of an evicted line is predicted from an averaged eviction-to-return interval counted in fills to its set, issued when remaining fills fall within a lateness-adjusted lead.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Line timing records",
+   "kind": "table",
+   "size": "64 sets x 16 x 253 bits",
+   "index": "line mod 64, scan",
+   "fields": [
+    "line, evict fill count, interval",
+    "conf (0..7), trust (0..7), lead (8..64)",
+    "flags, retry and issue stamps"
+   ],
+   "update": [
+    "eviction: allocate, penalize unused prefetch, record set fill count",
+    "load miss: evicted record trains interval; outstanding sets lead up",
+    "first use of prefetched line: trust++, lead-- above 10"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Set fill counters",
+   "kind": "global",
+   "size": "64 x 32 bits",
+   "index": null,
+   "fields": [
+    "fills to set"
+   ],
+   "update": [
+    "fill: increment the filled set counter"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "IP stride table",
+   "kind": "table",
+   "size": "256 entries x 140 bits",
+   "index": "hash(ip) mod 256, full ip tag",
+   "fields": [
+    "last line",
+    "stride (within 32768)"
+   ],
+   "update": [
+    "every load: set last line and nonzero stride"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Refusal backoff",
+   "kind": "global",
+   "size": "5-bit backoff, 32-bit deadline",
+   "index": null,
+   "fields": [
+    "backoff (1..16)",
+    "global retry deadline"
+   ],
+   "update": [
+    "every load: refusal doubles backoff, success decrements it"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "scan accessed set and 24 cursor sets for evicted records, conf and trust >= 2",
+  "pick the record with fewest remaining fills, remaining <= lead; request it, L1D",
+  "if no candidate and stride repeats, request line + stride x 1..3 in page",
+  "after a refusal, issue nothing until the backoff deadline passes"
+ ],
+ "throttle": "refusal sets a global wait of 2 to 16 loads",
+ "degree": "1 return line or up to 3, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "rec[64][16]: line, evf, interval, conf, trust, lead, flags; fills[64]; ip[256]",
+  "operate": [
+   "clk++; r <- rec_find(line)",
+   "if r != null and r.evicted then train_interval(r, fills[set] - r.evf)",
+   "if r != null and r.outstanding and not hit and not r.late then",
+   "  r.lead <- min(64, r.lead + max(12, fills since issue + 8))",
+   "if r != null and useful_prefetch then r.trust++; r.lead-- // lead > 10",
+   "if r != null and hit then r.resident <- 1",
+   "s <- stride_update(ip, line) // two equal deltas",
+   "c <- nearest_return(set, 24 cursor sets); cursor <- cursor + 8",
+   "if c != null then",
+   "  if clk >= retry_until and not resident_or_pending(c.line) then",
+   "    if prefetch(c.line, L1) != 0 then mark_outstanding(c); return",
+   "    backoff <- min(16, max(2, backoff * 2)); retry_until <- clk + backoff",
+   "  return",
+   "if s != 0 then",
+   "  for k in 1 .. 3 do",
+   "    x <- line + s * k; stop if page(x) != page(line)",
+   "    if resident_or_pending(x) then continue",
+   "    if clk < retry_until or prefetch(x, L1) == 0 then break"
+  ],
+  "fill": [
+   "fills[set]++",
+   "if evicted_addr != 0 then",
+   "  o <- get_record(evicted) // allocate if absent",
+   "  if o.prefetched then o.trust -= 2; o.conf--; o.lead <- max(8, lead-4)",
+   "  o.evf <- fills[set]; o.flags <- evicted",
+   "n <- get_record(line); n.flags <- resident",
+   "if prefetch then n.prefetched <- 1"
+  ]
+ },
+ "storage_bits": 297035,
+ "storage_note": "Records 1024x253, fill counters 64x32, IP 256x140, cursor 6, clock 32, deadline 32, backoff 5 bits.",
+ "inert": [
+  "issue_clock is written on every request but never read.",
+  "After a failed return request the deadline guard always holds, so the stride path never runs that load.",
+  "replacement_score -1 for invalid records never applies; invalid records are taken before scoring.",
+  "The interval == 0 candidate test is redundant; confidence >= 2 implies a trained nonzero interval."
+ ],
+ "bugs": [],
+ "confidence": "medium"
+}

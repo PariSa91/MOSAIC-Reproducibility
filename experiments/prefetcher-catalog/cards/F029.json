@@ -1,0 +1,121 @@
+{
+ "id": "F029",
+ "title": "PC Two-Delta Correlation with Feedback Degree",
+ "family": "delta correlation",
+ "summary": "Keeps a 256-entry PC table storing the last two nonzero deltas and degree (1..4), a 1,024-entry hashed 2-delta correlation table, and a 512-entry prefetch tracker. Useful hits add +1 feedback and unused L1 evictions subtract -1, shifting degree at +-3. Confirmed contexts (conf >= 2) chain up to degree L1D prefetches within the 4 KiB page.",
+ "novel_element": "Pairs a hashed 1,024-entry PC-plus-two-delta correlation table with a per-PC +-3 feedback accumulator that tunes chained L1D prefetch degree between 1 and 4.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC delta history table",
+   "kind": "table",
+   "size": "256 entries x 210 bits",
+   "index": "PC mod 256",
+   "fields": [
+    "tag, last_line, d1, d2 (32b)",
+    "gen (16b), feedback (4b)",
+    "degree (3b), valid (1b)"
+   ],
+   "update": [
+    "every load: shift nonzero 32b delta into (d2, d1); init deg 2",
+    "first use of prefetched line: feedback += 1; ++deg at +3",
+    "unused L1 eviction: feedback -= 1; --deg at -3"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Two-delta correlation table",
+   "kind": "table",
+   "size": "1,024 entries x 67 bits",
+   "index": "mix64(context_key(PC, d2, d1)) mod 1024",
+   "fields": [
+    "key (32b), next_delta (32b)",
+    "conf (2b), valid (1b)"
+   ],
+   "update": [
+    "every load: if d1,d2 != 0, ++conf on delta match else replace"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Prefetch tracker",
+   "kind": "table",
+   "size": "512 entries x 86 bits",
+   "index": "mix64(line) mod 512",
+   "fields": [
+    "line (58b), state (3b)",
+    "owner (8b), gen (16b), valid"
+   ],
+   "update": [
+    "every load: state 4 on useful, 3 on late miss, clear on hit",
+    "prefetch fill: state 1->2, clear if state 3; demand fill clears",
+    "eviction: if state 2, feedback -= 1 and clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Update tracked-line state and useful feedback (+1) on the current line.",
+  "Look up PC mod 256; train correlation table with (PC, d2, d1) -> delta.",
+  "Shift (d2, d1) with current delta; if d2 != 0, chain up to degree steps.",
+  "At each step with conf >= 2 within page, issue L1D prefetch if untracked, stopping on refusal."
+ ],
+ "throttle": "Per-PC degree drops (min 1) whenever feedback reaches -3 from unused evictions.",
+ "degree": "1 to 4 lines, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "pc[256](tag,last,d1,d2,gen,fb,deg); corr[1024](key,next,conf); trk[512]",
+  "operate": [
+   "ln <- addr >> 6; t <- find_trk(ln)",
+   "if t != null then",
+   "  if useful_prefetch then apply_fb(t.owner, +1); t.st <- 4",
+   "  else if t.st == 1 and not cache_hit then t.st <- 3",
+   "  else if cache_hit and t.st != 4 then t.valid <- 0",
+   "e <- pc[ip mod 256]; if not e.valid or e.tag != ip then init_pc(e, ip, ln); return",
+   "d <- ln - e.last; if not fits_i32(d) then e.last <- ln; e.d1 <- 0; e.d2 <- 0; return",
+   "if d != 0 then",
+   "  if e.d1 != 0 and e.d2 != 0 then train(key(ip, e.d2, e.d1), d)",
+   "  e.d2 <- e.d1; e.d1 <- d",
+   "  if e.d2 != 0 then",
+   "    tgt <- ln; old <- e.d2; cur <- e.d1",
+   "    for k in 1..e.deg do",
+   "      if not predict(key(ip, old, cur), nd) then break",
+   "      tgt <- tgt + nd; if (tgt >> 6) != (ln >> 6) then break",
+   "      if not find_trk(tgt) then if prefetch(tgt, L1) == 0 then break; track(tgt)",
+   "      old <- cur; cur <- nd",
+   "e.last <- ln"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  o <- find_trk(evicted_addr >> 6)",
+   "  if o != null and o.st == 2 then apply_fb(o.owner, -1)",
+   "  if o != null then o.valid <- 0",
+   "t <- find_trk(addr >> 6)",
+   "if t == null then return",
+   "if prefetch then if t.st == 3 then t.valid <- 0 else t.st <- 2",
+   "else t.valid <- 0"
+  ]
+ },
+ "storage_bits": 166400,
+ "storage_note": "256*210 PC + 1024*67 correlation + 512*86 tracker bits.",
+ "inert": [
+  "The feedback clamp to -7..7 never binds; feedback stays within -2..2 after each step.",
+  "The next_delta == 0 test in predict_delta never fires; only nonzero deltas are trained."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,134 @@
+{
+ "id": "F021",
+ "title": "Single-delta chain with stride fallback",
+ "family": "delta correlation",
+ "summary": "A tagged PC table learns strides and a separate table maps one delta to its successor. At each step a confident transition overrides the repeated stride. Stride confidence and utility control path length and L1D depth, while demand history and tracked requests suppress duplicates.",
+ "novel_element": "Stride confidence controls the horizon even for a correlated path. A missing transition can use the stride and then resume correlation on the next step.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC streams",
+   "kind": "table",
+   "size": "256 entries x 170 bits",
+   "index": "folded PC mod 256",
+   "fields": [
+    "PC, generation, valid",
+    "line, stride, confidence",
+    "previous delta, valid, utility"
+   ],
+   "update": [
+    "every load: train nonzero strides through magnitude 2048",
+    "first use of prefetched line: credit owner or valid current slot",
+    "eviction: debit unused tracked resident owner"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Delta transitions",
+   "kind": "table",
+   "size": "512 entries x 88 bits",
+   "index": "hash(PC, previous delta)",
+   "fields": [
+    "PC, valid",
+    "two deltas (10b each)",
+    "confidence (3b)"
+   ],
+   "update": [
+    "every load: train consecutive nonzero steps through magnitude 256"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Demand filter",
+   "kind": "table",
+   "size": "128 entries x 91 bits",
+   "index": "folded line mod 128",
+   "fields": [
+    "line, timestamp, valid"
+   ],
+   "update": [
+    "every load: overwrite demand slot, suppress matches through age 40"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "128 x 4 x 117 bits plus 32-bit clock",
+   "index": "hash(line) mod 128",
+   "fields": [
+    "line, timestamp",
+    "owner, generation",
+    "state, L1 target"
+   ],
+   "update": [
+    "every load: age by load count, mark demand matches, track acceptances",
+    "prefetch fill: pending L1 becomes unused resident without timestamp refresh",
+    "eviction: retire matching record"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "require a nonzero step up to 2048 and a confident transition or stride",
+  "prefer each confident successor, otherwise repeat a stride with confidence at least two",
+  "skip recently demanded and tracked targets while advancing depth",
+  "request first one to three positions in L1D, remaining in L2; stop at five acceptances"
+ ],
+ "throttle": "Stop on page exit, refusal or no prediction. Low stride confidence limits depth.",
+ "degree": "Up to 5 total, L1D and L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "PC[256], map[512], recent[128], track[128][4]; owner utility U clamped 0..15",
+  "operate": [
+   "tick++, x <- addr >> 6, recent[hash(x)] <- (x,tick), t <- track(x)",
+   "if useful then credit matching generation 2 or untracked valid PC slot 1",
+   "if t exists then mark demanded and refresh stamp",
+   "if PC miss then reset, generation++ mod 65536, last <- x, U <- 8, return",
+   "d <- x - last, last <- x",
+   "if d == 0 then return",
+   "if abs(d) > 2048 then clear stride, confidence C and prior delta, return",
+   "train prior to d if both within 256, keep d as prior only within 256",
+   "stride S and map counts reset to 1 on change, increment to 7 on match",
+   "L <- 1 + (U >= 7 and C >= 3) + (U >= 12 and C >= 5)",
+   "H <- L + 2 * (U >= 9 and C >= 3) + 2 * (U >= 13 and C >= 5)",
+   "for i in 1..H until five accepted do",
+   "  d <- mapped step for d at confidence >= 2 else S if C >= 2 else stop",
+   "  x <- x + d, stop on page exit",
+   "  if recent(x,40) or tracked(x) then continue",
+   "  ok <- prefetch(x, L1) if i <= L else prefetch(x, L2)",
+   "  if not ok then return",
+   "  save pending x, level, owner and tick in first empty else oldest way"
+  ],
+  "fill": [
+   "track lookup expires pending, unused, demanded above ages 1024,2048,256",
+   "if evicted_addr != 0 then",
+   "  old <- remove track(evicted_addr >> 6)",
+   "  if old unused then debit matching generation 2",
+   "t <- track(addr >> 6)",
+   "if t pending and prefetch fill and t.L1 then mark unused, keep stamp",
+   "else if t pending and demand fill then mark demanded and refresh stamp"
+  ]
+ },
+ "storage_bits": 160160,
+ "storage_note": "58-bit lines, 13-bit stride, 10-bit correlation deltas, 16-bit generations, 32-bit timestamps and clock.",
+ "inert": [
+  "The cap at eight never acts. L1 depth reaches three and the two horizon extensions add at most four."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

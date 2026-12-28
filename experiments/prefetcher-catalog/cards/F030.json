@@ -1,0 +1,105 @@
+{
+ "id": "F030",
+ "title": "Directional PC footprints after stride requests",
+ "family": "hybrid/classifier",
+ "summary": "Each PC tracks stride, direction, current-page masks and offset confidence. Changing pages reinforces touched offsets and weakens others; tracked prefetched uses and evictions adjust offset confidence and utility. Repeated stride targets precede nearby directional footprint predictions, with at most three accepted requests.",
+ "novel_element": "The same PC offset counts learn from both completed pages and individual tracked outcomes. Utility selects the threshold for directional candidates after stride requests.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "256 sets x 2 entries x 201 bits, 256 hands and 64-bit clock",
+   "index": "mix64(line) modulo 256",
+   "fields": [
+    "line and last touch",
+    "owner index, PC and offset",
+    "valid and prefetched"
+   ],
+   "update": [
+    "every load: refresh lookup matches; discard demand match after feedback",
+    "fill: mark prefetch or invalidate demand fill",
+    "eviction: penalize marked record then invalidate"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC footprint",
+   "kind": "table",
+   "size": "128 entries x 561 bits",
+   "index": "PC modulo 128",
+   "fields": [
+    "PC, page, valid, masks",
+    "64 offset scores and utility",
+    "last line, stride, confidence, direction"
+   ],
+   "update": [
+    "every load: train nonzero stride and learn footprint on page change",
+    "first use of prefetched line: add two to offset, one to utility",
+    "eviction: subtract two from offset, one from utility for marked line"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "try repeated stride distances 1 and 2 within page, targeting L1D then L2",
+  "consider untouched unissued offsets in last nonzero direction meeting utility-dependent confidence threshold",
+  "nearest first, forward on ties; target L1D within two lines and L2 beyond",
+  "skip issued offsets and tracked lines; continue after refusals until three accepted or candidates exhausted"
+ ],
+ "throttle": "Lower utility raises footprint confidence threshold from 4 to 5 or 6.",
+ "degree": "3 accepted total, L1D and L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "PC(last,s,c,dir,page,A,I,C[64],U), tracker T, uint64 clock t",
+  "operate": [
+   "t++, r <- touch(T,line) // expire after 256 idle loads",
+   "if useful and r.prefetched then feedback(r,1)",
+   "invalidate matching r, p <- PC[ip mod 128]",
+   "if tag miss then reset p with line,page,A bit,U set to 3, return",
+   "d <- line - last, last <- line",
+   "if d != 0 then",
+   "  dir <- sign(d), c <- min(3,c + 1) if d == s else 1, s <- d",
+   "if page changes then",
+   "  for o in 0..63 do C[o] <- clamp(C[o] + 2 * A[o] - 1,0,7)",
+   "  replace page and clear A,I",
+   "A[offset] <- 1, threshold <- 6 - int(U >= 3) - int(U >= 5)",
+   "if c >= 2 then queue same page line + s for L1 and line + 2 * s for L2",
+   "append offsets with C >= threshold, A == 0, I == 0 in dir",
+   "order appended by distance then forward, L1 within 2 lines else L2",
+   "for each queued x until 3 accepted do",
+   "  if I[offset(x)] or touch(T,x) then continue",
+   "  if near(x) then ok <- prefetch(x, L1) else ok <- prefetch(x, L2)",
+   "  if ok then mark I and track x unfilled in free, expired or oldest slot"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  r <- touch(T,evicted_addr div 64)",
+   "  if r.prefetched then feedback(r,-1)",
+   "  invalidate matching r",
+   "r <- touch(T,line)",
+   "if prefetch_fill then mark match prefetched else invalidate match",
+   "feedback(r,b) on matching PC tag adds 2 * b to C[r.offset] and b to U",
+   "clamp both scores to 0..7"
+  ]
+ },
+ "storage_bits": 175040,
+ "storage_note": "Full PCs and timestamps, 58-bit lines, 52-bit pages, 59-bit signed stride, packed scores, flags and one-bit hands.",
+ "inert": [
+  "Forward tie preference cannot distinguish eligible offsets: direction is nonzero once scores can qualify and restricts offsets to one side."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,121 @@
+{
+ "id": "F067",
+ "title": "PC-offset trigger to same-page target offsets",
+ "family": "spatial footprint",
+ "summary": "A 24-entry history of recent loads trains a 1024-entry table keyed by hashed PC class and page offset; each later same-page access offset becomes a target with support and mean lag. A load requests up to 2 targets with support >= 2 in its page. The transition table issues all requests; the stride table only adds score and picks L1D.",
+ "novel_element": "Pairwise trigger-offset to target-offset support learned from a 24-load window, with stride agreement and mean lag only reweighting ranking and fill level.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Access history ring",
+   "kind": "history",
+   "size": "24-entry ring x 139 bits",
+   "index": null,
+   "fields": [
+    "page, event number",
+    "trigger key, offset"
+   ],
+   "update": [
+    "every load: append page, key, offset"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Trigger target table",
+   "kind": "table",
+   "size": "1,024 entries x 109 bits",
+   "index": "hash(key), key = PC class x 64 + offset",
+   "fields": [
+    "key (16b)",
+    "4 targets: offset, support (0..15)",
+    "lag sum, lag count"
+   ],
+   "update": [
+    "every load: same-page history keys gain this offset as target",
+    "every N loads: every 16384, halve all support"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "512 entries x 189 bits",
+   "index": "hash(ip) mod 512, full ip tag",
+   "fields": [
+    "last line, stride",
+    "conf (0..3)"
+   ],
+   "update": [
+    "every load: conf++ on repeat, reset 0 on new stride"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Recent requests",
+   "kind": "history",
+   "size": "256-entry ring x 123 bits",
+   "index": null,
+   "fields": [
+    "line",
+    "event number"
+   ],
+   "update": [
+    "every load: append each accepted request"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "look up trigger entry for (hashed PC class, offset); targets with support >= 2",
+  "score support x 4, +6+conf if line + stride hits it, +2 if lag 3..15",
+  "request best two not requested within 96 loads; refused tries next target",
+  "L1D if stride match or support >= 3, else L2"
+ ],
+ "throttle": "targets with support below 2 are not requested",
+ "degree": "up to 2 lines, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": false,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "trig[1024]: key, tgt[4]: off, sup, lagsum, lagcnt; hist[24]; str[512]; rec[256]",
+  "operate": [
+   "ev++; if ev mod 16384 == 0 then halve_all_support()",
+   "key <- (hash(ip) mod 1024) * 64 + off",
+   "for h in hist do",
+   "  if h.page == page and h.off != off then learn(h.key, off, ev - h.ev)",
+   "(s, c) <- stride_update(ip, line) // conf 0..3",
+   "e <- trig_lookup(key) // reset on key mismatch",
+   "n <- 0",
+   "for t in targets by score, support >= 2 do",
+   "  if n == 2 then break",
+   "  x <- page * 64 + t.off",
+   "  if requested_within_96(x) then continue",
+   "  sm <- c >= 1 and line + s == x",
+   "  if sm or t.sup >= 3 then ok <- prefetch(x, L1)",
+   "  else ok <- prefetch(x, L2)",
+   "  if ok then rec_append(x); n++",
+   "hist_append(page, ev, key, off)"
+  ],
+  "fill": [
+   "no action"
+  ]
+ },
+ "storage_bits": 243285,
+ "storage_note": "Triggers 1024x109, history 24x139, stride 512x189, recent 256x123, counter 64, cursors 5 and 8 bits.",
+ "inert": [
+  "The age <= 24 test in training always holds; every ring entry is at most 24 loads old.",
+  "The t.offset == offset skip never fires; targets are only learned with an offset different from the key offset.",
+  "The mean_lag <= 15 test always holds and the lag_sum 255 cap never binds, since each lag is capped at 15."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

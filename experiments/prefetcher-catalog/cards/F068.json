@@ -1,0 +1,132 @@
+{
+ "id": "F068",
+ "title": "Pressure-Classified Two-Offset Page Predictor",
+ "family": "spatial footprint",
+ "summary": "Only the page-offset context predictor issues requests (no stride or next-line fallback). A 128-entry page table tracks each page's two prior offsets and per-offset demand counts, indexing a shared 3x64x64 support table keyed by set-pressure class and hashed 2-offset context. Loads issue at most 1 L1D prefetch gated by a 256-entry usefulness table.",
+ "novel_element": "Predicts a single in-page offset from shared 2-bit support counts keyed by hashed 2-offset history and 3-level cache-set pressure class, gated by per-key usefulness.",
+ "inputs": [
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "page state table",
+   "kind": "table",
+   "size": "128 entries x 418 bits + 32b clock",
+   "index": "hash(page) mod 32 (32 sets x 4 ways)",
+   "fields": [
+    "tag (52b), resident/pending/pf masks (192b)",
+    "demand_count[64] (128b), stamp (32b)",
+    "prev/last offset (12b), valid flags (2b)"
+   ],
+   "update": [
+    "every load: increment demand_count, shift 2-offset history",
+    "fill: set resident/prefetched bits, clear pending",
+    "eviction: clear resident/pending; decrement demand_count if unused prefetch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "offset template table",
+   "kind": "table",
+   "size": "12,288 entries x 2 bits",
+   "index": "[pressure_class (0..2)][hash(2 offsets) & 63][offset]",
+   "fields": [
+    "support (2b, 0..3)"
+   ],
+   "update": [
+    "every load: increment support if history_valid and pressure_avg < 14"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "set pressure array",
+   "kind": "table",
+   "size": "64 entries x 4 bits + 6b fill counter",
+   "index": "L1 set (line & 63)",
+   "fields": [
+    "set_pressure (4b, 0..15)",
+    "nonprefetch_fills (6b)"
+   ],
+   "update": [
+    "fill: +1 on non-prefetch fill (+1 more on eviction); decay all every 64 fills"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "outcome feedback tables",
+   "kind": "table",
+   "size": "256x73b tracker + 256x31b feedback",
+   "index": "line & 255; key & 255",
+   "fields": [
+    "tracked line (58b), key (14b), valid (1b)",
+    "feedback key (14b), attempts (8b), hits (8b)"
+   ],
+   "update": [
+    "every load: increment attempts on issue; increment hits on useful hit",
+    "eviction: clear evicted_addr from tracker"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "Increment demand_count[offset]; if history_valid and pressure_avg < 14, increment template support.",
+  "Collect targets != offset with support >= 2 (requiring support == 3 if demand_count == 0).",
+  "Sort candidates by support descending, skipping resident, pending, and < 25% useful keys.",
+  "Issue the first accepted L1D prefetch (at most 1 per load), then shift 2-offset history."
+ ],
+ "throttle": "Skips keys with >=2 attempts and <25% useful; stops training at pressure >=14.",
+ "degree": "up to 1 line, L1D only",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "pages[32][4]; tmpl[3][64][64]; press[64]; track[256]; fb[256]; clocks",
+  "operate": [
+   "load_clock++ ; line <- addr >> 6 ; page <- line >> 6 ; off <- line & 63",
+   "p <- find_or_alloc_page(page) ; p.stamp <- ++page_clock",
+   "if useful_prefetch then p.pf[off] <- 0 ; resolve_prediction(line, true)",
+   "p.demand_cnt[off] <- min(p.demand_cnt[off] + 1, 3)",
+   "if p.hist_valid then",
+   "  avg <- (press[p.prev] + press[p.last]) >> 1",
+   "  cls <- 0 if avg < 3 else (1 if avg < 8 else 2)",
+   "  ctx <- (p.prev * 13 + p.last * 7 + (p.prev ^ p.last) * 3) & 63",
+   "  if avg < 14 then tmpl[cls][ctx][off] <- min(tmpl[cls][ctx][off] + 1, 3)",
+   "  cands <- targets t != off with sup>=2 and (p.demand_cnt[t]>0 or sup==3)",
+   "  sort cands by support descending",
+   "  for t in cands do",
+   "    if p.res[t] or p.pend[t] or track_pending(page, t) then continue",
+   "    if fb[key].att >= 2 and fb[key].hits*100 < fb[key].att*25 then continue",
+   "    if prefetch((page << 6) | t, L1) then",
+   "      p.pend[t] <- 1 ; remember_prediction(target, key) ; break",
+   "if p.hist_valid then p.prev <- p.last ; p.last <- off",
+   "else p.prev <- off ; p.last <- off ; p.hist_valid <- 1"
+  ],
+  "fill": [
+   "line <- addr >> 6 ; p <- find_or_alloc_page(line >> 6) ; off <- line & 63",
+   "p.res[off] <- 1 ; p.pend[off] <- 0 ; p.pf[off] <- (prefetch != 0)",
+   "if evicted_addr != 0 then",
+   "  ev_line <- evicted_addr >> 6 ; clear track(ev_line)",
+   "  if page(ev_line) exists then clear res/pend ; if pf then demand_cnt--",
+   "if not prefetch then",
+   "  press[line & 63]++ ; if evicted_addr != 0 then press[ev_line & 63]++",
+   "  if (++nonpf_fills & 63) == 0 then decrement all non-zero press[0..63]"
+  ]
+ },
+ "storage_bits": 105030,
+ "storage_note": "128x418b pages + 12288x2b templates + 64x4b pressure + 256x73b track + 256x31b feedback + 70b clocks.",
+ "inert": [
+  "load_clock is incremented on every pf_operate call and never read anywhere.",
+  "Guard !p->history_valid in pressure_class and duplicate check in remember_prediction are always false; resolve_prediction(t.line, false) on overwrite is a no-op."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

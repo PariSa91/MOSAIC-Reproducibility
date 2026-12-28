@@ -1,0 +1,132 @@
+{
+ "id": "F009",
+ "title": "Stride degree from lateness and use",
+ "family": "PC stride",
+ "summary": "A PC table predicts repeated strides and tracks two feedback windows. Every two outstanding-request demand misses increase degree, while every 16 useful or unused outcomes can raise or lower it. The scan skips lines recorded in L1D or in any tracking state.",
+ "novel_element": "The late counter changes degree independently of useful outcomes. A late request can enter the unused resident state on a later prefetch fill.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC streams",
+   "kind": "table",
+   "size": "256 entries x 186 bits",
+   "index": "PC mod 256",
+   "fields": [
+    "PC, generation, valid",
+    "line, stride, confidence",
+    "degree, outcomes, useful, late"
+   ],
+   "update": [
+    "every load: train signed 32-bit stride, check request feedback",
+    "load miss: increase owner degree every two pending misses",
+    "eviction: count unused resident prefetch as unsuccessful"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "512 sets x 2 ways x 85 bits",
+   "index": "hash(line) mod 512",
+   "fields": [
+    "line, owner",
+    "generation",
+    "state (3b)"
+   ],
+   "update": [
+    "every load: track acceptance, credit useful flag or classify pending demand",
+    "prefetch fill: pending or late becomes unused resident",
+    "eviction: retire matching record"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Fallback pointers",
+   "kind": "table",
+   "size": "512 entries x 1 bit",
+   "index": "tracking set",
+   "fields": [
+    "next way"
+   ],
+   "update": [
+    "every load: toggle only when replacing live records"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "L1 mirror",
+   "kind": "table",
+   "size": "768 entries x 59 bits",
+   "index": "L1 set and way",
+   "fields": [
+    "line, valid"
+   ],
+   "update": [
+    "fill: retire different old line and save incoming line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "train on nonzero signed 32-bit deltas and require confidence at least two",
+  "walk stride multiples through the current degree within the page",
+  "skip L1D lines and all tracked lines, including late and used records",
+  "request L1D until refusal"
+ ],
+ "throttle": "Zero delta stays silent; unrepresentable deltas reset stride. Degree ranges from one to eight.",
+ "degree": "Up to 8 lines, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "PC[256], T[512][2], pointers[512], L1[64][12]; feedback checks generation",
+  "operate": [
+   "x <- addr >> 6, t <- track(x)",
+   "if t exists and useful and t.state != used then",
+   "  outcome(t,1), t.state <- used",
+   "else if pending(t) and hit then clear t",
+   "else if pending(t) then",
+   "  t.state <- late, increment owner late count",
+   "  if count == 2 then owner.D <- min(8, owner.D + 1), count <- 0",
+   "if PC miss then reset, cycle generation 1..65535, D <- 2, last <- x, return",
+   "d <- x - last, last <- x",
+   "if not signed32(d) then S <- 0, C <- 0, return",
+   "if d == 0 then return",
+   "if S == d then C <- min(3, C + 1)",
+   "else S <- d, C <- 1, return",
+   "for i in 1..D do",
+   "  y <- x + i * S, stop at page boundary",
+   "  if resident(y) or tracked(y) then continue",
+   "  if not prefetch(y, L1) then return",
+   "  track pending y by owner, replace empty then used then late then rotate"
+  ],
+  "fill": [
+   "old <- valid slot line else nonzero evicted address line",
+   "if valid slot changes line or invalid slot has eviction then",
+   "  if old tracked unused resident then outcome(old,0)",
+   "  clear old tracking",
+   "save incoming line in L1 mirror",
+   "if prefetch fill then change pending or late to unused resident",
+   "else clear incoming tracking unless used",
+   "outcome batches of 16 adjust D by (uses >= 12) - (uses <= 4), clamp 1..8"
+  ]
+ },
+ "storage_bits": 180480,
+ "storage_note": "58-bit lines, 16-bit generations, 4-bit degree and sample counters, 1-bit late count between updates, 512 replacement bits.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

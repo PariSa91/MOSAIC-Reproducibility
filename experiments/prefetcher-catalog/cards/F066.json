@@ -1,0 +1,141 @@
+{
+ "id": "F066",
+ "title": "Joint delta and offset voting",
+ "family": "hybrid/classifier",
+ "summary": "A per-PC delta transition and up to three same-page offsets learned from recent triggers compete for one request. Matching targets add their scores. PC-class counts of useful, unused and displaced-line returns affect only the winning target level.",
+ "novel_element": "Each distinct same-page trigger among the previous 24 loads trains up to three offsets, and the resulting weights add to a delta prediction.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Delta contexts",
+   "kind": "table",
+   "size": "512 entries x 675 bits",
+   "index": "folded PC mod 512",
+   "fields": [
+    "PC and last line",
+    "last delta and flags",
+    "4 transitions and counts"
+   ],
+   "update": [
+    "every load: train successive nonzero deltas with counts capped at 15"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Offset predictors",
+   "kind": "table",
+   "size": "2048 entries x 50 bits plus 24 x 139-bit history",
+   "index": "hash(10-bit PC class, offset)",
+   "fields": [
+    "trigger key and valid",
+    "3 offset counts",
+    "page, time and key history"
+   ],
+   "update": [
+    "every load: train latest occurrence per same-page key on differing offsets"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request filters",
+   "kind": "history",
+   "size": "128 x 123 bits plus 32 x 129 bits and 103 clock bits",
+   "index": null,
+   "fields": [
+    "recent lines and ages",
+    "L1 pending class",
+    "clock and cursors"
+   ],
+   "update": [
+    "every load: record accepted line, retain class only for L1",
+    "prefetch fill: consume first matching pending record"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Placement feedback",
+   "kind": "table",
+   "size": "128 x 189-bit records plus 64 x 12-bit counters",
+   "index": "line match and 6-bit PC class",
+   "fields": [
+    "target and victim",
+    "load time and flags",
+    "useful, unused, returned"
+   ],
+   "update": [
+    "prefetch fill: pair target with displaced line",
+    "every load: count first useful and displaced returns within 4096 loads",
+    "eviction: count tracked live targets as unused regardless of age"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "train current offset from distinct same-page trigger keys among previous 24 loads",
+  "combine one possibly cross-page delta and three same-page offsets with counts >= 2",
+  "sum votes, exclude requests within 128 loads, take first maximum with delta first",
+  "send to L1 only at score >= 5 with both class tests satisfied; otherwise L2"
+ ],
+ "throttle": "Suppress recent targets; try no second choice on refusal.",
+ "degree": "One line, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "Zero initially. x is line, o offset, c PC class. Counts saturate at 15.",
+  "operate": [
+   "t++; updateUsefulAndNonzeroVictimReturnsOnce(x,useful,4096,15)",
+   "key <- pair(fold(PC) mod 1024,o); c <- fold(PC) mod 64",
+   "for h in newestPerKeyOnPageAmongLast24InSlotOrder(x) do",
+   "  if h.offset != o then learnOffset(h.key,o,3,15) // replace at 1 else weaken",
+   "p <- taggedPCOrReset(PC,x); d <- x - p.last; p.last <- x",
+   "if d != 0 then",
+   "  trainPreviousToCurrentIfKnown(p,d,4,15) // weaken mismatches above 1",
+   "  if count(p,d) >= 2 and x + outcome(p,d) >= 0 then",
+   "    addVote(x + outcome(p,d),2 + count(p,d))",
+   "  p.previous <- d",
+   "for a in targetsOrResetOnAlias(key) do",
+   "  if a.count >= 2 then addVote(onPage(x,a.offset),1 + a.count)",
+   "y <- firstMaxSumExcludingRecent(128)",
+   "if y exists then",
+   "  ok <- score[y] >= 5 and returns[c] <= U[c] + 1 and waste[c] <= U[c] + 2",
+   "  if prefetch(y,choose(ok,L1,L2)) then",
+   "    rememberRecent(y); if ok then pendingFreeExpiredOrOldest(y,t,c,4096)",
+   "appendHistory(page(x),t,key,o)"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  for live sponsor of evicted_addr >> 6 do",
+   "    live <- false; waste[c] <- min(15,waste[c] + 1)",
+   "if prefetchFill and pendingMatch(addr >> 6) then",
+   "  c <- consumeFirstPendingClass(addr >> 6)",
+   "  sponsorFreeExpiredOrOldest(addr >> 6,evicted_addr >> 6,t,c,4096)"
+  ]
+ },
+ "storage_bits": 496271,
+ "storage_note": "58-bit lines, 59-bit deltas, 52-bit pages, 7-bit sentinel offsets, 64-bit times, 32-bit history and 7-bit recent cursors.",
+ "inert": [
+  "Candidate capacity four cannot truncate one delta plus three offsets. All scanned candidate valid flags are true.",
+  "The PC entry is initialized before the delta helper, so its invalid-entry branch never runs.",
+  "A trained outcome is nonzero. The zero-delta branch, target inequality and 64-bit positive addition overflow guard cannot reject a prediction.",
+  "History entries are already from the preceding 24 loads. The lag and earlier-than-now checks add nothing before timestamp wrap.",
+  "Only different offsets train a key. A populated target cannot equal its trigger; empty offsets already fail the count threshold.",
+  "PC classes already fit six bits. Repeated class masks do not change them."
+ ],
+ "bugs": [
+  "Positive delta targets above the 58-bit line range pass the 64-bit addition check and wrap when converted to byte addresses."
+ ],
+ "confidence": "high"
+}

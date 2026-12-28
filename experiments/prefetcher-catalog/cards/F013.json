@@ -1,0 +1,136 @@
+{
+ "id": "F013",
+ "title": "Per-PC stride, usefulness and lateness degree",
+ "family": "PC stride",
+ "summary": "A 256-entry PC table keeps last line, stride, 2-bit confidence and degree (1..8). A tracking table follows issued lines; an L1 shadow detects evictions. After a stride repeats, lines at stride x 1..degree within the page go to L1D; usefulness every 12 outcomes and every 3 late demands adjust degree.",
+ "novel_element": "Late demands raise the degree (one step per three late arrivals) instead of the distance; prefetching stops when all four tracking ways are outstanding.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "256 entries x 187 bits",
+   "index": "ip mod 256, full ip tag",
+   "fields": [
+    "last line, stride (32b)",
+    "conf (2b), degree (1..8)",
+    "outcomes, useful, late"
+   ],
+   "update": [
+    "every load: retrain stride and confidence, set last line",
+    "first use of prefetched line: useful outcome counted",
+    "load miss: on outstanding line, late++, degree++ at 3"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Line tracking table",
+   "kind": "table",
+   "size": "256 sets x 4 ways x 85 bits",
+   "index": "hash(line) bits 56..63",
+   "fields": [
+    "line",
+    "owner slot, generation",
+    "state (0..4)"
+   ],
+   "update": [
+    "every load: issued lines allocated, outstanding ways never replaced",
+    "prefetch fill: outstanding or late becomes resident",
+    "eviction: resident unused gives useless outcome, entry freed"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "L1 shadow tags",
+   "kind": "table",
+   "size": "768 entries x 59 bits",
+   "index": "fill set and way",
+   "fields": [
+    "line",
+    "valid"
+   ],
+   "update": [
+    "fill: record line, retire overwritten line"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "replace_way array",
+   "kind": "global",
+   "size": "256 x 8 bits",
+   "index": null,
+   "fields": [
+    "way pointer"
+   ],
+   "update": [
+    "fill: never written after init"
+   ],
+   "novel": false,
+   "read_at_decision": false
+  }
+ ],
+ "decision": [
+  "new or mismatched PC entry: reset entry, request nothing",
+  "if delta repeats stride (conf >= 2), walk d = 1..degree",
+  "target line + stride x d; stop at page boundary; skip shadow or tracked",
+  "stop if no tracking way is free of outstanding, or request refused"
+ ],
+ "throttle": "every 12 outcomes: degree-- if at most 3 were useful",
+ "degree": "up to 8 lines, L1D",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "pc[256]: tag, last, stride, conf, degree, outc, useful, late; trk[256][4]; sh[768]",
+  "operate": [
+   "t <- trk_find(line)",
+   "if t != null and useful_prefetch and t.state != 3 then",
+   "  outcome(t.owner, true); t.state <- 3 // window 12",
+   "else if t != null and t.state == 1 then",
+   "  if hit then t.state <- 0",
+   "  else late_event(t.owner); t.state <- 4 // degree++ every 3",
+   "e <- pc[ip mod 256]",
+   "if e.tag != ip then reset(e, line); e.degree <- 2; return",
+   "d <- line - e.last",
+   "if d != 0 and d == e.stride then e.conf <- min(3, e.conf + 1)",
+   "else if d != 0 then e.stride <- d; e.conf <- 1",
+   "if d != 0 and e.conf >= 2 then",
+   "  for k in 1 .. e.degree do",
+   "    x <- line + e.stride * k; stop if page(x) != page(line)",
+   "    if sh_has(x) or trk_find(x) != null then continue",
+   "    s <- trk_slot(x); if s == null then break // free, 3, 4, 2",
+   "    if prefetch(x, L1) == 0 then break; s <- (x, owner, 1)",
+   "e.last <- line"
+  ],
+  "fill": [
+   "old <- sh[set][way]",
+   "if old.valid and old.line != line then retire(old.line)",
+   "else if not old.valid and evicted_addr != 0 then retire(evicted)",
+   "sh[set][way] <- line",
+   "t <- trk_find(line)",
+   "if t != null and prefetch and t.state in (1, 4) then t.state <- 2",
+   "else if t != null and not prefetch then t.state <- 0",
+   "retire(x): if trk state 2 then outcome(owner, false); state 0"
+  ]
+ },
+ "storage_bits": 182272,
+ "storage_note": "PC 256x187, tracking 1024x85, shadow 768x59, unused replace_way 256x8; line fields 58 bits.",
+ "inert": [
+  "replace_way[256] is declared and cleared at init but never read or written afterwards.",
+  "The < 255 caps on outcomes, useful and late never bind; outcomes and useful reset at 12, late resets at 3."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

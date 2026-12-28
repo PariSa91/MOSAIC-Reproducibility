@@ -1,0 +1,14 @@
+450.soplex far8     champsim 0.3520 ( +23.0%)  model 0.3758 ( +13.1%)  diff -10.0
+450.soplex ips1     champsim 0.3670 ( +28.3%)  model 0.4149 ( +24.8%)  diff  -3.4
+450.soplex ips3     champsim 0.3952 ( +38.1%)  model 0.4402 ( +32.5%)  diff  -5.7
+450.soplex ips6     champsim 0.4062 ( +42.0%)  model 0.4557 ( +37.1%)  diff  -4.9
+450.soplex ipsnl    champsim 0.4240 ( +48.2%)  model 0.4555 ( +37.1%)  diff -11.1
+450.soplex junk2    champsim 0.3843 ( +34.3%)  model 0.4174 ( +25.6%)  diff  -8.7
+450.soplex junk6    champsim 0.3783 ( +32.2%)  model 0.4250 ( +27.9%)  diff  -4.3
+450.soplex nl1      champsim 0.3572 ( +24.9%)  model 0.3899 ( +17.3%)  diff  -7.5
+450.soplex nl2      champsim 0.3649 ( +27.5%)  model 0.3902 ( +17.4%)  diff -10.1
+450.soplex nl4      champsim 0.3636 ( +27.1%)  model 0.3874 ( +16.6%)  diff -10.5
+450.soplex none     champsim 0.2861 (  +0.0%)  model 0.3324 (  +0.0%)  diff  +0.0
+450.soplex pgd2     champsim 0.3853 ( +34.7%)  model 0.4303 ( +29.5%)  diff  -5.2
+450.soplex pgd5     champsim 0.4055 ( +41.7%)  model 0.4557 ( +37.1%)  diff  -4.6
+450.soplex-247B: n=13 Pearson r=0.961 Spearman rho=0.967 max |diff|=11.1 points

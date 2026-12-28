@@ -1,0 +1,132 @@
+{
+ "id": "F059",
+ "title": "PC stride with set-recency return records",
+ "family": "PC stride",
+ "summary": "Each set keeps a 12-bit signature of the last six demand recency-rank codes and 16 records of evicted lines with the signature at their return. The record path only picks lines not awaiting return and not resident, so requests come almost entirely from a PC stride path of 2 to 6 lines, reduced under refusals.",
+ "novel_element": "Per-set signature of six 2-bit LRU-rank codes, matched exactly against the signature recorded when an evicted line missed again, with per-record usefulness quality.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "Set way shadow",
+   "kind": "table",
+   "size": "64 sets x 12 ways x 124 bits",
+   "index": "fill set and way",
+   "fields": [
+    "line, last use time",
+    "valid, prefetched"
+   ],
+   "update": [
+    "fill: record line, time and prefetch flag",
+    "load hit: refresh last use time"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Set rank signature",
+   "kind": "global",
+   "size": "64 x 12-bit signature, 64 x 3-bit depth",
+   "index": null,
+   "fields": [
+    "six 2-bit rank codes",
+    "depth (0..6)"
+   ],
+   "update": [
+    "every load: shift in rank code of hit way, miss code 3"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Return records",
+   "kind": "table",
+   "size": "64 sets x 16 x 143 bits",
+   "index": "line mod 64, scan",
+   "fields": [
+    "line, last event",
+    "context (12b), conf (0..7)",
+    "quality (-7..7), awaiting"
+   ],
+   "update": [
+    "eviction: allocate or reuse record, set awaiting",
+    "load miss: awaiting record takes context, conf up on match",
+    "first use of prefetched line: quality++; overwrite unused: quality--"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "IP stride table",
+   "kind": "table",
+   "size": "1,024 entries x 187 bits",
+   "index": "ip mod 1024, full ip tag",
+   "fields": [
+    "last line",
+    "stride"
+   ],
+   "update": [
+    "every load without a record candidate: update last line, stride"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "if set depth 6: pick record, not awaiting, not resident or pending, same context",
+  "record needs conf >= 2 and quality > -3; request it to L1D",
+  "if no record candidate and delta equals previous stride, request line + stride x k",
+  "k up to 6, 4 or 2 by refusal pressure; stop at page boundary"
+ ],
+ "throttle": "refusal pressure >= 5 limits stride to 4 lines, >= 12 to 2",
+ "degree": "1 record line or up to 6, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "ways[64][12]; sig[64], depth[64]; rec[64][16]; ip[1024]; pend[512]; press",
+  "operate": [
+   "ev++; set <- line mod 64; w <- find_way(set, line)",
+   "if hit and w >= 0 then rank <- lru_rank(set, w) else rank <- 12",
+   "if useful_prefetch and w >= 0 then quality(line, +1); ways[set][w].pf <- 0",
+   "sig[set] <- (sig[set] * 4 + code(rank)) mod 4096",
+   "depth[set] <- min(6, depth + 1)",
+   "train_return(set, line) // awaiting records only",
+   "if hit and w >= 0 then ways[set][w].last <- ev",
+   "if depth[set] == 6 then",
+   "  r <- best record: not awaiting, not resident, not pending, ctx == sig",
+   "  if r != null then prefetch(r.line, L1); return // refusal: press++",
+   "e <- ip[ip mod 1024]; if e.tag != ip then reset(e, line); return",
+   "d <- line - e.last",
+   "deg <- 6; if press >= 12 then deg <- 2 else if press >= 5 then deg <- 4",
+   "if d != 0 and d == e.stride then",
+   "  for k in 1 .. deg do // no break on refusal",
+   "    x <- line + d * k; stop if page(x) != page(line); prefetch(x, L1)",
+   "if d != 0 then e.stride <- d",
+   "e.last <- line"
+  ],
+  "fill": [
+   "ev++; pend_clear(line)",
+   "if ways[set][way].valid and ways[set][way].pf then quality(old, -1)",
+   "if evicted_addr != 0 then note_eviction(set, evicted) // awaiting 1",
+   "ways[set][way] <- (line, ev, valid, pf <- prefetch)"
+  ]
+ },
+ "storage_bits": 497158,
+ "storage_note": "Records 1024x143, ways 768x124, sig 64x12, depth 64x3, IP 1024x187, pending 512x123, counters 64 and 6.",
+ "inert": [
+  "Because record requests almost never issue, record quality, context confidence and the refused-candidate skip of the stride path rarely affect requests."
+ ],
+ "bugs": [
+  "try_context_prediction skips records with awaiting_return set, which are exactly the evicted lines; returned lines are resident, so record requests almost never issue."
+ ],
+ "confidence": "medium"
+}

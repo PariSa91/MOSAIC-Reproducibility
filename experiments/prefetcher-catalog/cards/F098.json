@@ -1,0 +1,141 @@
+{
+ "id": "F098",
+ "title": "Dual-context footprints alongside repeated stride",
+ "family": "hybrid/classifier",
+ "summary": "A repeated nonzero PC stride tries three L1 targets first. Independently, retired page footprints train two offset histograms keyed by the entry PC with either entry offset or previous global offset. Joint support and outcome feedback select one additional target and its level.",
+ "novel_element": "The transition key uses the preceding load offset across pages. Both contexts must support an offset, and their weaker count dominates its score.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride",
+   "kind": "table",
+   "size": "1024 entries x 182 bits",
+   "index": "PC mod 1024",
+   "fields": [
+    "PC and valid",
+    "last line",
+    "signed stride"
+   ],
+   "update": [
+    "every load: retain last nonzero delta, predict on its repetition"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Active pages",
+   "kind": "table",
+   "size": "128 entries x 321 bits plus 71 global bits",
+   "index": "page number, fully associative",
+   "fields": [
+    "page, age and valid",
+    "three 64-bit masks",
+    "two context indices"
+   ],
+   "update": [
+    "every load: update LRU, touched mask and previous global offset",
+    "fill: clear evicted and set filled resident bits on tracked pages"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Context histograms",
+   "kind": "table",
+   "size": "2 x 64 x 65 eight-bit counters",
+   "index": "hash(entry PC, entry offset) or hash(entry PC, previous offset)",
+   "fields": [
+    "page counts",
+    "offset counts"
+   ],
+   "update": [
+    "every load: on page replacement count footprints spanning four lines or more"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Requests and feedback",
+   "kind": "table",
+   "size": "512 x 138 and 512 x 19 bits plus two 64-bit clocks",
+   "index": "full line search and hashed context-offset pair",
+   "fields": [
+    "line, age and flags",
+    "context and offset",
+    "feedback key and score"
+   ],
+   "update": [
+    "every load: remember accepted requests and reward useful matches",
+    "prefetch fill: mark matching request filled",
+    "eviction: penalize filled request still recorded"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "try three same-page L1 stride multiples first, skipping tracked requests but not residents",
+  "require three pages per context and two votes each for an unissued, untouched, nonresident offset",
+  "exclude tracked requests and feedback <= -3; maximize joint score, ties lowest offset",
+  "request winner in L1 if both counts >= 4, otherwise L2"
+ ],
+ "throttle": "Request lookups use mismatched clocks; footprint gating does not block stride.",
+ "degree": "Up to 4 attempts, L1D or L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "R,T are offset counts. F is feedback in -7..7, ignored for context 255. Request age is load count minus issue serial modulo 2^64.",
+  "operate": [
+   "t++; p <- getOrReplaceLRU(page,PC,o,previousGlobalOr64)",
+   "onReplacementCountOldFootprintBothContextsIfAtLeast4Lines(255)",
+   "touch(p,o); if hit then markResident(p,o)",
+   "if request(x,4096) then",
+   "  if useful then trainUnless255(x,1,7)",
+   "  removeRequest(x)",
+   "if repeatedNonzeroDeltaAndUpdatePC(PC,x) then",
+   "  for y in samePageMultiples(x,stride,3) do",
+   "    if not request(y,4096) and prefetch(y,L1) then remember(y,255,++serial)",
+   "previousGlobal <- o",
+   "if min(rolePages,transitionPages) < 3 then return",
+   "c <- (17 * role + 29 * transition) mod 256",
+   "for y in untouchedUnissuedNonresident(p) do",
+   "  if min(R,T) < 2 or F[c,y] <= -3 or request(y,4096) then continue",
+   "  score[y] <- 32 * min(R,T) + R + T + 4 * F[c,y]",
+   "y <- firstMaximumIfAny(score)",
+   "if y exists and prefetch(y,choose(min(R,T) >= 4,L1,L2)) then",
+   "  remember(y,c,++serial); markIssued(p,y)"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  e <- evicted_addr >> 6; clearTrackedResident(e)",
+   "  if request(e,4096) then",
+   "    if filled(e) then trainUnless255(e,-1,7)",
+   "    removeRequest(e)",
+   "x <- addr >> 6",
+   "if prefetchFill and request(x,4096) then markFilled(x)",
+   "setTrackedResident(x)"
+  ]
+ },
+ "storage_bits": 374599,
+ "storage_note": "58-bit lines, 52-bit pages, 59-bit strides, 64-bit clocks, 14-bit feedback keys and packed flags.",
+ "inert": [
+  "Setting resident on a cache hit cannot filter another target: the same load sets touched, which persists for that page entry.",
+  "Positive stride addition cannot overflow 64 bits. The negative underflow guard duplicates page rejection.",
+  "Stored request offsets duplicate low line bits. The page age counter advances exactly once per load like the load clock.",
+  "Page totals above three do not change eligibility. The initial best score of -1 is below every eligible score."
+ ],
+ "bugs": [
+  "Requests store an acceptance serial but expire against the load clock. Unsigned subtraction can immediately expire fresh requests, defeating filtering and feedback.",
+  "The joint context hash can produce 255, the stride sentinel, disabling feedback for those footprint requests."
+ ],
+ "confidence": "high"
+}

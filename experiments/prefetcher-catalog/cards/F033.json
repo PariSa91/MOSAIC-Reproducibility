@@ -1,0 +1,138 @@
+{
+ "id": "F033",
+ "title": "Two-delta replay with expiring requests",
+ "family": "delta correlation",
+ "summary": "Nonzero PC deltas train a stride and a hashed two-delta successor table. Confidence selects one path, with stricter confidence required beyond the first correlated step. Tracked useful hits and unused evictions change degree; every successful tracking lookup refreshes duplicate suppression.",
+ "novel_element": "A duplicate prediction refreshes the tracked line's lifetime even without issuing a new request. A useful outcome adds one point toward four, an unused eviction subtracts one toward minus three.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "hit/miss",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC streams",
+   "kind": "table",
+   "size": "256 entries x 243 bits",
+   "index": "PC mod 256",
+   "fields": [
+    "PC, line, generation, valid",
+    "two deltas, stride",
+    "confidence, feedback, degree"
+   ],
+   "update": [
+    "every load: update nonzero deltas and stride",
+    "first use of prefetched line: add one to owner feedback",
+    "eviction: subtract one for unused prefetch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Context map",
+   "kind": "table",
+   "size": "512 entries x 67 bits",
+   "index": "hash of 32-bit PC and delta-pair key",
+   "fields": [
+    "key, valid",
+    "successor (32b)",
+    "confidence (2b)"
+   ],
+   "update": [
+    "every load: reinforce matches, weaken conflicting predictions before replacement"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "128 sets x 4 ways x 149 bits",
+   "index": "hash(line) mod 128",
+   "fields": [
+    "line, last touch",
+    "generation, owner",
+    "state, valid"
+   ],
+   "update": [
+    "every load: refresh matches, expire records older than 256 on lookup",
+    "load miss: mark pending match as raced",
+    "fill: remove demand or raced record, otherwise mark unused"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Clock and hands",
+   "kind": "global",
+   "size": "64-bit clock and 128 two-bit hands",
+   "index": null,
+   "fields": [
+    "access count",
+    "replacement way"
+   ],
+   "update": [
+    "every load: increment clock, move hand past each accepted insertion"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "require nonzero delta and choose correlation at confidence two unless stride confidence is higher",
+  "otherwise use a repeated stride; require confidence three on subsequent correlated steps",
+  "advance through degree, skipping tracked lines and the current line",
+  "request depth one in L1D and deeper steps in L2"
+ ],
+ "throttle": "Stop at page edge, missing successor or refusal. Degree ranges from one to four.",
+ "degree": "Up to 1 L1D and 3 L2",
+ "timing_aware": true,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "PC[256], map[512], T[128][4]; lookup expires age > 256 and refreshes matches",
+  "operate": [
+   "tick++, x <- addr >> 6, t <- lookup(x)",
+   "if tracked and useful then credit owner 1, mark used",
+   "else if pending and miss then mark raced",
+   "else if hit and tracked and not used then invalidate t",
+   "if PC miss then reset, cycle generation 1..65535, D <- 2, last <- x, return",
+   "d <- x - last, last <- x",
+   "if abs(d) > 2147483647 then clear pair, stride and confidence C, return",
+   "if d == 0 then return",
+   "train full old pair to d, match increments to 3, conflict decrements",
+   "install at 1 on key miss or conflict at 1, shift d into pair",
+   "C <- min(3,C+1) if S == d else 1, S <- d, y <- x",
+   "use map if pair confidence >= max(2,C), else stride if C >= 2 else stop",
+   "for i in 1..D do",
+   "  advance y by S or mapped step, shift predicted pair on map path",
+   "  stop on map miss, depth above 1 with map confidence < 3, or page exit",
+   "  if y == x or lookup(y) then continue",
+   "  ok <- prefetch(y, L1) if i == 1 else prefetch(y, L2)",
+   "  stop on refusal else save pending owner in first empty way else hand"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  old <- remove lookup(evicted_addr >> 6)",
+   "  if old unused then debit owner 1",
+   "t <- lookup(addr >> 6)",
+   "if tracked and prefetch fill and not raced then mark unused else clear t",
+   "owner feedback F requires matching generation on credits and debits",
+   "if F >= 4 then D <- min(4,D+1), F <- F - 4",
+   "else if F <= -3 then D <- max(1,D-1), F <- F + 3"
+  ]
+ },
+ "storage_bits": 173120,
+ "storage_note": "58-bit lines, 32-bit deltas, 16-bit generations, 64-bit timestamps and clock, two-bit state encoding plus valid, two-bit hands.",
+ "inert": [
+  "The final feedback clamp at -7 and 7 never acts. Feedback remains between -2 and 3.",
+  "The four-issue guard cannot stop a request because only one path runs, with at most four iterations."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

@@ -1,0 +1,131 @@
+{
+ "id": "F032",
+ "title": "Per-PC Offset-Confidence Footprint and Stride Prefetcher",
+ "family": "spatial footprint",
+ "summary": "A 128-entry PC table tracks each PC's active 64-line page bitmask, 64 per-offset 3-bit confidences, direction, and in-page stride, backed by a 256-entry prefetch tracker. Page changes increment confidences for touched offsets and decrement untouched ones, while useful hits and unused evictions adjust them by +2/-2. Loads issue up to 3 lines: in-page stride first, then nearest high-confidence offsets.",
+ "novel_element": "Replaces SMS region-footprint replay with 64 per-PC 3-bit offset confidences updated on page exit and prefetch outcomes, combined with in-page stride prediction.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC footprint table",
+   "kind": "table",
+   "size": "128 entries x 442 bits",
+   "index": "PC mod 128",
+   "fields": [
+    "tag, page (52b), active_mask (64b)",
+    "confidence[64] (192b), direction (2b)",
+    "last line, stride (7b), stride_conf (2b)"
+   ],
+   "update": [
+    "every load: update in-page stride, direction, and active_mask; learn on page exit",
+    "first use of prefetched line: add +2 to owner offset confidence",
+    "eviction: subtract 2 from owner offset confidence on unused prefetch"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "prefetch tracker",
+   "kind": "table",
+   "size": "256 entries x 201 bits",
+   "index": "mix64(line) & 127 (128 sets x 2 ways)",
+   "fields": [
+    "line (58b), last_touch (64b)",
+    "owner_tag (64b), owner_idx (7b), offset (6b)",
+    "valid (1b), prefetched (1b)"
+   ],
+   "update": [
+    "every load: score useful hit and clear; expire after 256 loads",
+    "fill: set prefetched=true on prefetch fill, else clear",
+    "eviction: penalize prefetched entry and clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "load counter",
+   "kind": "global",
+   "size": "one 64-bit counter",
+   "index": null,
+   "fields": [
+    "access_count (64b)"
+   ],
+   "update": [
+    "every load: increment by 1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "tracker hand array",
+   "kind": "table",
+   "size": "128 entries x 1 bit",
+   "index": "mix64(line) & 127",
+   "fields": [
+    "track_hand (1b)"
+   ],
+   "update": [
+    "every load: updated on tracker insertion"
+   ],
+   "novel": false,
+   "read_at_decision": false
+  }
+ ],
+ "decision": [
+  "Learn in-page stride and direction; on page change, reset stride and update all 64 confidences.",
+  "First issue up to 2 in-page stride lines if stride_conf >= 2 (L1 then L2).",
+  "Fill remaining budget (up to 3 total) with nearest untouched offsets having confidence >= 4.",
+  "Filter footprint offsets by direction (ties forward); send distance <= 2 to L1, else L2."
+ ],
+ "throttle": "Suppresses footprint offsets whose confidence drops below 4; caps total issues at 3.",
+ "degree": "up to 3 lines, L1D and L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[128]: tag, page, mask, last, stride, sconf, dir, conf[64]; track[128][2]; acc_cnt",
+  "operate": [
+   "acc_cnt++ ; line <- addr >> 6 ; page <- line >> 6 ; off <- line & 63",
+   "if find_track(line) != null then",
+   "  if useful_prefetch then adjust_conf(t.owner, t.off, +2)",
+   "  t.valid <- false",
+   "e <- pc[ip % 128]",
+   "if not e.valid or e.tag != ip then init e(page, line, off) ; return",
+   "if (e.last >> 6) == page and line != e.last then",
+   "  delta <- line - e.last ; e.dir <- 1 if delta > 0 else -1",
+   "  if delta == e.stride then e.sconf <- min(e.sconf + 1, 3)",
+   "  else e.stride <- delta ; e.sconf <- 1",
+   "else if (e.last >> 6) != page then e.stride <- 0 ; e.sconf <- 0",
+   "e.last <- line",
+   "if e.page != page then",
+   "  for o <- 0 to 63 do e.conf[o] <- clamp(e.conf[o]+(1 if mask[o] else -1),0,7)",
+   "  e.page <- page ; e.mask <- 0",
+   "e.mask[off] <- 1 ; issued <- 0",
+   "if e.sconf >= 2 then issue <= 2 in-page stride lines (d=1 L1, d=2 L2)",
+   "while issued < 3 do issue nearest dir-filtered conf>=4 offset (dist<=2 L1)"
+  ],
+  "fill": [
+   "if evicted_addr != 0 and find_track(evicted_addr >> 6) != null then",
+   "  if old.prefetched then adjust_conf(old.owner, old.off, -2)",
+   "  old.valid <- false",
+   "t <- find_track(addr >> 6)",
+   "if t != null then",
+   "  if prefetch then t.prefetched <- true else t.valid <- false"
+  ]
+ },
+ "storage_bits": 108224,
+ "storage_note": "128x442b PC table + 256x201b tracker + 128x1b track_hand + 64b access_count.",
+ "inert": [
+  "track_hand[128] is written on tracker insertion, but the selection loop always overwrites selected on way 0 because last_touch < UINT64_MAX."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

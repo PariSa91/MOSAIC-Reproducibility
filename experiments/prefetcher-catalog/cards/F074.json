@@ -1,0 +1,137 @@
+{
+ "id": "F074",
+ "title": "Shadow-gated PC offset selection",
+ "family": "spatial footprint",
+ "summary": "A PC-wide offset catalog supplies one same-page candidate. Per-class and target-set outcomes rank it and gate L1 issuance. Prefetch displacements count against the origin only if tracked in a shadow list and loaded again before falling out of that list.",
+ "novel_element": "The shadow list tracks loads and nonprefetch fills. A displaced line in that list can later penalize the requesting class and set.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC catalog",
+   "kind": "table",
+   "size": "128 entries x 177 bits",
+   "index": "hash(PC) mod 128",
+   "fields": [
+    "PC and valid",
+    "8 offsets",
+    "8 counts (8b)"
+   ],
+   "update": [
+    "every load: increment to 255 or install in last empty then weakest"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Residency and shadow",
+   "kind": "table",
+   "size": "64 sets x 12 x 118 bits",
+   "index": "line mod 64, way or rank",
+   "fields": [
+    "resident line plus one",
+    "shadow line and valid"
+   ],
+   "update": [
+    "every load: move line to shadow front, expire dropped victim",
+    "fill: overwrite resident slot, touch shadow only for nonprefetch"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Requests and victims",
+   "kind": "table",
+   "size": "2048 x 104 and 512 x 71 bits plus 42 clock bits",
+   "index": "separate direct line hashes",
+   "fields": [
+    "line, class and set",
+    "request time and state",
+    "victim validity"
+   ],
+   "update": [
+    "every load: remember accepted requests and consume returning victims",
+    "prefetch fill: mark filled and record shadow-listed displacement",
+    "eviction: charge unconsumed filled request as waste"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Outcome counters",
+   "kind": "table",
+   "size": "64 x 64 x 32 bits",
+   "index": "6-bit PC class and target set",
+   "fields": [
+    "issued and useful",
+    "waste and returns"
+   ],
+   "update": [
+    "every load: increment qualifying counts to 255",
+    "every 1024 loads: halve all before feedback"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "update PC catalog and consider other offsets on this page with count >= 2",
+  "skip residents and requests aged at most 256 loads; maximize nonnegative score in slot order",
+  "allow first two issues per class and set or require useful credit to cover harm",
+  "attempt only that line in L1; no L2 fallback"
+ ],
+ "throttle": "Negative scores and failed benefit tests suppress requests.",
+ "degree": "One line, L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": false,
+ "pseudocode": {
+  "state": "Initially zero. I,U,W,R count issues, uses, waste and returns to 255.",
+  "operate": [
+   "t++; if t mod 1024 == 0 then halveAllCounters()",
+   "if useful and filledRequest(x,256) then creditAndClear(x,U)",
+   "if victimMatch(x) then creditAndClearVictim(x,R)",
+   "shadowTouchAndExpireDrop(x,12)",
+   "p <- taggedCatalogOrReset(PC); observe(p,o,8,255)",
+   "best <- none; score <- -1",
+   "for a in p with count >= 2 and offset != o do",
+   "  y <- onPage(x,a.offset)",
+   "  if resident(y) or request(y,256) then continue",
+   "  U,W,R <- counts(class(PC),a.offset)",
+   "  v <- 8 * a.count + 3 * U - 4 * R - 2 * W",
+   "  if v > score then best,score <- y,v",
+   "if best == none then return",
+   "I,U,W,R <- allCounts(class(PC),set(best))",
+   "if I < 2 or 3 * U >= I + 4 * R + 2 * W then",
+   "  if prefetch(best,L1) then",
+   "    saveRequest(best,t,class(PC),set(best),1); I <- min(255,I + 1)"
+  ],
+  "fill": [
+   "x <- addr >> 6; resident[set,way] <- x + 1; e <- evicted_addr >> 6",
+   "if evicted_addr != 0 and filledRequest(e,256) then creditAndClear(e,W)",
+   "if prefetchFill then",
+   "  if request(x,256) then",
+   "    state[x] <- 2",
+   "    if evicted_addr != 0 and shadowContains(e) then saveVictim(e,origin(x))",
+   "else",
+   "  shadowTouchAndExpireDrop(x,12)"
+  ]
+ },
+ "storage_bits": 493738,
+ "storage_note": "58-bit lines, 59-bit encoded residents, 32-bit load clock, ten decay bits, packed indices and flags.",
+ "inert": [
+  "choose_l2 is never called. Request state 3 is never written.",
+  "Resident clearing and its old-line guard are overwritten by unconditional installation in the same slot.",
+  "Valid fill coordinates make the bounds guard and fallback victim set redundant. Shadow victim set equals the stored target set.",
+  "The return value of observe_offset is ignored."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

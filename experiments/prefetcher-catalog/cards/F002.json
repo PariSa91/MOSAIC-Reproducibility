@@ -1,0 +1,111 @@
+{
+ "id": "F002",
+ "title": "Outcome-Adaptive Page-Gated IP Stride Prefetcher",
+ "family": "PC stride",
+ "summary": "A 256-entry direct-mapped PC stride table tracks per-PC stride, confidence, degree, and L1 depth, paired with a 512-entry recent-prefetch table. Every eight L1 prefetch outcomes (useful hits versus evictions) adjust degree (1 to 6) and L1 depth (1 to 3). Repeated strides issue prefetches to L1 then L2, crossing pages only after observing a page-crossing stride.",
+ "novel_element": "Per-PC 8-outcome windows jointly step degree and L1/L2 split depth, and a per-PC crossed-page flag gates page-crossing predictions.",
+ "inputs": [
+  "PC",
+  "line address",
+  "useful-prefetch flag",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC stride table",
+   "kind": "table",
+   "size": "256 entries x 177 bits",
+   "index": "hash(PC) mod 256",
+   "fields": [
+    "tag, last line, stride (22b)",
+    "conf (2b), degree (3b), l1_depth (2b)",
+    "gen (16b), outcomes/useful (8b), crossed (1b)"
+   ],
+   "update": [
+    "every load: update stride, confidence, and crossed-page flag",
+    "first use of prefetched line: increment outcomes and useful",
+    "eviction: increment outcomes; adjust degree and l1_depth every 8"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "recent prefetch table",
+   "kind": "table",
+   "size": "512 entries x 116 bits",
+   "index": "line mod 512",
+   "fields": [
+    "line (58b), stamp (32b)",
+    "owner (8b), generation (16b)",
+    "valid (1b), fill_l1 (1b)"
+   ],
+   "update": [
+    "every load: resolve useful L1 prefetch and clear demanded line",
+    "eviction: resolve unused L1 prefetch and clear slot"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "load counter",
+   "kind": "global",
+   "size": "one 32-bit counter",
+   "index": null,
+   "fields": [
+    "operate_count (32b)"
+   ],
+   "update": [
+    "every load: increment by 1"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "On PC miss, allocate entry with degree 3 and L1 depth 1, then return.",
+  "Update stride and confidence (0..3); reset if abs(delta) exceeds 1048576 lines.",
+  "If confidence >= 2 and stride != 0, issue distances 1..degree skipping recent lines.",
+  "Stop at page boundary unless crossed_page; send d <= l1_depth to L1, rest to L2."
+ ],
+ "throttle": "Steps L1 depth then degree down to 1 when <= 2/8 prefetches are useful.",
+ "degree": "up to 6 lines, L1D and L2",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "entries[256]: tag, last, stride, gen, conf, deg, l1_d, out, use, crossed; recent[512]; op_cnt",
+  "operate": [
+   "op_cnt++ ; line <- addr >> 6",
+   "if useful_prefetch then resolve_useful_l1(line) // +1 useful outcome",
+   "clear recent[line % 512] if it matches line",
+   "e <- entries[hash(ip) % 256]",
+   "if not e.valid or e.tag != ip then init e(deg<-3, l1_d<-1, gen++) ; return",
+   "delta <- line - e.last",
+   "if abs(delta) > 1048576 then reset_stride(e) ; e.last <- line ; return",
+   "if delta != 0 then",
+   "  crossed <- (line >> 6) != (e.last >> 6)",
+   "  if delta == e.stride then e.conf <- min(e.conf+1, 3) ; e.crossed |= crossed",
+   "  else e.stride <- delta ; e.conf <- 1 ; e.crossed <- crossed",
+   "  if e.conf >= 2 and e.stride != 0 then",
+   "    for d <- 1 to e.deg do",
+   "      pf <- line + e.stride * d",
+   "      if pf < 0 or ((pf >> 6) != (line >> 6) and not e.crossed) then break",
+   "      if recent[pf % 512] matches pf within 4096 loads then continue",
+   "      if prefetch(pf, L1 if d <= e.l1_d else L2) then record recent[pf % 512]",
+   "e.last <- line"
+  ],
+  "fill": [
+   "if evicted_addr != 0 then",
+   "  p <- recent[(evicted_addr >> 6) % 512]",
+   "  if p.valid and p.line == (evicted_addr >> 6) then",
+   "    if p.fill_l1 then record_outcome(p.owner, p.gen, false) // 6/8 up",
+   "    p.valid <- false"
+  ]
+ },
+ "storage_bits": 104736,
+ "storage_note": "256x177b PC entries + 512x116b recent table + 32b operate_count, using needed field widths.",
+ "inert": [],
+ "bugs": [],
+ "confidence": "high"
+}

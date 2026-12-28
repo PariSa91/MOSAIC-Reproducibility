@@ -1,0 +1,120 @@
+{
+ "id": "F016",
+ "title": "PC stride plus two-delta patterns",
+ "family": "delta correlation",
+ "summary": "Each of 256 PC entries holds a stride with confidence and four patterns mapping the last two deltas to the next delta. A confirmed stride takes priority; otherwise a confident pattern is walked recursively. A per-PC score (0..15) from L1D prefetch use and unused eviction sets the horizon (1..6) and the L1D depth.",
+ "novel_element": "Per-PC two-delta to next-delta table (4 patterns) as fallback to stride, with an outcome score setting horizon and L1D-versus-L2 split.",
+ "inputs": [
+  "PC",
+  "line address",
+  "page offset",
+  "useful-prefetch flag",
+  "fill events",
+  "evicted address",
+  "prefetch_line result"
+ ],
+ "structures": [
+  {
+   "name": "PC entry",
+   "kind": "table",
+   "size": "256 entries x 162 bits",
+   "index": "PC mod 256, full PC tag",
+   "fields": [
+    "last line, stride (|s| <= 256), conf (2b)",
+    "two last deltas, history count, crossed-page bit",
+    "score (0..15, start 7)"
+   ],
+   "update": [
+    "load, delta in 1..256: same stride conf++ to 3, else conf 1",
+    "load, delta over 256: clear stride, conf, history, crossed bit",
+    "load with tag mismatch: reset, score 7, return"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  },
+  {
+   "name": "Delta patterns",
+   "kind": "table",
+   "size": "256 x 4 entries x 33 bits",
+   "index": "PC slot, match on two deltas",
+   "fields": [
+    "first, second delta",
+    "next delta",
+    "conf (2b)"
+   ],
+   "update": [
+    "load with 2 deltas: same next conf++ to 3, else next, conf 1",
+    "load, no match: replace invalid or lowest-conf entry, conf 1"
+   ],
+   "novel": true,
+   "read_at_decision": true
+  },
+  {
+   "name": "Request tracker",
+   "kind": "table",
+   "size": "128 sets x 2 ways x 165 bits",
+   "index": "(line xor line shr 8 xor line shr 17) mod 128",
+   "fields": [
+    "line, issue stamp (32b)",
+    "owner slot and PC",
+    "L1-requested, filled bits"
+   ],
+   "update": [
+    "first use of L1-requested line: owner score +2; any load clears",
+    "prefetch fill of L1-requested: filled; demand fill clears entry",
+    "eviction of filled L1-requested line: owner score -2, clear"
+   ],
+   "novel": false,
+   "read_at_decision": true
+  }
+ ],
+ "decision": [
+  "use stride if delta valid and stride conf >= 2, else pattern on last two deltas with conf >= 2",
+  "horizon from score: 1,2,3,4,6; capped at 2 if starting conf < 3",
+  "walk stride or patterns recursively; stop at refused, missing pattern, or page edge unless crossed bit",
+  "first 1 (score <= 3) or 2 steps to L1D, rest L2; tracked lines only upgraded"
+ ],
+ "throttle": "score <= 2 gives horizon 1; unused evictions lower score by 2",
+ "degree": "up to 6 lines; first 1 or 2 L1D",
+ "timing_aware": false,
+ "uses_fill": true,
+ "level_choice": true,
+ "pseudocode": {
+  "state": "pc[256]: tag, last, stride, sc, d1, d2, hc, pat[4], score, xp; trk[128][2]",
+  "operate": [
+   "tick++; ln <- addr shr 6; t <- trk entry for ln",
+   "if t then (if useful and t.l1 then score(t.owner) += 2); clear t",
+   "e <- pc[ip mod 256]; if e.tag != ip then reset e, score 7; return",
+   "s <- ln - e.last; ok <- s != 0 and abs(s) <= 256",
+   "if ok then update stride/sc (xp if crossed); train pat (d1, d2) to s; shift",
+   "else if s != 0 then e.stride, sc, hc, xp <- 0",
+   "e.last <- ln; useS <- ok and e.sc >= 2",
+   "p <- pat(e.d1, e.d2) if hc >= 2; if not useS and p.conf < 2 then return",
+   "h <- 1, 2, 3, 4, 6 for score <= 2, <= 5, <= 9, <= 12, else",
+   "if starting conf < 3 then h <- min(h, 2)",
+   "l1d <- min(h, 1 if score <= 3 else 2); x <- ln; a <- d1; b <- d2",
+   "for d <- 1 to h do",
+   "  st <- e.stride if useS else pat(a, b).next  // return if conf < 2",
+   "  x <- x + st; a <- b; b <- st",
+   "  if page(x) != page(ln) and not e.xp then return",
+   "  if x in trk then (upgrade to L1 if d <= l1d and not l1); skip",
+   "  if not prefetch(x, L1 if d <= l1d else L2) then return",
+   "  trk.add(x, owner, l1 <- d <= l1d)  // round-robin replace"
+  ],
+  "fill": [
+   "v <- trk entry for evicted line",
+   "if v and v.filled and v.l1 then score(v.owner) -= 2",
+   "clear v",
+   "t <- trk entry for ln",
+   "if t and prefetch and t.l1 then t.filled <- 1; t.stamp <- tick",
+   "else if t and not prefetch then clear t"
+  ]
+ },
+ "storage_bits": 117664,
+ "storage_note": "PC 256x294 incl. patterns, tracker 256x165, 128 round-robin bits, 32-bit tick; deltas 10b, lines 58b.",
+ "inert": [
+  "The accepted < 6 loop limit never binds because the horizon is at most 6."
+ ],
+ "bugs": [],
+ "confidence": "high"
+}

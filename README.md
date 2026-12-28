@@ -1,6 +1,11 @@
 # MOSAIC: reproducibility
 
-**[Correction notice for arXiv:2611.31733v1 (December 28, 2026)](CORRECTION.md):** The revised manuscript replaces the affected plots with measured evaluations and experimental-report plots and withdraws numerical comparisons that could not be verified. See the correction notice and figure-specific records before using the original results.
+> [!IMPORTANT]
+> **Correction notice — December 28, 2026 (arXiv:2611.31733v1).**
+>
+> Plotting errors introduced numerical values not obtained from experimental measurements in Figure 2 and panels (a) and (c) of Figure 20 and added random scatter in Figures 17 and 18. These figure numbers refer to v1. The revised manuscript replaces the affected plots with measured evaluations and experimental-report plots and withdraws numerical comparisons that could not be verified.
+>
+> [Read the full correction notice and reproducibility details](CORRECTION.md).
 
 **[Automated study register](automated-studies/README.md):** eight sequential search rounds, two additional controller/domain studies, and the V4 combined-workload records. Each study has its frozen methodology, retained model/prompt information, policy-generation and search histories, counters, all available outcomes, source and a SHA-256 file inventory. See the [latest matched feedback study](automated-studies/round-08) for Round 08 functional code, configuration and full ChampSim records. Search round numbers are distinct from manuscript versions.
 

@@ -1,0 +1,18 @@
+{
+  "app": "bfscc",
+  "source": {
+    "id": "816ff060-a6d3-48b0-a39f-a1000c7dba9a",
+    "key": "ligra_BFSCC.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz",
+    "size": 46072532,
+    "checksum": "md5:80d9ce024ea739ac085e8c0251d7641b",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_BFSCC.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 10000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "370c2fc7909262df0970c3eddbea9fbfb85cda682b3d6a914bc6699835e46bf7",
+  "trace_sha256": "0ef2fcb63c9caaa0722713cf7afb64a4ac762ef12ec03b6a7d5d0fa66c62452b",
+  "filename": "ligra_BFSCC.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz"
+}

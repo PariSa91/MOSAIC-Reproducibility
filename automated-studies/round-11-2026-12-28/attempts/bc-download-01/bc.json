@@ -1,0 +1,16 @@
+{
+  "app": "bc",
+  "source": {
+    "id": "8b827c78-6ada-4523-bc50-ffe3f7024401",
+    "key": "ligra_BC.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz",
+    "size": 46208440,
+    "checksum": "md5:26c6d0dc39e379e765668f2cadde6d5b",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_BC.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 10000000,
+  "length_instructions": 2500000,
+  "status": "failed",
+  "error": "RuntimeError('curl 22')"
+}

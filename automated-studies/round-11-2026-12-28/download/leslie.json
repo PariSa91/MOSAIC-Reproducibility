@@ -1,0 +1,18 @@
+{
+  "app": "leslie",
+  "source": {
+    "id": "2087ed39-7aa3-4ddd-b2d7-c6c77876ce40",
+    "key": "437.leslie3d-271B.champsimtrace.xz",
+    "size": 293852488,
+    "checksum": "md5:33a4954451a0640788cf0a36eacadfca",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/437.leslie3d-271B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 10000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "e2f10a581d6c77e0811bbf7834968489d3a2940960b7ddd86a9c750856c3a321",
+  "trace_sha256": "a0c678075f3dcda376ce977d764f92a5bbea0b0fd7ecf82d586f6c24f225ae82",
+  "filename": "437.leslie3d-271B.champsimtrace.xz"
+}

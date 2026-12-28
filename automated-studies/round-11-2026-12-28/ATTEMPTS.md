@@ -1,0 +1,3 @@
+The first port of the search feature encoder retained a six-column loop after changing the controller input to the five declared fields. The corrected file uses five feature columns. This correction changes neither the frozen candidate menu nor the prior-mechanism similarity metric, which still has six groups. No search score was used to make this correction.
+
+The first Athena BC request returned HTTP 504. Its log and metadata are retained. The identical source was retried and verified against the archive MD5. The primary test started on the two ready windows while downloads continued. Final records reuse those completed jobs and retain both manifests. The exploratory seed diagnostic is recorded separately and does not affect training or policy nominations.

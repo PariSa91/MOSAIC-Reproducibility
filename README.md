@@ -1,5 +1,7 @@
 # MOSAIC: reproducibility
 
+**[Correction notice for arXiv:2611.31733v1 (December 28, 2026)](CORRECTION.md):** The revised manuscript replaces the affected plots with measured evaluations and experimental-report plots and withdraws numerical comparisons that could not be verified. See the correction notice and figure-specific records before using the original results.
+
 **[Automated study register](automated-studies/README.md):** eight sequential search rounds, two additional controller/domain studies, and the V4 combined-workload records. Each study has its frozen methodology, retained model/prompt information, policy-generation and search histories, counters, all available outcomes, source and a SHA-256 file inventory. See the [latest matched feedback study](automated-studies/round-08) for Round 08 functional code, configuration and full ChampSim records. Search round numbers are distinct from manuscript versions.
 
 This reproducibility release covers the updated MOSAIC manuscript's 22 figures and the V7 IPC table. It preserves the experiment records and source code, including unsuccessful outcomes and guard/selection controls. All local paths below are relative to the extracted repository root.

@@ -1,0 +1,18 @@
+{
+  "app": "sphinx",
+  "source": {
+    "id": "59a94e71-be54-41ed-bedd-4244efa3e63b",
+    "key": "482.sphinx3-1522B.champsimtrace.xz",
+    "size": 533389792,
+    "checksum": "md5:eaf83fd268a151e25cd9cd236d13e4bb",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/482.sphinx3-1522B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 20000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "fdd0781885357220b484effea7814a8ee4db4fdbd0598be3e2528bb62399ebeb",
+  "trace_sha256": "89d8626dc3e6ec0b09d579bf14be27c9e5cd4ef66040e68fe853080c67871932",
+  "filename": "482.sphinx3-1522B.champsimtrace.xz"
+}

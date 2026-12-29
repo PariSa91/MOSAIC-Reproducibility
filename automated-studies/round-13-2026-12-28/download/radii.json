@@ -1,0 +1,18 @@
+{
+  "app": "radii",
+  "source": {
+    "id": "c7863cfd-5c3f-4824-b9f2-3b5dfdc0ffcf",
+    "key": "ligra_Radii.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz",
+    "size": 46090600,
+    "checksum": "md5:488cf5626beb25d8df2ede922945d507",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_Radii.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 20000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "121a17000e49310a3f3072307ba6bc97df503a4c61ef206adedd434f762b6017",
+  "trace_sha256": "e596035eca3467e5a8f2c402d093ae98f15ea2ce1496826c2a10bfe532220012",
+  "filename": "ligra_Radii.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz"
+}

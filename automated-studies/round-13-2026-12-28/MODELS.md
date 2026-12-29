@@ -1,0 +1,1 @@
+Local surrogates: ridge with unit regularization and a matched nearest-neighbor estimator; uniform search is the control without a surrogate. MOSAIC and performance-only use the same ridge model and differ only by the 0.10 novelty bonus. No LLM calls occurred. No model prompts, responses, checkpoints or externally generated intermediate policies exist for this round.

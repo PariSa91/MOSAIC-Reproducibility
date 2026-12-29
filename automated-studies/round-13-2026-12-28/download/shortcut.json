@@ -1,0 +1,18 @@
+{
+  "app": "shortcut",
+  "source": {
+    "id": "04b3f527-52c9-4c78-b6c4-ecf32c84e367",
+    "key": "ligra_Components-Shortcut.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz",
+    "size": 46091568,
+    "checksum": "md5:300d8cad55d8c7291a4e1c8b792c003d",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_Components-Shortcut.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 20000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "fe4533f55ea87e3f5f0b8a4222c969cb5f66bc133520d45e20af8d48aba06285",
+  "trace_sha256": "d8137fcdc5f6a1b82dd8ab574e7a4f68e34edf122a491238af86bf6acb95e1df",
+  "filename": "ligra_Components-Shortcut.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz"
+}

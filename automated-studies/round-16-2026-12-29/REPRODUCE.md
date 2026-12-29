@@ -1,0 +1,9 @@
+# Reproduce Round 16
+
+Verify distributed files with `sha256sum -c SHA256SUMS`. Extract the private continuation and run `bash prepare.sh` to restore and verify the nested predecessors and original continuation kit. For a full rerun, use the same simulator revision and repaired adapter, LLC configuration, baselines and recorded sources. The private history has the build inputs and reference bank. The public study has independently retrievable trace identities and source hashes, but no trace files or binaries. Exact older-window preparation metadata is under inherited-window-sources, with the fresh inputs under download.
+
+From the continuation root, run `python round16/derive.py`. Build the policy with `mkdir -p round16/bin; g++ -O3 -Wall -std=c++17 -fPIC -shared round16/policy.cc -o round16/bin/full.so`. To check the new horizon and censoring bookkeeping, build `g++ -std=c++17 -O1 -fsanitize=undefined round16/test_horizon.cc -o round16/bin/test_horizon` and run that executable.
+
+The frozen order is fetch, training simulations, search, fresh evaluation, development evaluation, and analysis. Run `python round16/fetch.py`, `python round16/run.py training`, `python round16/search.py`, `python round16/evaluate.py fresh` and `python round16/evaluate.py development` in a clean copy. Run `python round16/report.py` and `python round16/summarize.py` for counters, matched tables and plots. Retired instructions and elapsed cycles are counted in the ROI. Demand LLC hit rate uses LOAD and RFO, and total hit rate includes writebacks. Teardown ticket counters include warmup. The original path error and its generated runner are preserved under attempts.
+
+No language model was called in this round. There are no new prompts or checkpoints to recover. The historical archive retains any earlier records that were captured.

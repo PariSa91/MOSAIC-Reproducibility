@@ -22,6 +22,7 @@ This register complements [figure-specific records](../FIGURE-INDEX.md) and the 
 | round-13-2026-12-28 | [Study](round-13-2026-12-28/README.md) | [Records](round-13-2026-12-28/) | [Manifest](round-13-2026-12-28/SHA256SUMS) |
 | round-14-2026-12-29 | [Study](round-14-2026-12-29/README.md) | [Records](round-14-2026-12-29/) | [Manifest](round-14-2026-12-29/SHA256SUMS) |
 | round-15-2026-12-29 | [Study](round-15-2026-12-29/README.md) | [Records](round-15-2026-12-29/) | [Manifest](round-15-2026-12-29/SHA256SUMS) |
+| round-16-2026-12-29 | [Study](round-16-2026-12-29/README.md) | [Records](round-16-2026-12-29/) | [Manifest](round-16-2026-12-29/SHA256SUMS) |
 
 ## Reproduction and interpretation
 

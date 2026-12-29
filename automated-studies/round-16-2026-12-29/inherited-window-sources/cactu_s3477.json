@@ -1,0 +1,18 @@
+{
+  "app": "cactu_s3477",
+  "source": {
+    "id": "bc335b78-ebb5-4a47-b257-82132c779a2e",
+    "key": "607.cactuBSSN_s-3477B.champsimtrace.xz",
+    "size": 228207588,
+    "checksum": "md5:7d30808db6bcdf9cb9aced094dda7e2a",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/607.cactuBSSN_s-3477B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 140000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "5b67f86b7d6d52ac7700af756fce21a0719653ef9ec3368636f03e2004e04fe6",
+  "trace_sha256": "c3273b4554e2574e5f5c2f1686a38edbd7942fa7cdc7b3e53d8c22155aed409d",
+  "filename": "607.cactuBSSN_s-3477B.champsimtrace.xz"
+}

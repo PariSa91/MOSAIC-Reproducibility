@@ -1,0 +1,7 @@
+# Attempts and input decisions
+
+The saved Round 15 continuation and the separate continuation kit it embeds passed their checksum inventories. Both fresh Athena files passed source checksums before slicing. The selected range is records [20M,25M) of each compressed file. PageRankDelta appeared in earlier Athena runs, whose captured preparation used records starting at 10M, and related PageRankDelta phases were sampled at 140M. Round 16 uses a different window. The selected raytrace basename differs from earlier captured raytrace runs. Treat both as fresh windows for this round, with shared workload families and simulator sampling seeds.
+
+The first training attempt failed on all six Round 15 reference invocations because the generated runner pointed to an old relative library path. The initial runner, plan, ledger, and output are preserved in attempts/initial-reference-path. The corrected runner points to the Round 15 library in the verified archive and the reused astar trace in its nested Round 14 archive. It reuses completed byte-identical simulation logs and reruns cases with missing output. The intervention source, seeds, simulator, comparisons, and selection plan are the same.
+
+An independent undefined-behavior-sanitized boundary test checks each horizon and each new censoring counter. The simulator records the earlier and new counter schemas. No language model was called. Existing round history retains earlier model records as captured.

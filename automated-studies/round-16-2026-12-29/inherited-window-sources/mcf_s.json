@@ -1,0 +1,18 @@
+{
+  "app": "mcf_s",
+  "source": {
+    "id": "3418718a-1c93-41df-932d-44ae8c77f5cf",
+    "key": "605.mcf_s-1554B.champsimtrace.xz",
+    "size": 166232292,
+    "checksum": "md5:8d1a93a0ff848a4de9b2f73020fe48b5",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/605.mcf_s-1554B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 140000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "28e326b3dd06a6c8f4020d397788d9413682d3fc5256ad1fa43fb8623dabff2f",
+  "trace_sha256": "d62fef8edca2ddf031589ad3b369e7ca1511aa595bbcf9fd77adc5d18e696a98",
+  "filename": "605.mcf_s-1554B.champsimtrace.xz"
+}

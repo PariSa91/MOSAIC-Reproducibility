@@ -1,0 +1,9 @@
+{
+  "simulator": "ChampSim", "revision": "c411b88755a341f4795993c194b76071e4fbdc55",
+  "llc": {"kib": 512, "sets": 512, "ways": 16, "line_bytes": 64},
+  "cpu_cores": 1, "prefetch": "disabled", "price": 40, "queue_gate": 4,
+  "search_seeds": [1501, 1502, 1503],
+  "training_execution_seeds": [150011, 150012],
+  "evaluation_execution_seeds": [150021, 150022, 150023],
+  "record_bytes": 64, "epoch_expiration": "off"
+}

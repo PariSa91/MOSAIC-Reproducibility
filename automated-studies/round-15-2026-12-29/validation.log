@@ -1,0 +1,37 @@
+training Counter({'complete': 96})
+fresh Counter({'complete': 72})
+development Counter({'complete': 72})
+     window             arm  vs_LRU  vs_shippp  vs_hawkeye   vs_R14  vs_Control  vs_pooled-noupdate  completed
+development         Control  8.5709     1.2193      2.5109  -3.9026      0.0000              0.0060          6
+development             LRU  0.0000    -6.7712     -5.5816 -11.4888     -7.8943             -7.8888          6
+development          MOSAIC  8.5709     1.2193      2.5109  -3.9026      0.0000              0.0060          6
+development         Nearest  8.5709     1.2193      2.5109  -3.9026      0.0000              0.0060          6
+development             R14 12.9801     5.3299      6.6740   0.0000      4.0611              4.0673          6
+development          Random  8.5709     1.2193      2.5109  -3.9026      0.0000              0.0060          6
+development         hawkeye  5.9116    -1.2599      0.0000  -6.2564     -2.4494             -2.4436          6
+development             off 12.9801     5.3299      6.6740   0.0000      4.0611              4.0673          6
+development          pooled  8.5709     1.2193      2.5109  -3.9026      0.0000              0.0060          6
+development  pooled-noprobe  8.5484     1.1983      2.4896  -3.9225     -0.0207             -0.0148          6
+development pooled-noupdate  8.5644     1.2133      2.5048  -3.9083     -0.0060              0.0000          6
+development       qualified 13.1783     5.5147      6.8611   0.1754      4.2437              4.2499          6
+development       queue_gap  8.6546     1.2973      2.5899  -3.8285      0.0771              0.0831          6
+development             raw  8.5607     1.2098      2.5013  -3.9116     -0.0094             -0.0034          6
+development          shippp  7.2630     0.0000      1.2760  -5.0602     -1.2046             -1.1987          6
+development       signature  8.5194     1.1713      2.4623  -3.9482     -0.0474             -0.0415          6
+      fresh         Control  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+      fresh             LRU  0.0000     0.0768      0.0301  -0.6920     -0.7131             -0.7131          6
+      fresh          MOSAIC  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+      fresh         Nearest  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+      fresh             R14  0.6969     0.7742      0.7272   0.0000     -0.0212             -0.0212          6
+      fresh          Random  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+      fresh         hawkeye -0.0301     0.0466      0.0000  -0.7220     -0.7430             -0.7430          6
+      fresh             off  0.6969     0.7742      0.7272   0.0000     -0.0212             -0.0212          6
+      fresh          pooled  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+      fresh  pooled-noprobe  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+      fresh pooled-noupdate  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+      fresh       qualified  0.6906     0.7679      0.7210  -0.0062     -0.0274             -0.0274          6
+      fresh       queue_gap  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+      fresh             raw  0.6914     0.7687      0.7217  -0.0055     -0.0266             -0.0266          6
+      fresh          shippp -0.0767     0.0000     -0.0466  -0.7682     -0.7892             -0.7892          6
+      fresh       signature  0.7182     0.7955      0.7486   0.0212      0.0000              0.0000          6
+Unique simulation measurements: 240 Missing logical cells: 0

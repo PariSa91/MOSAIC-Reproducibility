@@ -1,0 +1,37 @@
+ seed  runtime_seed             arm                       id  step     score
+ 1501        150021          MOSAIC          11021123_pooled     6  1.013876
+ 1501        150021             off             11021123_off     6          
+ 1501        150021             raw             11021123_raw     6          
+ 1501        150021       qualified       11021123_qualified     6          
+ 1501        150021          pooled          11021123_pooled     6          
+ 1501        150021       queue_gap       11021123_queue_gap     6          
+ 1501        150021       signature       11021123_signature     6          
+ 1501        150021  pooled-noprobe  11021123_pooled-noprobe     6          
+ 1501        150021 pooled-noupdate 11021123_pooled-noupdate     6          
+ 1501        150021         Control          11021123_pooled     6  1.013876
+ 1501        150021         Nearest          11021123_pooled     6  1.013876
+ 1501        150021          Random          11021123_pooled     6  1.013876
+ 1502        150022          MOSAIC          11021123_pooled     5  1.013876
+ 1502        150022             off             11021123_off     5          
+ 1502        150022             raw             11021123_raw     5          
+ 1502        150022       qualified       11021123_qualified     5          
+ 1502        150022          pooled          11021123_pooled     5          
+ 1502        150022       queue_gap       11021123_queue_gap     5          
+ 1502        150022       signature       11021123_signature     5          
+ 1502        150022  pooled-noprobe  11021123_pooled-noprobe     5          
+ 1502        150022 pooled-noupdate 11021123_pooled-noupdate     5          
+ 1502        150022         Control          11021123_pooled     8  1.013876
+ 1502        150022         Nearest          11021123_pooled     6  1.013876
+ 1502        150022          Random          11021123_pooled     9  1.013876
+ 1503        150023          MOSAIC          11021123_pooled     6  1.013876
+ 1503        150023             off             11021123_off     6          
+ 1503        150023             raw             11021123_raw     6          
+ 1503        150023       qualified       11021123_qualified     6          
+ 1503        150023          pooled          11021123_pooled     6          
+ 1503        150023       queue_gap       11021123_queue_gap     6          
+ 1503        150023       signature       11021123_signature     6          
+ 1503        150023  pooled-noprobe  11021123_pooled-noprobe     6          
+ 1503        150023 pooled-noupdate 11021123_pooled-noupdate     6          
+ 1503        150023         Control          11021123_pooled     6  1.013876
+ 1503        150023         Nearest          11021123_pooled     6  1.013876
+ 1503        150023          Random          11021123_pooled     6  1.013876

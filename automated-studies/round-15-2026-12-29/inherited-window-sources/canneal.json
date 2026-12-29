@@ -1,0 +1,18 @@
+{
+  "app": "canneal",
+  "source": {
+    "id": "ee1d2edf-46cb-46a3-9ffc-2502b3d209b9",
+    "key": "parsec_2.1.canneal.simlarge.prebuilt.drop_5000M.length_15M.champsimtrace.xz",
+    "size": 5524636,
+    "checksum": "md5:982f74c937f63b6272869d94272ee0d7",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.canneal.simlarge.prebuilt.drop_5000M.length_15M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 10000000,
+  "length_instructions": 2500000,
+  "status": "complete",
+  "raw_sha256": "18bcaeb28a4715d7989d25d7237c2dc2efa1db52c49fbaba14d09a429a3eebe2",
+  "trace_sha256": "43d74d83e94a349908d37e2bb228f675110269c2f181f59a57a43e6fd9643f12",
+  "filename": "parsec_2.1.canneal.simlarge.prebuilt.drop_5000M.length_15M.champsimtrace.xz"
+}

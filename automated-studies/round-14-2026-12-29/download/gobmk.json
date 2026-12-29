@@ -1,0 +1,18 @@
+{
+  "app": "gobmk",
+  "source": {
+    "id": "9429bb93-b560-41e7-ab3c-929abeb032b2",
+    "key": "445.gobmk-36B.champsimtrace.xz",
+    "size": 611429604,
+    "checksum": "md5:964f0aa76af8e3b7909854c7ae54ec5e",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/445.gobmk-36B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 10000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "cd1e52c1e8c0d82ecc43f94a48f738d05fe6a59d8931e06bb420d07a960b5dd1",
+  "trace_sha256": "255047cd023c24e61d3a74f8c6880232437d67c1346add1035b9c5b25f586e90",
+  "filename": "445.gobmk-36B.champsimtrace.xz"
+}

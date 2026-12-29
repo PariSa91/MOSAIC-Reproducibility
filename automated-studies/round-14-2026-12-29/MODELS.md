@@ -1,0 +1,1 @@
+No LLM was called, so no prompts, model responses or checkpoints exist. Ridge with unit regularization is shared by MOSAIC and performance-only. MOSAIC adds the fixed novelty bonus. Nearest-neighbor and uniform are the other search controls.

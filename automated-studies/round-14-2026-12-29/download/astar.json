@@ -1,0 +1,18 @@
+{
+  "app": "astar",
+  "source": {
+    "id": "6f6cb5f9-b6f2-4137-93d8-e038c7ddc59d",
+    "key": "473.astar-42B.champsimtrace.xz",
+    "size": 1025657132,
+    "checksum": "md5:14619d9aa87a4aea8b609269aef483df",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/473.astar-42B.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 10000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "8a05420af06d5bc7d438f4f38962e6aaf12cc593f097535132537249f3d66984",
+  "trace_sha256": "e30591a6d446734e3b0185ee54a413aa1bb265ba401002e9912982130dca12e5",
+  "filename": "473.astar-42B.champsimtrace.xz"
+}

@@ -1,0 +1,13 @@
+# Off-chip load predictor specialist
+
+Use the pinned legacy ChampSim build with MOSAIC V1 replacement, clean-prefetch probation and the previous data-only L2 stride policy. The simulator executes real timed demand and speculative DRAM requests, all over the exact prepared trace windows. The primary comparison is the same binary with HERMES_MODE=off. Check exact instruction, cycle and baseline request parity against the earlier simulator.
+
+Seed candidates fit a signed saturating PC table, a POPET-inspired sum of PC, PC/offset, PC/page and previous-PC/PC tables, and a conservative issue threshold with a smaller memory queue budget. Collect predictions and outcomes on omnetpp, mcf, and soplex. Review accuracy, merge rate, issued requests, and actual IPC before choosing allocation and other variants for a second batch. Tune only on the three training windows.
+
+Select the largest geometric-mean IPC ratio among active predictors whose geometric-mean DRAM read ratio is at most 1.10. Preserve the disabled fallback and also report the unconstrained training winner and all regressions. If no active configuration meets the cap and improves training IPC, select off and evaluate the strongest eligible active candidate as a diagnostic. Freeze the configuration before evaluating held-out traces.
+
+The DRAM label is a new off-chip demand classified after cache resolution. A demand merged in an on-chip MSHR is not a new transaction. Cache and writeback hits are negatives. Queue gates do not change classification; accepted predictor requests are counted separately. The predictor is trained online during warmup and execution. Labels are for the original tracked demand representative, not every duplicate micro-op, and class distributions can change with predictor timing.
+
+Predict only once a real load's physical line is available. Send at most the configured number of early reads directly to DRAM while foreground demand still traverses L1D, L2 and LLC. A demand at the memory controller can attach to the flagged read or consume its ready bounded-buffer response. No cache fill takes place for an orphan. Writes invalidate speculative buffer lines and mark stale in-flight reads, joined stale data is retried normally. Capacity guards leave headroom for baseline demand. Early reads use the real DRAM queue and its usual scheduling. No proxy IPC is reported.
+
+This is a Hermes-style prototype for the existing simulator and a POPET-inspired classifier, not an exact reproduction of the artifact. Hardware overhead, regressor inference costs, and coherence timings are outside this timing model. The comparisons cover the previously prepared windows only and are not a hardware implementation claim.

@@ -24,6 +24,16 @@ This register complements [figure-specific records](../FIGURE-INDEX.md) and the 
 | round-15-2026-12-29 | [Study](round-15-2026-12-29/README.md) | [Records](round-15-2026-12-29/) | [Manifest](round-15-2026-12-29/SHA256SUMS) |
 | round-16-2026-12-29 | [Study](round-16-2026-12-29/README.md) | [Records](round-16-2026-12-29/) | [Manifest](round-16-2026-12-29/SHA256SUMS) |
 | round-17-2026-12-29 | [Study](round-17-2026-12-29/README.md) | [Records](round-17-2026-12-29/) | [Manifest](round-17-2026-12-29/SHA256SUMS) |
+| v1-variant-finalists-2026-12-29 | [Study](v1-variant-finalists-2026-12-29/README.md) | [Records](v1-variant-finalists-2026-12-29/) | [Manifest](v1-variant-finalists-2026-12-29/SHA256SUMS) |
+| joint-prefetch-replacement-2026-12-29 | [Study](joint-prefetch-replacement-2026-12-29/README.md) | [Records](joint-prefetch-replacement-2026-12-29/) | [Manifest](joint-prefetch-replacement-2026-12-29/SHA256SUMS) |
+| five-level-llm-prefetch-2026-12-29 | [Study](five-level-llm-prefetch-2026-12-29/README.md) | [Records](five-level-llm-prefetch-2026-12-29/) | [Manifest](five-level-llm-prefetch-2026-12-29/SHA256SUMS) |
+| cooperative-prefetch-2026-12-29 | [Study](cooperative-prefetch-2026-12-29/README.md) | [Records](cooperative-prefetch-2026-12-29/) | [Manifest](cooperative-prefetch-2026-12-29/SHA256SUMS) |
+| gem5-seven-gardens-2026-12-29 | [Study](gem5-seven-gardens-2026-12-29/README.md) | [Records](gem5-seven-gardens-2026-12-29/) | [Manifest](gem5-seven-gardens-2026-12-29/SHA256SUMS) |
+| swarm-core-2026-12-29 | [Study](swarm-core-2026-12-29/README.md) | [Records](swarm-core-2026-12-29/) | [Manifest](swarm-core-2026-12-29/SHA256SUMS) |
+| gem5-branch-specialist-2026-12-29 | [Study](gem5-branch-specialist-2026-12-29/README.md) | [Records](gem5-branch-specialist-2026-12-29/) | [Manifest](gem5-branch-specialist-2026-12-29/SHA256SUMS) |
+| gem5-value-specialist-2026-12-29 | [Study](gem5-value-specialist-2026-12-29/README.md) | [Records](gem5-value-specialist-2026-12-29/) | [Manifest](gem5-value-specialist-2026-12-29/SHA256SUMS) |
+| gem5-offchip-specialist-2026-12-29 | [Study](gem5-offchip-specialist-2026-12-29/README.md) | [Records](gem5-offchip-specialist-2026-12-29/) | [Manifest](gem5-offchip-specialist-2026-12-29/SHA256SUMS) |
+| swarm-native-value-2026-12-29 | [Study](swarm-native-value-2026-12-29/README.md) | [Records](swarm-native-value-2026-12-29/) | [Manifest](swarm-native-value-2026-12-29/SHA256SUMS) |
 
 ## Reproduction and interpretation
 

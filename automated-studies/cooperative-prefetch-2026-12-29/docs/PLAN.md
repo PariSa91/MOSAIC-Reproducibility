@@ -1,0 +1,11 @@
+# Replacement-aware and cooperative MOSAIC prefetching
+
+Keep the previously tuned data-only L2 stride policy frozen as the principal baseline. Also keep the inherited L2 stride baseline, MOSAIC with all prefetchers off, and each independently tuned engine. The underlying MOSAIC V1 LLC victim policy and its clean-prefetch probation rule are fixed in every comparison.
+
+Use a 2×2 factorial for both the existing five-engine bundle and the L1D+L2 bundle. The factors are replacement-to-prefetch feedback and cross-level history sharing. The no-feedback corner uses the exact same engine implementations and placement. The L2-only baseline also gets a replacement-aware counterpart. The replacement-aware channel reads a preview of the actual MOSAIC victim rule and a small source-PC history of demand uses and LLC eviction outcomes. The history-sharing channel tracks outstanding physical-line requests from four cache engines, their fill destinations and terminal outcomes. An upper-level request may subsume an otherwise duplicate lower-level one. This is modeled simulator metadata.
+
+The STLB keeps a separate virtual-page namespace. Its speculative walks remain mapped-page only, with bounded walk slots. For mixed cache/translation coordination, a second LLM round may propose allowing translation and data engines to exchange pressure or page-level feedback. Any such proposal is tested on the three training windows first, with the baseline controls preserved.
+
+Use the pinned one-core ChampSim and the same instruction windows as the earlier studies. Training is omnetpp, mcf and soplex. Maximize equal-weight geometric mean IPC relative to the frozen L2 baseline. Break exact ties by lower DRAM read count, then the original order. The LLM may propose one refinement batch after reading the training measurements. Freeze all selections ahead of testing the six held-out windows. Those windows were used in previous studies.
+
+Report actual retired instructions/cycles, demand and total LLC hit rates, DRAM read transactions, allowed/suppressed proposals, feedback credits, and estimated metadata scope. Use the four fixed-policy factorial corners to separate the two channels from engine selection. No source attribution is claimed when directory state is absent, has expired, or belongs to a replaced tag. Preserve all outcomes, including losses.

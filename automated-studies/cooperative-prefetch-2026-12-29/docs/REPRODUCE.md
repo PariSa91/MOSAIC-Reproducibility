@@ -1,0 +1,14 @@
+# Reproduce the coordinated-prefetch study
+
+The archive includes the pinned ChampSim source, the inherited MOSAIC policy and layered prefetch implementations, the feedback and history modules, both LLM design rounds, the fixed control matrix, frozen selection, simulator logs, and the exact input identifiers. Workload binaries and executable builds are excluded.
+
+From the archive root run `sha256sum -c SHA256SUMS`. From the sibling `joint-prefetch` directory, run `python3 prepare_inputs.py` and `python3 fetch_new.py` or supply the prior study's exact workload files. These scripts verify the [SPEC CPU2006](https://zenodo.org/records/10959705) and [Athena](https://zenodo.org/records/17850673) trace windows. The specific source hashes and offsets are preserved in the workload manifests. The six evaluation trace windows appeared in previous studies. This study restricts tuning to three distinct training windows.
+
+From `coordinated-prefetch`, preserve the delivered logs before rerunning. Use GCC with C++17 support, GNU make, unzip and Python 3.12 or later.
+
+1. For an exact reconstruction of the first-round build, copy the archived `provenance/round1` files to a separate study copy with the same sibling layout. Run its `bash build.sh` and `python3 trial.py round1`. The round-one manifest is inside that archive folder.
+2. In a fresh copy of the final study sources, run `bash build.sh`, `python3 trial.py round1`, `python3 trial.py round2`, `python3 trial.py heldout`, `python3 validate.py`, and `python3 report.py`. The final build retains all first-round modes and adds the refinements. The runner saves the selection before starting evaluation. Running `python3 plot.py` recreates the chart and requires Matplotlib and NumPy.
+
+`matrix.json` pins the one-engine and independent bundle controls. `training-parity.csv` and `heldout-parity.csv` verify every available baseline against the exact counters in the previous five-engine experiment. `factorial-aggregate.csv` compares each feedback channel to the matched uncoordinated engine bundle. `aggregate.csv` uses the frozen tuned L2 as denominator for all roles. `per-workload.csv` retains outcomes and traffic on every trace.
+
+For cache-to-cache cooperation, a 256-entry direct-mapped physical-line directory records accepted requests and their eventual use or eviction when observable. Per-source tagged stream tables record recent outcomes by load PC. The LLC exposes whether the target set can use an empty way or an unused clean prefetch victim; otherwise the current MOSAIC victim preview marks a used/dirty line as riskier to evict. A separate 64-entry region history optionally exchanges bounded recent physical-page feedback between the cache and mapped-page speculative STLB walk engines. Software state bytes are recorded in the logs; timing and hardware overhead of the new metadata are excluded.

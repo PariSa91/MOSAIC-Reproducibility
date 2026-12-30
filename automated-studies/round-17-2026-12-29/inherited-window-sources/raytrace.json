@@ -1,0 +1,18 @@
+{
+  "app": "raytrace",
+  "source": {
+    "id": "4addbfdd-d7f6-4803-88ce-255c3d0ef5ac",
+    "key": "parsec_2.1.raytrace.simlarge.prebuilt.drop_23750M.length_250M.champsimtrace.xz",
+    "size": 45777772,
+    "checksum": "md5:708e5dd8f28f00b1edf1be31638bf449",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.raytrace.simlarge.prebuilt.drop_23750M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 20000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "79adeeabccf093a43f92123411d26709a696ca74d76e84df6cdf01bf70bb1fe0",
+  "trace_sha256": "73bfd09e9d230676fb36914805e9b590f86fcb80f928e44bb0f4dffed4346f2f",
+  "filename": "parsec_2.1.raytrace.simlarge.prebuilt.drop_23750M.length_250M.champsimtrace.xz"
+}

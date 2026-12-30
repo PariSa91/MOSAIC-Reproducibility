@@ -1,0 +1,7 @@
+# Reproduce Round 17
+
+Check the release with `sha256sum -c SHA256SUMS`. Extract the private continuation and run `bash prepare.sh` to restore the recorded Round 16 archive, its nested history and the earlier kit. The public release excludes binary workloads, model weights, third-party baseline source and executables. It contains source identifiers and hashes, code, recorded simulator invocations, and per-case counters. The inherited simulator adapter and reference feature bank live in the continuation history. The SHiP++ and Hawkeye source and checksum references are in reference-sources.json.
+
+From the continuation root, use `python round17/derive.py`, `mkdir -p round17/bin`, and `g++ -O3 -Wall -std=c++17 -fPIC -shared round17/policy.cc -o round17/bin/full.so`. Compile the boundary test with `g++ -O1 -std=c++17 -fsanitize=undefined round17/test_late.cc -o round17/bin/test_late` and run it. The selected trace ranges are in download/*.json. The prepared old-window metadata is under inherited-window-sources.
+
+Run `python round17/fetch.py`, `python round17/run.py training`, `python round17/search.py`, `python round17/evaluate.py fresh`, and `python round17/evaluate.py development` in a clean copy. Then use report.py and summarize.py for validation, plots and matched tables. Pairing holds the window and simulator sampling seed constant. IPC is the ratio of region-of-interest instructions to cycles. LLC demand hits combine LOAD and RFO, and total hits include writebacks. Policy teardown counters include warmup. No language model was run.

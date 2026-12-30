@@ -1,0 +1,18 @@
+{
+  "app": "fluidanimate",
+  "source": {
+    "id": "7f2d4f66-b1c7-4947-9aaf-057b4ef6c54c",
+    "key": "parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz",
+    "size": 51177000,
+    "checksum": "md5:df39a31916ceb8dc6f0a71eb159454ec",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 30000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "9489012bc7a4f343d8d5bb6c2b3ea6f7b7a4450d83a022c153c1c6ee88a7dcee",
+  "trace_sha256": "8584dc297ff4db616e43b77b69b3c595588e63126db64dc4107b2af670824900",
+  "filename": "parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz"
+}

@@ -1,0 +1,18 @@
+{
+  "app": "cf",
+  "source": {
+    "id": "f396faca-db7e-4fec-8515-0f804a7b7a6b",
+    "key": "ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz",
+    "size": 57456152,
+    "checksum": "md5:a230814967247cb034164dee99310a54",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 30000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "d576cb4dfc01838de1d82d152fda83c84bcb86a155a456e857fb19a36e05233a",
+  "trace_sha256": "a0770fe5f8fa03733ce444f0051eaa0f7bcdfb5020417742e5a34f38199d2237",
+  "filename": "ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz"
+}

@@ -1,0 +1,18 @@
+{
+  "app": "pagerank",
+  "source": {
+    "id": "eb42d585-53f6-4db8-ba77-1c5eb0f77a0f",
+    "key": "ligra_PageRankDelta.com-lj.ungraph.gcc_6.3.0_O3.drop_56500M.length_208M.champsimtrace.xz",
+    "size": 31436708,
+    "checksum": "md5:ba3f9355587d2bf655fba0b95c0eab7f",
+    "links": {
+      "self": "https://zenodo.org/api/records/17850673/files/ligra_PageRankDelta.com-lj.ungraph.gcc_6.3.0_O3.drop_56500M.length_208M.champsimtrace.xz/content"
+    }
+  },
+  "offset_instructions": 20000000,
+  "length_instructions": 5000000,
+  "status": "complete",
+  "raw_sha256": "49b7f59ef485ae3bd0ea1028dadcdf8dae8e37be87e931016031dd89ea857f20",
+  "trace_sha256": "31e6fdf97cbdc825a462a14674e8aab43f52ce388e91f855fc229db9b105340f",
+  "filename": "ligra_PageRankDelta.com-lj.ungraph.gcc_6.3.0_O3.drop_56500M.length_208M.champsimtrace.xz"
+}

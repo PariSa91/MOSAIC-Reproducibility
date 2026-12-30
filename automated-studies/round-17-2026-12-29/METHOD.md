@@ -1,0 +1,5 @@
+# Round 17 search representation
+
+The objective, proposal budget, four-option menus, and controllers use the frozen specification in PLAN.md. For Round 17 the descriptive input vector uses eight categorical coordinates: inherited parent, lifetime mode, lifetime weight, paired-admission mode, update flag, early horizon when paired, ghost mode, and ghost horizon. Ridge receives one-hot main effects and pairwise interaction terms. The novelty bonus uses minimum categorical Hamming distance to previously scored choices. Round 16 stored the horizon in its policy and descriptive screen, but its ridge and Hamming representation did not use that coordinate. Round 17 expressly exposes both horizons to the controllers. Earlier scores and nominal comparison histories are preserved as captured.
+
+The separate reviewer mechanism screen encodes the tag carried across censoring, demand return, ghost lifetime and optional charge. Its nearest-reference mechanism cosine is descriptive and uses a different measure than v1 Figure 2. Overlaps and missing or negative outcomes stay in the proposal ledgers. The plot compares the search methods qualitatively.

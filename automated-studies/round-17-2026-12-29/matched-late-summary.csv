@@ -1,0 +1,13 @@
+window,app,horizon,cases,ipc_change,exact,late_eligible,late_opened,late_returns,late_charged,vetoes_charge,vetoes_audit
+development,pagerank,16,3,0.0,3,510.0,510.0,0.0,0.0,0.0,0.0
+development,pagerank,32,3,0.0,3,510.0,510.0,0.0,0.0,0.0,0.0
+development,pagerank,64,3,0.0,3,510.0,510.0,0.0,0.0,0.0,0.0
+development,raytrace,16,3,0.0,3,94.0,93.0,1.0,1.0,0.0,0.0
+development,raytrace,32,3,0.0,3,94.0,93.0,1.0,1.0,0.0,0.0
+development,raytrace,64,3,0.0,3,94.0,93.0,1.0,1.0,0.0,0.0
+fresh,cf,16,3,0.0,3,568.0,566.0,0.0,0.0,0.0,0.0
+fresh,cf,32,3,0.0,3,568.0,556.0,0.0,0.0,0.0,0.0
+fresh,cf,64,3,0.0,3,568.0,537.0,0.0,0.0,0.0,0.0
+fresh,fluidanimate,16,3,0.0,3,0.0,0.0,0.0,0.0,0.0,0.0
+fresh,fluidanimate,32,3,0.0,3,0.0,0.0,0.0,0.0,0.0,0.0
+fresh,fluidanimate,64,3,0.0,3,0.0,0.0,0.0,0.0,0.0,0.0

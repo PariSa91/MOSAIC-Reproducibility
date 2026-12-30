@@ -1,0 +1,57 @@
+
+*** ChampSim Multicore Out-of-Order Simulator ***
+
+Warmup Instructions: 500000
+Simulation Instructions: 4400000
+Number of CPUs: 1
+LLC sets: 512
+LLC ways: 16
+Off-chip DRAM Size: 4096 MB Channels: 1 Width: 64-bit Data Rate: 1600 MT/s
+
+CPU 0 runs parsec_2.1.raytrace.simlarge.prebuilt.drop_23750M.length_250M.champsimtrace.xz
+CPU 0 Bimodal branch predictor
+
+Warmup complete CPU 0 instructions: 500002 cycles: 196084 (Simulation time: 0 hr 0 min 1 sec) 
+
+Finished CPU 0 instructions: 4400002 cycles: 5932887 cumulative IPC: 0.741629 (Simulation time: 0 hr 0 min 17 sec) 
+
+CPU 0 Branch Prediction Accuracy: 66.6698% MPKI: 17.8345
+
+ChampSim completed all CPUs
+
+Region of Interest Statistics
+
+CPU 0 cumulative IPC: 0.741629 instructions: 4400002 cycles: 5932887
+L1D TOTAL     ACCESS:     590694  HIT:     554871  MISS:      35823
+L1D LOAD      ACCESS:     234727  HIT:     215720  MISS:      19007
+L1D RFO       ACCESS:     355967  HIT:     339151  MISS:      16816
+L1D PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+L1D WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+L1D PREFETCH  REQUESTED:          0  ISSUED:          0  USEFUL:          0  USELESS:          0
+L1I TOTAL     ACCESS:     819903  HIT:     819903  MISS:          0
+L1I LOAD      ACCESS:     819903  HIT:     819903  MISS:          0
+L1I RFO       ACCESS:          0  HIT:          0  MISS:          0
+L1I PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+L1I WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+L1I PREFETCH  REQUESTED:          0  ISSUED:          0  USEFUL:          0  USELESS:          0
+L2C TOTAL     ACCESS:      52621  HIT:      24173  MISS:      28448
+L2C LOAD      ACCESS:      19007  HIT:       7375  MISS:      11632
+L2C RFO       ACCESS:      16816  HIT:          0  MISS:      16816
+L2C PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+L2C WRITEBACK ACCESS:      16798  HIT:      16798  MISS:          0
+L2C PREFETCH  REQUESTED:          0  ISSUED:          0  USEFUL:          0  USELESS:          0
+LLC TOTAL     ACCESS:      44845  HIT:      16455  MISS:      28390
+LLC LOAD      ACCESS:      11632  HIT:         58  MISS:      11574
+LLC RFO       ACCESS:      16816  HIT:          0  MISS:      16816
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      16397  HIT:      16397  MISS:          0
+LLC PREFETCH  REQUESTED:          0  ISSUED:          0  USEFUL:          0  USELESS:          0
+Major fault: 0 Minor fault: 529
+
+DRAM Statistics
+ CHANNEL 0
+ RQ ROW_BUFFER_HIT:      21866  ROW_BUFFER_MISS:       6524
+ DBUS_CONGESTED:      13434
+ WQ ROW_BUFFER_HIT:       7605  ROW_BUFFER_MISS:       6245  FULL:          0
+
+ AVG_CONGESTED_CYCLE: 14

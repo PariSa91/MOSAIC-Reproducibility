@@ -1,0 +1,158 @@
+00000010_a16_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=3 lateHorizon=16 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+00000010_c16_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=4 lateHorizon=16 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+00000010_c4_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=4 lateHorizon=4 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+00000010_a4_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=3 lateHorizon=4 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+11021123_raw_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=0 lateHorizon=0 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+11021123_c4_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=4 lateHorizon=4 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+00000010_a64_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=3 lateHorizon=64 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+11021123_h4_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=0 lateHorizon=0 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+00000010_c64_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=4 lateHorizon=64 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+11021123_c64_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=4 lateHorizon=64 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+11021123_a64_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=3 lateHorizon=64 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+11021123_c16_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=4 lateHorizon=16 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+LRU_fluidanimate_180022
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+
+hawkeye_fluidanimate_180022
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+
+R17-g64_fluidanimate_180022
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=2 lateHorizon=64 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+11021123_a4_fluidanimate_180021
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=3 lateHorizon=4 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+shippp_fluidanimate_180022
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+
+00000010_raw_fluidanimate_180022
+CPU 0 cumulative IPC: 0.748698 instructions: 4400003 cycles: 5876874
+LLC TOTAL     ACCESS:       1980  HIT:          0  MISS:       1980
+LLC LOAD      ACCESS:       1980  HIT:          0  MISS:       1980
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:          0  HIT:          0  MISS:          0
+Round17 lateMode=0 lateHorizon=0 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192

@@ -1,0 +1,38 @@
+--- round17/policy.cc
++++ round18/policy.cc
+@@ -61,7 +61,7 @@
+    assert(!hit);
+    if(type<2){
+     ++lateReturn;
+-    if(lateMode==2){
++    if(lateMode==2 || lateMode==4){
+      admissionScore[0]=std::max(-7,int(admissionScore[0])-1);
+      ++lateCharged;
+     }
+@@ -99,12 +99,13 @@
+     auto& score=admissionScore[t.context];
+     score=std::clamp(int(score)+delta,-7,7);
+    }
++   if(delta>0 && lateMode>=3)openLate(i,t.evicted);
+    t.left=0;
+   }else if(!hit&&(way==t.way||tag==t.evicted)){
+    ++discordCensored;
+    if(way==t.way){
+     ++lossRetained;
+-    if(lateMode&&tag!=t.evicted)openLate(i,t.evicted);
++    if(lateMode&&lateMode<=2&&tag!=t.evicted)openLate(i,t.evicted);
+    }
+    else ++lossReinsert;
+    t.left=0;
+@@ -237,9 +238,9 @@
+   if(const char* x=getenv("PAIR_HORIZON"))pairHorizon=strtoul(x,nullptr,10);
+   if(const char* x=getenv("LATE_HORIZON"))lateHorizon=strtoul(x,nullptr,10);
+   if(const char* x=getenv("LATE_MODE"))lateMode=strtoul(x,nullptr,10);
+-  assert(lateMode<=2);
++  assert(lateMode<=4);
+   assert(lateMode==0||pairAdmission==1);
+-  assert(lateHorizon==0||lateHorizon==16||lateHorizon==32||lateHorizon==64);
++  assert(lateHorizon==0||lateHorizon==4||lateHorizon==16||lateHorizon==32||lateHorizon==64);
+   assert(bool(lateHorizon)==bool(lateMode));
+   assert(pairHorizon==4||pairHorizon==8||pairHorizon==16||pairHorizon==64);
+   assert(pairAdmission<=3 && (pairProbe==0||pairProbe==16) && pairUpdatesEnabled<=1);

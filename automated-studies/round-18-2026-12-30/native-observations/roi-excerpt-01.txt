@@ -1,0 +1,144 @@
+LRU_cactu_s3477_180011
+CPU 0 cumulative IPC: 0.843859 instructions: 2200001 cycles: 2607072
+LLC TOTAL     ACCESS:      21994  HIT:       9559  MISS:      12435
+LLC LOAD      ACCESS:      19215  HIT:       8098  MISS:      11117
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1354  HIT:       1336  MISS:         18
+
+LRU_mcf_180011
+CPU 0 cumulative IPC: 0.209837 instructions: 2200002 cycles: 10484357
+LLC TOTAL     ACCESS:     136645  HIT:      31822  MISS:     104823
+LLC LOAD      ACCESS:     104919  HIT:        292  MISS:     104627
+LLC RFO       ACCESS:          5  HIT:          3  MISS:          2
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      31721  HIT:      31527  MISS:        194
+
+LRU_canneal_180012
+CPU 0 cumulative IPC: 0.165368 instructions: 2200000 cycles: 13303695
+LLC TOTAL     ACCESS:      69273  HIT:      21952  MISS:      47321
+LLC LOAD      ACCESS:      48170  HIT:        994  MISS:      47176
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      20958  MISS:        145
+
+LRU_mcf_180012
+CPU 0 cumulative IPC: 0.209837 instructions: 2200002 cycles: 10484357
+LLC TOTAL     ACCESS:     136645  HIT:      31822  MISS:     104823
+LLC LOAD      ACCESS:     104919  HIT:        292  MISS:     104627
+LLC RFO       ACCESS:          5  HIT:          3  MISS:          2
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      31721  HIT:      31527  MISS:        194
+
+shippp_canneal_180011
+CPU 0 cumulative IPC: 0.166347 instructions: 2200000 cycles: 13225358
+LLC TOTAL     ACCESS:      69273  HIT:       6465  MISS:      62808
+LLC LOAD      ACCESS:      48170  HIT:       1591  MISS:      46579
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:       4874  MISS:      16229
+
+shippp_canneal_180012
+CPU 0 cumulative IPC: 0.166347 instructions: 2200000 cycles: 13225358
+LLC TOTAL     ACCESS:      69273  HIT:       6465  MISS:      62808
+LLC LOAD      ACCESS:      48170  HIT:       1591  MISS:      46579
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:       4874  MISS:      16229
+
+shippp_mcf_180011
+CPU 0 cumulative IPC: 0.211718 instructions: 2200002 cycles: 10391166
+LLC TOTAL     ACCESS:     136644  HIT:       6977  MISS:     129667
+LLC LOAD      ACCESS:     104919  HIT:       2476  MISS:     102443
+LLC RFO       ACCESS:          5  HIT:          2  MISS:          3
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      31720  HIT:       4499  MISS:      27221
+
+shippp_cactu_s3477_180011
+CPU 0 cumulative IPC: 0.872658 instructions: 2200001 cycles: 2521034
+LLC TOTAL     ACCESS:      21998  HIT:      10643  MISS:      11355
+LLC LOAD      ACCESS:      19219  HIT:       9622  MISS:       9597
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1354  HIT:        896  MISS:        458
+
+LRU_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.843859 instructions: 2200001 cycles: 2607072
+LLC TOTAL     ACCESS:      21994  HIT:       9559  MISS:      12435
+LLC LOAD      ACCESS:      19215  HIT:       8098  MISS:      11117
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1354  HIT:       1336  MISS:         18
+
+shippp_mcf_180012
+CPU 0 cumulative IPC: 0.211718 instructions: 2200002 cycles: 10391166
+LLC TOTAL     ACCESS:     136644  HIT:       6977  MISS:     129667
+LLC LOAD      ACCESS:     104919  HIT:       2476  MISS:     102443
+LLC RFO       ACCESS:          5  HIT:          2  MISS:          3
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      31720  HIT:       4499  MISS:      27221
+
+hawkeye_mcf_180011
+CPU 0 cumulative IPC: 0.211784 instructions: 2200002 cycles: 10387936
+LLC TOTAL     ACCESS:     136644  HIT:       7819  MISS:     128825
+LLC LOAD      ACCESS:     104919  HIT:       3026  MISS:     101893
+LLC RFO       ACCESS:          5  HIT:          2  MISS:          3
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      31720  HIT:       4791  MISS:      26929
+
+hawkeye_canneal_180011
+CPU 0 cumulative IPC: 0.16585 instructions: 2200000 cycles: 13265016
+LLC TOTAL     ACCESS:      69273  HIT:       5134  MISS:      64139
+LLC LOAD      ACCESS:      48170  HIT:       1400  MISS:      46770
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:       3734  MISS:      17369
+
+hawkeye_mcf_180012
+CPU 0 cumulative IPC: 0.211784 instructions: 2200002 cycles: 10387936
+LLC TOTAL     ACCESS:     136644  HIT:       7819  MISS:     128825
+LLC LOAD      ACCESS:     104919  HIT:       3026  MISS:     101893
+LLC RFO       ACCESS:          5  HIT:          2  MISS:          3
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      31720  HIT:       4791  MISS:      26929
+
+LRU_canneal_180011
+CPU 0 cumulative IPC: 0.165368 instructions: 2200000 cycles: 13303695
+LLC TOTAL     ACCESS:      69273  HIT:      21952  MISS:      47321
+LLC LOAD      ACCESS:      48170  HIT:        994  MISS:      47176
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      20958  MISS:        145
+
+hawkeye_canneal_180012
+CPU 0 cumulative IPC: 0.16585 instructions: 2200000 cycles: 13265016
+LLC TOTAL     ACCESS:      69273  HIT:       5134  MISS:      64139
+LLC LOAD      ACCESS:      48170  HIT:       1400  MISS:      46770
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:       3734  MISS:      17369
+
+00000010_raw_mcf_180011
+CPU 0 cumulative IPC: 0.210458 instructions: 2200002 cycles: 10453378
+LLC TOTAL     ACCESS:     136644  HIT:      31842  MISS:     104802
+LLC LOAD      ACCESS:     104919  HIT:        334  MISS:     104585
+LLC RFO       ACCESS:          5  HIT:          3  MISS:          2
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      31720  HIT:      31505  MISS:        215
+Round17 lateMode=0 lateHorizon=0 lateEligible=0 lateOpened=0 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=0 lateCharged=0 lateBytes=8192
+
+hawkeye_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.859754 instructions: 2200001 cycles: 2558872
+LLC TOTAL     ACCESS:      22000  HIT:      10413  MISS:      11587
+LLC LOAD      ACCESS:      19221  HIT:       9021  MISS:      10200
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1354  HIT:       1267  MISS:         87
+
+shippp_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.872658 instructions: 2200001 cycles: 2521034
+LLC TOTAL     ACCESS:      21998  HIT:      10643  MISS:      11355
+LLC LOAD      ACCESS:      19219  HIT:       9622  MISS:       9597
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1354  HIT:        896  MISS:        458

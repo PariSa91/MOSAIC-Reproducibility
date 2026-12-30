@@ -1,0 +1,10 @@
+{
+  "simulator":"ChampSim",
+  "revision":"c411b88755a341f4795993c194b76071e4fbdc55",
+  "llc":{"capacity_kib":512,"ways":16,"sets":512,"line_bytes":64},
+  "cores":1,"prefetchers":"disabled","price":40,"pair_probe_modulus":16,"pair_horizon_fills":4,
+  "ghost_horizon_fills":[4,16,64],"new_modes":{"3":"positive-outcome audit","4":"positive-outcome one-unit correction"},
+  "search_seeds":[1801,1802,1803],"training_seeds":[180011,180012],"fresh_execution_seeds":[180021,180022,180023],
+  "training":{"warmup":200000,"roi":2200000},"fresh":{"warmup":500000,"roi":4400000},
+  "model_invocations":0
+}

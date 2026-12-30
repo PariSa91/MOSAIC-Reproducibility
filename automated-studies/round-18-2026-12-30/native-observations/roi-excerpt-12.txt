@@ -1,0 +1,107 @@
+00000010_a16_cactu_s3477_180011
+CPU 0 cumulative IPC: 0.842892 instructions: 2200001 cycles: 2610062
+LLC TOTAL     ACCESS:      21994  HIT:       9525  MISS:      12469
+LLC LOAD      ACCESS:      19216  HIT:       8059  MISS:      11157
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1353  HIT:       1341  MISS:         12
+Round17 lateMode=3 lateHorizon=16 lateEligible=34 lateOpened=34 lateSuppressed=0 lateReturn=14 lateNonDemand=0 lateExpired=0 lateLive=20 lateCharged=0 lateBytes=8192
+
+00000010_a4_cactu_s3477_180011
+CPU 0 cumulative IPC: 0.842892 instructions: 2200001 cycles: 2610062
+LLC TOTAL     ACCESS:      21994  HIT:       9525  MISS:      12469
+LLC LOAD      ACCESS:      19216  HIT:       8059  MISS:      11157
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1353  HIT:       1341  MISS:         12
+Round17 lateMode=3 lateHorizon=4 lateEligible=34 lateOpened=34 lateSuppressed=0 lateReturn=13 lateNonDemand=0 lateExpired=5 lateLive=16 lateCharged=0 lateBytes=8192
+
+00000010_a4_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.84257 instructions: 2200001 cycles: 2611059
+LLC TOTAL     ACCESS:      21994  HIT:       9482  MISS:      12512
+LLC LOAD      ACCESS:      19216  HIT:       8018  MISS:      11198
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1353  HIT:       1339  MISS:         14
+Round17 lateMode=3 lateHorizon=4 lateEligible=2 lateOpened=2 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=1 lateLive=1 lateCharged=0 lateBytes=8192
+
+00000010_a16_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.84257 instructions: 2200001 cycles: 2611059
+LLC TOTAL     ACCESS:      21994  HIT:       9482  MISS:      12512
+LLC LOAD      ACCESS:      19216  HIT:       8018  MISS:      11198
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1353  HIT:       1339  MISS:         14
+Round17 lateMode=3 lateHorizon=16 lateEligible=2 lateOpened=2 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=2 lateCharged=0 lateBytes=8192
+
+00000010_a64_cactu_s3477_180011
+CPU 0 cumulative IPC: 0.842892 instructions: 2200001 cycles: 2610062
+LLC TOTAL     ACCESS:      21994  HIT:       9525  MISS:      12469
+LLC LOAD      ACCESS:      19216  HIT:       8059  MISS:      11157
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1353  HIT:       1341  MISS:         12
+Round17 lateMode=3 lateHorizon=64 lateEligible=34 lateOpened=34 lateSuppressed=0 lateReturn=14 lateNonDemand=0 lateExpired=0 lateLive=20 lateCharged=0 lateBytes=8192
+
+00000010_a64_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.84257 instructions: 2200001 cycles: 2611059
+LLC TOTAL     ACCESS:      21994  HIT:       9482  MISS:      12512
+LLC LOAD      ACCESS:      19216  HIT:       8018  MISS:      11198
+LLC RFO       ACCESS:       1425  HIT:        125  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1353  HIT:       1339  MISS:         14
+Round17 lateMode=3 lateHorizon=64 lateEligible=2 lateOpened=2 lateSuppressed=0 lateReturn=0 lateNonDemand=0 lateExpired=0 lateLive=2 lateCharged=0 lateBytes=8192
+
+11021123_a4_cactu_s3477_180011
+CPU 0 cumulative IPC: 0.883572 instructions: 2200001 cycles: 2489895
+LLC TOTAL     ACCESS:      22012  HIT:      11288  MISS:      10724
+LLC LOAD      ACCESS:      19230  HIT:      10249  MISS:       8981
+LLC RFO       ACCESS:       1426  HIT:        126  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1356  HIT:        913  MISS:        443
+Round17 lateMode=3 lateHorizon=4 lateEligible=26 lateOpened=25 lateSuppressed=1 lateReturn=6 lateNonDemand=0 lateExpired=16 lateLive=3 lateCharged=0 lateBytes=8192
+
+11021123_a16_cactu_s3477_180011
+CPU 0 cumulative IPC: 0.883572 instructions: 2200001 cycles: 2489895
+LLC TOTAL     ACCESS:      22012  HIT:      11288  MISS:      10724
+LLC LOAD      ACCESS:      19230  HIT:      10249  MISS:       8981
+LLC RFO       ACCESS:       1426  HIT:        126  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1356  HIT:        913  MISS:        443
+Round17 lateMode=3 lateHorizon=16 lateEligible=26 lateOpened=25 lateSuppressed=1 lateReturn=8 lateNonDemand=0 lateExpired=0 lateLive=17 lateCharged=0 lateBytes=8192
+
+11021123_a64_cactu_s3477_180011
+CPU 0 cumulative IPC: 0.883572 instructions: 2200001 cycles: 2489895
+LLC TOTAL     ACCESS:      22012  HIT:      11288  MISS:      10724
+LLC LOAD      ACCESS:      19230  HIT:      10249  MISS:       8981
+LLC RFO       ACCESS:       1426  HIT:        126  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1356  HIT:        913  MISS:        443
+Round17 lateMode=3 lateHorizon=64 lateEligible=26 lateOpened=25 lateSuppressed=1 lateReturn=8 lateNonDemand=0 lateExpired=0 lateLive=17 lateCharged=0 lateBytes=8192
+
+11021123_a4_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.882693 instructions: 2200001 cycles: 2492373
+LLC TOTAL     ACCESS:      22011  HIT:      11285  MISS:      10726
+LLC LOAD      ACCESS:      19229  HIT:      10193  MISS:       9036
+LLC RFO       ACCESS:       1426  HIT:        126  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1356  HIT:        966  MISS:        390
+Round17 lateMode=3 lateHorizon=4 lateEligible=31 lateOpened=31 lateSuppressed=0 lateReturn=11 lateNonDemand=1 lateExpired=11 lateLive=8 lateCharged=0 lateBytes=8192
+
+11021123_a64_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.882693 instructions: 2200001 cycles: 2492373
+LLC TOTAL     ACCESS:      22011  HIT:      11285  MISS:      10726
+LLC LOAD      ACCESS:      19229  HIT:      10193  MISS:       9036
+LLC RFO       ACCESS:       1426  HIT:        126  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1356  HIT:        966  MISS:        390
+Round17 lateMode=3 lateHorizon=64 lateEligible=31 lateOpened=31 lateSuppressed=0 lateReturn=13 lateNonDemand=1 lateExpired=0 lateLive=17 lateCharged=0 lateBytes=8192
+
+11021123_a16_cactu_s3477_180012
+CPU 0 cumulative IPC: 0.882693 instructions: 2200001 cycles: 2492373
+LLC TOTAL     ACCESS:      22011  HIT:      11285  MISS:      10726
+LLC LOAD      ACCESS:      19229  HIT:      10193  MISS:       9036
+LLC RFO       ACCESS:       1426  HIT:        126  MISS:       1300
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       1356  HIT:        966  MISS:        390
+Round17 lateMode=3 lateHorizon=16 lateEligible=31 lateOpened=31 lateSuppressed=0 lateReturn=13 lateNonDemand=1 lateExpired=0 lateLive=17 lateCharged=0 lateBytes=8192

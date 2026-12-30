@@ -1,0 +1,3 @@
+# Public study records
+
+This release uses inspectable plaintext source, SVG, job ledgers, selected native output lines and complete parsed measurement counters. Source paths in public files are portable placeholders. Full original raw output and the parent archive are in the private continuation. The public simulator build references a pinned revision and dependency hashes. Trace identities and checksums are provided without trace payloads. No executable binaries, weights, prompts, private workspace paths or model checkpoints are distributed. The original source and freeze hashes describe the measured code before path sanitization. The release inventory identifies the exact public bytes.

@@ -1,0 +1,40 @@
+[
+  {
+    "workload": "cf",
+    "source": {
+      "id": "f396faca-db7e-4fec-8515-0f804a7b7a6b",
+      "key": "ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz",
+      "size": 57456152,
+      "checksum": "md5:a230814967247cb034164dee99310a54",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "source_sha256": "d6ea0f8038d7e2871a4f73a5446212b0e3941c0579167d5a80ab0b1ef7dd534a",
+    "start_record": 35000000,
+    "stop_record": 40000000,
+    "record_bytes": 64,
+    "slice_raw_sha256": "f387e59abe2f8b4da68d66ce16073852a9a2bb7d437567609492363ecb5dc0e5",
+    "prior_raw_sha256": "d576cb4dfc01838de1d82d152fda83c84bcb86a155a456e857fb19a36e05233a",
+    "slice_xz_sha256": "270891547e30cb9b42fb3f2b1e609128f04bfc9dcf4f68208fbebfa3680358c9"
+  },
+  {
+    "workload": "fluidanimate",
+    "source": {
+      "id": "7f2d4f66-b1c7-4947-9aaf-057b4ef6c54c",
+      "key": "parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz",
+      "size": 51177000,
+      "checksum": "md5:df39a31916ceb8dc6f0a71eb159454ec",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "source_sha256": "54b7c8b95c2d4b7b21f2e9c43f463984d596d75fc6b1d881b84eb39a36d3d988",
+    "start_record": 35000000,
+    "stop_record": 40000000,
+    "record_bytes": 64,
+    "slice_raw_sha256": "c53b8fa1249fbfe3e66773f86caae647513dae0f0d103e9ecebb3c82a9356ebf",
+    "prior_raw_sha256": "9489012bc7a4f343d8d5bb6c2b3ea6f7b7a4450d83a022c153c1c6ee88a7dcee",
+    "slice_xz_sha256": "b22724b1aff64fa1a16d447868fbcf9dc3f33ae44fb0e57142444f710361f1c6"
+  }
+]

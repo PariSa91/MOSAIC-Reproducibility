@@ -1,0 +1,14 @@
+design,ipc_vs_stack_pct,ipc_vs_best_known_pct,ipc_vs_fixed_pct,read_vs_stack_pct,paired_runs
+fixed-near-farthest,+0.389,+0.389,-0.077,0.003,8
+fixed-near-first,+0.466,+0.466,+0.000,0.001,8
+known-frozen,+0.000,+0.000,-0.464,0.000,8
+known-prior-joint,-0.598,-0.598,-1.058,-0.149,8
+known-prior-uncoupled,-0.106,-0.106,-0.569,-0.013,8
+paired-02,+0.446,+0.446,-0.020,0.002,8
+paired-03,+0.446,+0.446,-0.020,0.002,8
+paired-04,+0.433,+0.433,-0.033,0.002,8
+paired-06,+0.446,+0.446,-0.020,0.002,8
+paired-09,+0.446,+0.446,-0.020,0.002,8
+paired-10,+0.446,+0.446,-0.020,0.002,8
+pass-all,+0.000,+0.000,-0.464,0.000,8
+queue-only,+0.000,+0.000,-0.464,0.000,8

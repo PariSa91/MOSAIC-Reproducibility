@@ -1,0 +1,20 @@
+{
+  "checked": [
+    "instructions",
+    "cycles",
+    "ipc",
+    "dram_read_bursts",
+    "dram_write_bursts",
+    "cache",
+    "branch",
+    "translation",
+    "prefetch",
+    "checksum"
+  ],
+  "matches": [
+    "dispatch",
+    "graph",
+    "pages",
+    "stream"
+  ]
+}

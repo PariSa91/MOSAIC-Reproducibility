@@ -34,6 +34,7 @@ This register complements [figure-specific records](../FIGURE-INDEX.md) and the 
 | gem5-value-specialist-2026-12-29 | [Study](gem5-value-specialist-2026-12-29/README.md) | [Records](gem5-value-specialist-2026-12-29/) | [Manifest](gem5-value-specialist-2026-12-29/SHA256SUMS) |
 | gem5-offchip-specialist-2026-12-29 | [Study](gem5-offchip-specialist-2026-12-29/README.md) | [Records](gem5-offchip-specialist-2026-12-29/) | [Manifest](gem5-offchip-specialist-2026-12-29/SHA256SUMS) |
 | swarm-native-value-2026-12-29 | [Study](swarm-native-value-2026-12-29/README.md) | [Records](swarm-native-value-2026-12-29/) | [Manifest](swarm-native-value-2026-12-29/SHA256SUMS) |
+| gem5-baseline-first-search-2026-12-29 | [Study](gem5-baseline-first-search-2026-12-29/README.md) | [Records](gem5-baseline-first-search-2026-12-29/) | [Manifest](gem5-baseline-first-search-2026-12-29/SHA256SUMS) |
 
 ## Reproduction and interpretation
 

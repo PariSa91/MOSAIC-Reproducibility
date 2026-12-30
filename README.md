@@ -7,11 +7,17 @@
 >
 > [Read the full correction notice and reproducibility details](CORRECTION.md).
 
-**[Automated study register](automated-studies/README.md):** eight sequential search rounds, two additional controller/domain studies, and the V4 combined-workload records. Each study has its frozen methodology, retained model/prompt information, policy-generation and search histories, counters, all available outcomes, source and a SHA-256 file inventory. See the [latest matched feedback study](automated-studies/round-08) for Round 08 functional code, configuration and full ChampSim records. Search round numbers are distinct from manuscript versions.
+**[Automated study register](automated-studies/README.md):** Chronological MOSAIC studies through Round 17, plus the newer prefetch, controller and gem5 studies. The register links the protocols, retained source, configurations, counters, unsuccessful runs and SHA-256 inventories.
 
 This reproducibility release covers the updated MOSAIC manuscript's 22 figures and the V7 IPC table. It preserves the experiment records and source code, including unsuccessful outcomes and guard/selection controls. All local paths below are relative to the extracted repository root.
 
-## Latest experiment: MOSAIC V7
+## Baseline-first gem5 search
+
+[Study folder](automated-studies/gem5-baseline-first-search-2026-12-29/) · [Results](automated-studies/gem5-baseline-first-search-2026-12-29/RESULTS.md) · [Controller mapping](automated-studies/gem5-baseline-first-search-2026-12-29/CONTROLLERS.md)
+
+Existing prefetchers, branch prediction and replacement form the starting stack. In eight held-out workload/seed pairs, the best adaptive nominee gained 0.446% IPC over that stack. The fixed near-distance control gained 0.466%. This pilot supports no MOSAIC search win over the fixed control. The folder contains all 51 search histories and the native gem5 measurements.
+
+## MOSAIC V7 timing study
 
 [Experiment folder (source, frozen plans, workloads and complete records)](figures/v7-round07-ipc). The V7 archive includes 504 full ChampSim runs, matched controls, all seven additional windows, unsuccessful ablations, and the iteration trajectories. Follow its README to validate the logs and rebuild the simulator using the listed trace sources. Table results: +2.808% geometric-mean IPC over LRU, +1.511% over the archived SHiP++ port, +1.143% over the archived Hawkeye port, and a tie with the matched performance-only search on those seven windows.
 

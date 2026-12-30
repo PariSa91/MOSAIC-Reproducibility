@@ -1,0 +1,9 @@
+# Baseline-first outcome
+
+The denominator is the complete known-mechanism configuration for this pilot: Tagged instruction prefetch at L1I and L2, tuned L2 data stride prefetch, SHiP-PC LLC replacement, MPP-TAGE 8 KiB, and the expanded indirect predictor. The same stock mechanisms are active in each candidate. Disabled-extension counters match the unmodified simulator configuration on all four development fixtures.
+
+The extension is native gem5 C++. It retains the stock stride path, compares the first observed reuse of a near shadow line to the first observed reuse of a farther stock proposal, and can substitute one proposal slot without increasing degree. The proposal mechanism was supplied to the search. The tested controllers select settings and combinations under matched access to the measured candidate catalogue.
+
+On four fixtures and two fresh input seeds, the best nominated adaptive configurations gained **0.4461% geometric-mean IPC over the frozen known stack**. The simplest competitive static alternative, substituting the first stock proposal with the near line, gained **0.4657%**. Conventional distance tuning therefore explains at least as much performance as the learned contender on this panel. The fixed control is about 0.0196 percentage points ahead on the common denominator. Most MOSAIC, GoT-style, AlphaEvolve-style, FunSearch-style and performance-only controllers pick policies with the same held-back IPC. Fourteen adaptive settings had only five distinct development timing signatures.
+
+This is measured evidence for a modest L2 prefetch-placement improvement above a deployed stack. It earns no MOSAIC search win or established novelty benefit. The matched study covers portable controller analogues rather than reproducing the full historical LLM and eviction-engine stacks. No integrated timing benefit from value speculation, off-chip prediction or active TLB prefetch enters these IPC results.

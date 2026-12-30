@@ -1,0 +1,290 @@
+{
+  "paired-00": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      1,
+      1,
+      32,
+      2,
+      false,
+      false
+    ]
+  },
+  "paired-01": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      1,
+      1,
+      32,
+      2,
+      false,
+      true
+    ]
+  },
+  "paired-02": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      1,
+      2,
+      12,
+      3,
+      false,
+      false
+    ]
+  },
+  "paired-03": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      1,
+      2,
+      64,
+      3,
+      false,
+      false
+    ]
+  },
+  "paired-04": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      1,
+      3,
+      32,
+      5,
+      false,
+      false
+    ]
+  },
+  "paired-05": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      1,
+      2,
+      32,
+      3,
+      true,
+      false
+    ]
+  },
+  "paired-06": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      2,
+      1,
+      12,
+      2,
+      false,
+      false
+    ]
+  },
+  "paired-07": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      2,
+      2,
+      32,
+      3,
+      false,
+      true
+    ]
+  },
+  "paired-08": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      2,
+      2,
+      64,
+      3,
+      true,
+      false
+    ]
+  },
+  "paired-09": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      3,
+      1,
+      12,
+      2,
+      false,
+      false
+    ]
+  },
+  "paired-10": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      3,
+      2,
+      32,
+      3,
+      false,
+      false
+    ]
+  },
+  "paired-11": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      3,
+      2,
+      64,
+      5,
+      false,
+      true
+    ]
+  },
+  "paired-12": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      3,
+      3,
+      64,
+      5,
+      true,
+      false
+    ]
+  },
+  "paired-13": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      3,
+      1,
+      12,
+      2,
+      false,
+      true
+    ]
+  },
+  "fixed-near-farthest": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      4,
+      1,
+      32,
+      2,
+      false,
+      false
+    ]
+  },
+  "fixed-near-first": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      4,
+      1,
+      32,
+      2,
+      false,
+      true
+    ]
+  },
+  "queue-only": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      5,
+      1,
+      32,
+      2,
+      false,
+      false
+    ]
+  },
+  "pass-all": {
+    "l1i": "tagged",
+    "l2i": "tagged",
+    "l2d": "stride-ahead",
+    "llc_rp": "ship-pc",
+    "direction": "mpp-tage-8k",
+    "indirect": "expanded-sets",
+    "extension": [
+      0,
+      1,
+      32,
+      2,
+      false,
+      false
+    ]
+  }
+}

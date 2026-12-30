@@ -1,0 +1,5 @@
+{
+  "known-frozen": {"l1i":"tagged","l2i":"tagged","l2d":"stride-ahead","llc_rp":"ship-pc","direction":"mpp-tage-8k","indirect":"expanded-sets"},
+  "known-prior-uncoupled": {"l2i":"tagged","l2d":"stride-ahead","llc_rp":"ship-pc","direction":"mpp-tage-8k","indirect":"expanded-sets"},
+  "known-prior-joint": {"l1i":"tagged","l2d":"stride","llc_rp":"lru","direction":"tage-8k","indirect":"expanded-sets"}
+}

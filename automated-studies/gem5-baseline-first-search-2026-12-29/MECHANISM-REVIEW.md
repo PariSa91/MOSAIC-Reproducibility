@@ -1,0 +1,13 @@
+# Mechanism review and controls
+
+Stock gem5 stride proposes two farther addresses with a fixed configured distance. The installed prefetch extension calls the original code first. A bounded table carries a pair of addresses for each observed PC, consisting of a nearer line and a stock proposal. First qualifying demand observed to either address updates signed credit. The candidate can replace one nominated slot, preserves the original degree, and suppresses substitution if the near line is already present or pending. Mode-specific edits alter which slot is eligible, whether unresolved tickets decay, and whether outstanding stock requests grant a fast path. The count is an ordering observation on the executed request stream. It does not establish that an unissued near request would have been timely or quantify its counterfactual miss penalty. The paired signal and its supporting software interface were supplied to the search. The search selects a configuration of these rules.
+
+Adaptive prefetch distance, timeliness, pressure, and pollution feedback have substantial prior work. Feedback Directed Prefetching is a close established example (Srinath, Mutlu, Kim, and Patt, HPCA 2007, https://hps.ece.utexas.edu/pub/srinath_hpca07.pdf). A credit based on which of two addresses gets demanded first is the specific mechanism under examination. That is a code-level distinction from the static near-slot and pending-request controls, not a claim of literature-wide priority. Treat generic distance moves, standard stride, L1 and L2 instruction prefetch, SHiP-PC, TAGE and the expanded indirect target table as prior mechanisms. A candidate should exceed both the strongest relevant existing hardware stack and the simple fixed-distance diagnostic before attributing improvement to learned prioritization.
+
+The tests use an x86 SE baseline with fixed queue structure and simulator-observed cache states. The extension carries 128 bounded ticket entries. A C++ entry is 48 bytes under the compiler ABI, or about 6 KiB across the table, before surrounding object state. This simulator representation is neither a synthesized area nor an estimate of lookup latency. The body does not implement value speculation, timed TLB walks, active Hermes, or coordinated last-level cache victim changes. The agreed timing denominator credits only the native mechanism actually exercised.
+
+## Controller sources
+
+- Graph of Thoughts (Besta et al.) https://arxiv.org/abs/2308.09687
+- AlphaEvolve (Novikov et al.) https://arxiv.org/abs/2506.13131
+- FunSearch (Romera-Paredes et al.) https://www.nature.com/articles/s41586-023-06924-6

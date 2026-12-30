@@ -1,0 +1,22 @@
+{
+  "strongest_known_on_development": "known-frozen",
+  "best_fixed_substitution_on_development": "fixed-near-first",
+  "nominated_designs": [
+    "fixed-near-farthest",
+    "fixed-near-first",
+    "known-frozen",
+    "known-prior-joint",
+    "known-prior-uncoupled",
+    "paired-02",
+    "paired-03",
+    "paired-04",
+    "paired-09",
+    "paired-10",
+    "pass-all",
+    "queue-only"
+  ],
+  "heldout_seeds": [
+    131,
+    167
+  ]
+}

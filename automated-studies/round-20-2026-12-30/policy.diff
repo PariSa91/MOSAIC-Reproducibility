@@ -1,0 +1,71 @@
+--- round19/policy.cc
++++ round20/policy.cc
+@@ -23,7 +23,9 @@
+ struct ReuseRace {
+  U victim=0, retained=0;
+  unsigned char way=0, action=0, context=0, left=0;
++ bool writebackSeen=false;
+ };
++static_assert(sizeof(ReuseRace)==24, "writeback marker must fit existing slot");
+ struct Policy{
+  Set sets[512]{};
+  int B,S,K,N,H,W,J,C,ord[512]{},credit[512]{},choice=-1;bool freeze=false;
+@@ -75,6 +77,8 @@
+  }
+ 
+  unsigned raceMode=0, raceMargin=0, raceHorizon=16;
++ bool raceCarry=false;
++ U raceCarryEvents=0,raceCarryTickets=0,raceCarryLabels=0,raceCarryVictimHits=0,raceCarryWrites=0;
+  ReuseRace races[512]{};
+  signed char raceCredit[8]{};
+  int raceRival=-1;
+@@ -103,16 +107,26 @@
+   auto& t=races[set];
+   if(!t.left)return;
+   int result=0;
+-  if(type<2 && !hit && tag==t.victim){++raceVictim;result=1;}
++  if(type<2 && (!hit || (raceCarry && t.writebackSeen)) && tag==t.victim){
++   ++raceVictim;result=1;
++   raceCarryVictimHits+=hit;
++  }
+   if(type<2 && hit && way==t.way && tag==t.retained){++raceRetained;result=-1;}
+   if(result){
++   raceCarryLabels+=t.writebackSeen;
+    if(raceMode==3 || raceMode==4 || (raceMode==5 && result>0)){
+     const int context=raceMode==3?0:t.context;
+     auto& score=raceCredit[context];
+     score=std::clamp(int(score)+(t.action?-result:result),-7,7);
+     ++raceWrites;
++    raceCarryWrites+=t.writebackSeen;
+    }
+    t.left=0;
++  }else if(!hit && raceCarry && tag==t.victim && type==3 && way!=t.way){
++   ++raceCarryEvents;
++   raceCarryTickets+=!t.writebackSeen;
++   t.writebackSeen=true;
++   if(full && !--t.left)++raceExpire;
+   }else if(!hit && (way==t.way || tag==t.victim)){
+    ++raceCensor;t.left=0;
+   }else if(full && !--t.left)++raceExpire;
+@@ -274,6 +288,10 @@
+   assert(strlen(id)==8);
+   if(const char* x=getenv("RACE_MODE"))raceMode=strtoul(x,nullptr,10);
+   if(const char* x=getenv("RACE_MARGIN"))raceMargin=strtoul(x,nullptr,10);
++  if(const char* x=getenv("RACE_CARRY"))raceCarry=atoi(x)!=0;
++  if(const char* x=getenv("RACE_DEADLINE"))raceHorizon=strtoul(x,nullptr,10);
++  assert(raceHorizon==16||raceHorizon==64);
++  assert(!raceCarry||raceMode!=0);
+   assert(raceMode<=6);
+   assert(raceMargin==0||raceMargin==768||raceMargin==3072);
+   assert(bool(raceMode)==bool(raceMargin));
+@@ -689,6 +707,10 @@
+  assert(p.raceOffers==p.raceOpened+p.raceSkipped);
+  assert(p.raceOpened==p.raceVictim+p.raceRetained+p.raceCensor+p.raceExpire+raceLive);
+  fprintf(stderr,"Round19 raceMode=%u raceMargin=%u raceOffers=%llu raceChanges=%llu raceProbes=%llu raceOpened=%llu raceSkipped=%llu raceVictim=%llu raceRetained=%llu raceCensor=%llu raceExpire=%llu raceWrites=%llu raceLive=%llu raceBytes=%zu\n",p.raceMode,p.raceMargin,p.raceOffers,p.raceChanges,p.raceProbes,p.raceOpened,p.raceSkipped,p.raceVictim,p.raceRetained,p.raceCensor,p.raceExpire,p.raceWrites,raceLive,sizeof(p.races)+sizeof(p.raceCredit));
++ assert(p.raceCarryVictimHits<=p.raceCarryLabels);
++ assert(p.raceCarryLabels<=p.raceCarryTickets && p.raceCarryTickets<=p.raceCarryEvents);
++ assert(p.raceCarryWrites<=p.raceCarryLabels);
++ fprintf(stderr,"Round20 raceCarry=%u raceDeadline=%u raceCarryEvents=%llu raceCarryTickets=%llu raceCarryLabels=%llu raceCarryVictimHits=%llu raceCarryWrites=%llu\n",p.raceCarry,p.raceHorizon,p.raceCarryEvents,p.raceCarryTickets,p.raceCarryLabels,p.raceCarryVictimHits,p.raceCarryWrites);
+  U lateLive=0;for(auto& t:p.late)lateLive+=t.left>0;
+  assert(p.lateEligible==p.lateOpened+p.lateSuppressed);
+  assert(p.lateOpened==p.lateReturn+p.lateNonDemand+p.lateExpired+lateLive);

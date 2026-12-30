@@ -1,0 +1,483 @@
+
+--- LRU_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- LRU_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- LRU_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- R18_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- R18_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- R18_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- R19_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=5 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+
+--- R19_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+
+--- R19_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+
+--- carryctx16_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryctx16_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryctx16_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryctx64_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryctx64_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryctx64_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carrypool16_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=3 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carrypool16_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=3 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carrypool16_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=3 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carrypool64_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=3 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carrypool64_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=3 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carrypool64_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=3 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryprobe16_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryprobe16_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryprobe16_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryprobe64_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryprobe64_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryprobe64_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryregret16_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=5 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryregret16_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=5 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryregret16_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=5 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryregret64_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=5 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryregret64_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=5 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- carryregret64_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=5 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- hawkeye_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- hawkeye_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- hawkeye_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- native_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- native_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- native_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- probe16_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- probe16_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- probe16_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=2 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- shippp_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- shippp_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- shippp_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+
+--- strictctx16_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- strictctx16_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- strictctx16_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- strictctx64_bc_200021 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- strictctx64_bc_200022 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+
+--- strictctx64_bc_200023 ---
+CPU 0 cumulative IPC: 0.849947 instructions: 2400000 cycles: 2823707
+LLC TOTAL     ACCESS:       7976  HIT:       2404  MISS:       5572
+LLC LOAD      ACCESS:       5572  HIT:          0  MISS:       5572
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:       2404  HIT:       2404  MISS:          0
+Round19 raceMode=4 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=64 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0

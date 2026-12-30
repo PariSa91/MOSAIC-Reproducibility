@@ -1,0 +1,2018 @@
+[
+  {
+    "seed": 2001,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "carryctx64",
+      "carryregret16",
+      "carryregret64",
+      "probe16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      1.0,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2001,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "carryctx16",
+      "carryprobe64",
+      "carryprobe16",
+      "probe16"
+    ],
+    "predictions": [
+      1.013526252122939,
+      1.0137922642713861,
+      1.0139252703456096,
+      1.014124779456945
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.75,
+      0.5
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2001,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "strictctx16",
+      "strictctx64",
+      "carryprobe64",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.0141321858342014,
+      1.0139107543375026,
+      1.014165419554231,
+      1.0136412051721564
+    ],
+    "distances": [
+      0.75,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2001,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "carrypool16",
+      "carrypool64",
+      "strictctx64",
+      "probe16"
+    ],
+    "predictions": [
+      1.013731545934573,
+      1.0135287212023347,
+      1.0134241585115682,
+      1.0141305641572438
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2001,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "strictctx64",
+      "carryregret64",
+      "carryregret16",
+      "carryprobe64"
+    ],
+    "predictions": [
+      1.013435586098932,
+      1.013568528438852,
+      1.0137626659693413,
+      1.014182379387407
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2001,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "carryprobe64",
+      "carryctx16",
+      "carryregret64",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0141836602988064,
+      1.013444078830236,
+      1.0134243353974013,
+      1.0136290300309914
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2001,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "carrypool64",
+      "carrypool16",
+      "carryregret64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0135957928064685,
+      1.0136160261960165,
+      1.013525941566216,
+      1.0134914844736427
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carrypool16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "carryctx64",
+      "carryregret16",
+      "carryregret64",
+      "probe16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      1.0,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2001,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "carryctx16",
+      "carryprobe64",
+      "carryprobe16",
+      "probe16"
+    ],
+    "predictions": [
+      1.013526252122939,
+      1.0137922642713861,
+      1.0139252703456096,
+      1.014124779456945
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.75,
+      0.5
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "strictctx16",
+      "strictctx64",
+      "carryprobe16",
+      "carryprobe64"
+    ],
+    "predictions": [
+      1.0141721351978108,
+      1.0139461023100267,
+      1.0141721351978108,
+      1.0139461023100267
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "carryprobe16",
+      "carrypool16",
+      "carrypool64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.014037399239795,
+      1.0135927233677395,
+      1.0134953303966605,
+      1.0134310038924068
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "strictctx64",
+      "carryregret64",
+      "carryregret16",
+      "carryprobe64"
+    ],
+    "predictions": [
+      1.013435586098932,
+      1.013568528438852,
+      1.0137626659693413,
+      1.014182379387407
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2001,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "carryctx16",
+      "carryregret16",
+      "carryregret64",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0134602944580031,
+      1.0137392482475258,
+      1.0136586599199175,
+      1.0137392482475258
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.25,
+      0.5
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "carrypool64",
+      "carrypool16",
+      "carryregret64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0135957928064685,
+      1.0136160261960165,
+      1.013525941566216,
+      1.0134914844736427
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carrypool16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "carryctx64",
+      "carryregret16",
+      "carryregret64",
+      "probe16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      1.0,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2001,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "carryctx16",
+      "carryprobe64",
+      "carryprobe16",
+      "probe16"
+    ],
+    "predictions": [
+      1.0133041570744712,
+      1.013663315411628,
+      1.0139252703456096,
+      1.0143418018236052
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.75,
+      0.5
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "strictctx16",
+      "strictctx64",
+      "carryprobe16",
+      "carryprobe64"
+    ],
+    "predictions": [
+      1.0142498236070892,
+      1.0138803652238868,
+      1.0142498236070892,
+      1.0138803652238868
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "carryprobe16",
+      "carrypool16",
+      "carrypool64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0140664956614966,
+      1.0136174105990348,
+      1.0133834133894468,
+      1.0135203427984762
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "strictctx64",
+      "carryregret64",
+      "carryregret16",
+      "carryprobe64"
+    ],
+    "predictions": [
+      1.0135712910821526,
+      1.0134976269838025,
+      1.0138680668773374,
+      1.0142597087346346
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2001,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "carryctx16",
+      "carryregret16",
+      "carryregret64",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0136755803627209,
+      1.013945194044607,
+      1.0136784927336433,
+      1.013945194044607
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.25,
+      0.5
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "carrypool64",
+      "carrypool16",
+      "carryregret64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0136523978150367,
+      1.0137476336278592,
+      1.0136132546136785,
+      1.0136374627692861
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carrypool16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "carryctx64",
+      "carryregret16",
+      "carryregret64",
+      "probe16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      1.0,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2001,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "carryctx16",
+      "carryprobe64",
+      "carryprobe16",
+      "probe16"
+    ],
+    "predictions": [
+      1.013526252122939,
+      1.0137922642713861,
+      1.0139252703456096,
+      1.014124779456945
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.75,
+      0.5
+    ],
+    "chosen": "carryctx16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "strictctx16",
+      "strictctx64",
+      "carryprobe16",
+      "carryprobe64"
+    ],
+    "predictions": [
+      1.013450613284879,
+      1.0136016391830596,
+      1.013450613284879,
+      1.0136016391830596
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "carryprobe16",
+      "carrypool16",
+      "carrypool64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0134092049282148,
+      1.013109099482469,
+      1.0133434169334938,
+      1.013503835949179
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "strictctx64",
+      "carryregret64",
+      "carryregret16",
+      "probe16"
+    ],
+    "predictions": [
+      1.0135453031016626,
+      1.0134896160628328,
+      1.0133236685879135,
+      1.0140695291420156
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "strictctx64"
+  },
+  {
+    "seed": 2001,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "probe16",
+      "carryprobe64",
+      "carryregret16",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.014062732475998,
+      1.014271646322296,
+      1.013312820682597,
+      1.0134471098741906
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2001,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "carrypool64",
+      "carryprobe64",
+      "carryregret16",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0134855592429006,
+      1.0142815865151456,
+      1.013340301867853,
+      1.013340301867853
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carrypool64"
+  },
+  {
+    "seed": 2002,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "strictctx64",
+      "carrypool64",
+      "carryregret16",
+      "probe16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      0.75,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "chosen": "carrypool64"
+  },
+  {
+    "seed": 2002,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "probe16",
+      "carryregret16",
+      "carryctx64",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.013971858357227,
+      1.0134581493097679,
+      1.013201294786038,
+      1.013201294786038
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2002,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "carryctx64",
+      "carryregret64",
+      "strictctx16",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0133288135782479,
+      1.0133288135782479,
+      1.0140465214373282,
+      1.0133662076301275
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2002,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "carryctx64",
+      "carryregret16",
+      "carryctx16",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.0132228366370788,
+      1.0134343805702775,
+      1.0134343805702775,
+      1.0132228366370788
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2002,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "carryprobe64",
+      "carryprobe16",
+      "carryctx64",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.0136466946532692,
+      1.0139195485173704,
+      1.0132080564614585,
+      1.013239050519963
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2002,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "carrypool16",
+      "carryctx16",
+      "carryprobe64",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.013266720832542,
+      1.0135609802970467,
+      1.0140527616760924,
+      1.0132268126531256
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2002,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "carryctx64",
+      "carryregret64",
+      "carryctx16",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.013384576184684,
+      1.0133609943956026,
+      1.0135389104440649,
+      1.0131720870811476
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryctx16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "strictctx64",
+      "carrypool64",
+      "carryregret16",
+      "probe16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      0.75,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "chosen": "strictctx64"
+  },
+  {
+    "seed": 2002,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "probe16",
+      "carryregret16",
+      "carryctx64",
+      "carrypool64"
+    ],
+    "predictions": [
+      1.0141507352967887,
+      1.0139609596253947,
+      1.013834442511132,
+      1.013834442511132
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.5,
+      0.5
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "carryctx64",
+      "carrypool64",
+      "carryregret64",
+      "strictctx16"
+    ],
+    "predictions": [
+      1.0139618690237215,
+      1.0139618690237215,
+      1.0139618690237215,
+      1.0138480901041895
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2002,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "carryregret16",
+      "carryctx16",
+      "strictctx16",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.0137792955765133,
+      1.0136094530911723,
+      1.0138145541492773,
+      1.0134768077462812
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "carryprobe64",
+      "carrypool64",
+      "carryprobe16",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.0137990383496196,
+      1.013447436953386,
+      1.0139719677039696,
+      1.013447436953386
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "carrypool16",
+      "carrypool64",
+      "carryregret16",
+      "carryctx16"
+    ],
+    "predictions": [
+      1.013725341368528,
+      1.0135224096250992,
+      1.013725341368528,
+      1.0135281377558965
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "carrypool16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "carryregret16",
+      "carryregret64",
+      "carryctx16",
+      "carrypool64"
+    ],
+    "predictions": [
+      1.0135513603636863,
+      1.013443362510311,
+      1.0134015850199276,
+      1.0133301064885432
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "strictctx64",
+      "carrypool64",
+      "carryregret16",
+      "probe16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      0.75,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "chosen": "strictctx64"
+  },
+  {
+    "seed": 2002,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "probe16",
+      "carryregret16",
+      "carryctx64",
+      "carrypool64"
+    ],
+    "predictions": [
+      1.014250740867214,
+      1.0138563152690498,
+      1.013664027109892,
+      1.013664027109892
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.5,
+      0.5
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "carryctx64",
+      "carrypool64",
+      "carryregret64",
+      "strictctx16"
+    ],
+    "predictions": [
+      1.0138221598932229,
+      1.0138221598932229,
+      1.0138221598932229,
+      1.0137563556454519
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2002,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "carryregret16",
+      "carryctx16",
+      "strictctx16",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.013706937937368,
+      1.013442415457494,
+      1.0137062418082943,
+      1.0133919647996779
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "carryprobe64",
+      "strictctx16",
+      "carrypool64",
+      "carryprobe16"
+    ],
+    "predictions": [
+      1.0137381917978192,
+      1.013673476114333,
+      1.0134101788674763,
+      1.013943681137765
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "carrypool16",
+      "carrypool64",
+      "carryctx16",
+      "strictctx16"
+    ],
+    "predictions": [
+      1.0137301614300294,
+      1.0134950789173,
+      1.0135885185742557,
+      1.0137350519036472
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "carryregret64",
+      "carryctx16",
+      "carrypool64",
+      "carryprobe64"
+    ],
+    "predictions": [
+      1.0134868484828254,
+      1.0135607023738205,
+      1.0134824539397596,
+      1.01414178735052
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2002,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "strictctx64",
+      "carrypool64",
+      "carryregret16",
+      "probe16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      0.75,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "chosen": "strictctx64"
+  },
+  {
+    "seed": 2002,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "probe16",
+      "carryregret16",
+      "carryctx64",
+      "carrypool64"
+    ],
+    "predictions": [
+      1.0141507352967887,
+      1.0139609596253947,
+      1.013834442511132,
+      1.013834442511132
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.5,
+      0.5
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "carryctx64",
+      "carrypool64",
+      "carryregret64",
+      "strictctx16"
+    ],
+    "predictions": [
+      1.0139618690237215,
+      1.0139618690237215,
+      1.0139618690237215,
+      1.0138480901041895
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2002,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "carryregret16",
+      "carryctx16",
+      "strictctx16",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.0137792955765133,
+      1.0136094530911723,
+      1.0138145541492773,
+      1.0134768077462812
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "carryprobe64",
+      "strictctx16",
+      "carrypool64",
+      "carryprobe16"
+    ],
+    "predictions": [
+      1.0137808410019442,
+      1.0137343029376138,
+      1.0134134442454894,
+      1.0139678279720528
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2002,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "carryprobe16",
+      "carrypool16",
+      "carrypool64",
+      "carryctx16"
+    ],
+    "predictions": [
+      1.0144081757861088,
+      1.0136505787292998,
+      1.013541837123283,
+      1.0134417186177578
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2002,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "carryregret64",
+      "strictctx16",
+      "carryctx16",
+      "carrypool64"
+    ],
+    "predictions": [
+      1.0134276547624395,
+      1.0137273284610673,
+      1.0134883625009268,
+      1.0135486913877836
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryregret64"
+  },
+  {
+    "seed": 2003,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "probe16",
+      "carrypool64",
+      "carrypool16",
+      "carryctx16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      0.5,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "chosen": "carrypool64"
+  },
+  {
+    "seed": 2003,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "carryregret16",
+      "strictctx16",
+      "carryctx64",
+      "carryprobe16"
+    ],
+    "predictions": [
+      1.0134581493097679,
+      1.0137150038334974,
+      1.013201294786038,
+      1.0137150038334974
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.25,
+      0.75
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2003,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "carryctx64",
+      "carryregret16",
+      "carryctx16",
+      "probe16"
+    ],
+    "predictions": [
+      1.0131279137093057,
+      1.0132865504841782,
+      1.0132865504841782,
+      1.0138002595316373
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2003,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "carryprobe64",
+      "carryprobe16",
+      "carryctx64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0136843831966629,
+      1.0139345330993346,
+      1.0132228366370788,
+      1.013310846765836
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2003,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "carryregret64",
+      "carryctx16",
+      "carryprobe64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0133090163556198,
+      1.0136366402461914,
+      1.0140620430708387,
+      1.0133152497823636
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryctx16"
+  },
+  {
+    "seed": 2003,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "carryprobe64",
+      "carryregret64",
+      "carryregret16",
+      "carryctx64"
+    ],
+    "predictions": [
+      1.014097617529874,
+      1.0131355044992976,
+      1.013239027432068,
+      1.0128817913552137
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2003,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "carryregret16",
+      "carrypool16",
+      "carryctx64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.013224550680299,
+      1.0129367263161222,
+      1.013007884093761,
+      1.0134200701784355
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "strictctx64"
+  },
+  {
+    "seed": 2003,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "probe16",
+      "carrypool64",
+      "carrypool16",
+      "carryctx16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      0.5,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "carryregret16",
+      "strictctx16",
+      "carryctx64",
+      "carryprobe16"
+    ],
+    "predictions": [
+      1.0146004548147256,
+      1.0145941938214909,
+      1.0146067158079606,
+      1.0145941938214909
+    ],
+    "distances": [
+      0.75,
+      0.5,
+      1.0,
+      0.5
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2003,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "carryregret16",
+      "carryctx16",
+      "strictctx16",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0139061989627305,
+      1.013649293713534,
+      1.0141721351978108,
+      1.0139461023100267
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.5
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "carryprobe64",
+      "carryprobe16",
+      "carrypool64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.01386626000751,
+      1.014037399239795,
+      1.0134953303966605,
+      1.0134310038924068
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "carryregret64",
+      "carryctx16",
+      "carryprobe64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.013568528438852,
+      1.013537791068458,
+      1.014182379387407,
+      1.013435586098932
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2003,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "carryregret64",
+      "carryregret16",
+      "carryctx16",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0136586599199175,
+      1.0137392482475258,
+      1.0134602944580031,
+      1.0137392482475258
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.25,
+      0.5
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "carryctx16",
+      "carrypool16",
+      "strictctx64",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.0133747926745633,
+      1.0136160261960165,
+      1.0134914844736427,
+      1.013525941566216
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carrypool16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "probe16",
+      "carrypool64",
+      "carrypool16",
+      "carryctx16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      0.5,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "carryregret16",
+      "strictctx16",
+      "carryctx64",
+      "carryprobe16"
+    ],
+    "predictions": [
+      1.0145934213029568,
+      1.0145887798061206,
+      1.0146067158079606,
+      1.0145887798061206
+    ],
+    "distances": [
+      0.75,
+      0.5,
+      1.0,
+      0.5
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2003,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "carryregret16",
+      "carryctx16",
+      "strictctx16",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0137922431728457,
+      1.0134482582008306,
+      1.0142498236070894,
+      1.0138803652238868
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.5
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "carryprobe64",
+      "carryprobe16",
+      "carrypool64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0138101060130027,
+      1.0140664956614969,
+      1.0133834133894468,
+      1.0135203427984762
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "carryregret64",
+      "carryctx16",
+      "carryprobe64",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0134976269838025,
+      1.0136074037411102,
+      1.0142597087346346,
+      1.0135712910821526
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2003,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "carryregret64",
+      "carryregret16",
+      "carryctx16",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0136784927336433,
+      1.0139451940446067,
+      1.0136755803627209,
+      1.0139451940446067
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.25,
+      0.5
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "carryctx16",
+      "carrypool16",
+      "strictctx64",
+      "carryregret64"
+    ],
+    "predictions": [
+      1.0136160883332015,
+      1.0137476336278592,
+      1.0136374627692861,
+      1.0136132546136785
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carrypool16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "probe16",
+      "carrypool64",
+      "carrypool16",
+      "carryctx16"
+    ],
+    "predictions": [
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395,
+      1.0146568037538395
+    ],
+    "distances": [
+      0.5,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "chosen": "probe16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "carryregret16",
+      "strictctx16",
+      "carryctx64",
+      "carryprobe16"
+    ],
+    "predictions": [
+      1.0146004548147256,
+      1.0145941938214909,
+      1.0146067158079606,
+      1.0145941938214909
+    ],
+    "distances": [
+      0.75,
+      0.5,
+      1.0,
+      0.5
+    ],
+    "chosen": "carryregret16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "carryctx64",
+      "carryctx16",
+      "strictctx16",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0140290429667038,
+      1.0138473353389685,
+      1.0141405881494099,
+      1.0142258211035156
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "chosen": "carryctx64"
+  },
+  {
+    "seed": 2003,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "carryprobe64",
+      "carryprobe16",
+      "strictctx16",
+      "carrypool64"
+    ],
+    "predictions": [
+      1.0138498540360668,
+      1.0139992702441118,
+      1.0139992702441118,
+      1.0135087464643266
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryprobe64"
+  },
+  {
+    "seed": 2003,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "carryregret64",
+      "carryctx16",
+      "strictctx64",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0135224883250442,
+      1.0134246617952705,
+      1.0139192121569705,
+      1.013690709283523
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "carryregret64"
+  },
+  {
+    "seed": 2003,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "strictctx16",
+      "carryprobe16",
+      "carryctx16",
+      "carrypool16"
+    ],
+    "predictions": [
+      1.0139668718639474,
+      1.014365930355288,
+      1.013382211754624,
+      1.013651621860393
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "strictctx16"
+  },
+  {
+    "seed": 2003,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "carryctx16",
+      "carryprobe16",
+      "carrypool16",
+      "strictctx64"
+    ],
+    "predictions": [
+      1.0133053135944627,
+      1.0143691541381754,
+      1.0135445846375761,
+      1.0134802522874666
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "carryctx16"
+  }
+]

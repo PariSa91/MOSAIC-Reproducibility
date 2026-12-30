@@ -1,0 +1,3 @@
+{'training': {'complete': 102}, 'fresh': {'complete': 153}}
+Carry-probe controls reproduce the fixed-probe timing and LLC counts. Native controls reproduce Round 18.
+Verified ROI logs, accounting identities and trace digests.

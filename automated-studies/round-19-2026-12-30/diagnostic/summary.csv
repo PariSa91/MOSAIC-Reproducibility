@@ -1,0 +1,5 @@
+policy,workload,runs,censored,overwrite,reinsert,both,writeback,eligible,opened,labels
+audit3072,cf,3,75153,3912,71494,253,71494,155192,76362,0
+audit3072,fluidanimate,3,0,0,0,0,0,0,0,0
+probe3072,cf,3,76875,15834,65710,4669,65710,145504,81844,0
+probe3072,fluidanimate,3,0,0,0,0,0,0,0,0

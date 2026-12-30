@@ -1,0 +1,44 @@
+{
+  "simulator": "ChampSim",
+  "revision": "c411b88755a341f4795993c194b76071e4fbdc55",
+  "llc": {
+    "capacity_kib": 512,
+    "ways": 16,
+    "sets": 512,
+    "line_bytes": 64
+  },
+  "cores": 1,
+  "prefetchers": "disabled",
+  "price": 40,
+  "pair_probe_modulus": 16,
+  "pair_horizon_fills": 4,
+  "search_seeds": [
+    1901,
+    1902,
+    1903
+  ],
+  "training_seeds": [
+    190011,
+    190012
+  ],
+  "fresh_execution_seeds": [
+    190021,
+    190022,
+    190023
+  ],
+  "training": {
+    "warmup": 200000,
+    "roi": 2200000
+  },
+  "fresh": {
+    "warmup": 500000,
+    "roi": 4400000
+  },
+  "model_invocations": 0,
+  "race_margins": [
+    768,
+    3072
+  ],
+  "race_horizon_fills": 16,
+  "race_probe_modulo": 16
+}

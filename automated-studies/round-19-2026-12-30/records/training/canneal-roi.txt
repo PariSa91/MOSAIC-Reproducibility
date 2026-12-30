@@ -1,0 +1,298 @@
+
+--- LRU_canneal_190011 ---
+CPU 0 cumulative IPC: 0.165368 instructions: 2200000 cycles: 13303695
+LLC TOTAL     ACCESS:      69273  HIT:      21952  MISS:      47321
+LLC LOAD      ACCESS:      48170  HIT:        994  MISS:      47176
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      20958  MISS:        145
+
+--- LRU_canneal_190012 ---
+CPU 0 cumulative IPC: 0.165368 instructions: 2200000 cycles: 13303695
+LLC TOTAL     ACCESS:      69273  HIT:      21952  MISS:      47321
+LLC LOAD      ACCESS:      48170  HIT:        994  MISS:      47176
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      20958  MISS:        145
+
+--- R18_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166277 instructions: 2200000 cycles: 13230947
+LLC TOTAL     ACCESS:      69273  HIT:      11264  MISS:      58009
+LLC LOAD      ACCESS:      48170  HIT:        704  MISS:      47466
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10560  MISS:      10543
+
+--- R18_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166291 instructions: 2200000 cycles: 13229794
+LLC TOTAL     ACCESS:      69273  HIT:      11121  MISS:      58152
+LLC LOAD      ACCESS:      48170  HIT:        678  MISS:      47492
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10443  MISS:      10660
+
+--- audit3072_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166277 instructions: 2200000 cycles: 13230947
+LLC TOTAL     ACCESS:      69273  HIT:      11264  MISS:      58009
+LLC LOAD      ACCESS:      48170  HIT:        704  MISS:      47466
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10560  MISS:      10543
+Round19 raceMode=1 raceMargin=3072 raceOffers=8835 raceChanges=0 raceProbes=0 raceOpened=4238 raceSkipped=4597 raceVictim=11 raceRetained=14 raceCensor=3411 raceExpire=503 raceWrites=0 raceLive=299 raceBytes=12296
+
+--- audit3072_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166291 instructions: 2200000 cycles: 13229794
+LLC TOTAL     ACCESS:      69273  HIT:      11121  MISS:      58152
+LLC LOAD      ACCESS:      48170  HIT:        678  MISS:      47492
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10443  MISS:      10660
+Round19 raceMode=1 raceMargin=3072 raceOffers=9009 raceChanges=0 raceProbes=0 raceOpened=4280 raceSkipped=4729 raceVictim=17 raceRetained=14 raceCensor=3398 raceExpire=555 raceWrites=0 raceLive=296 raceBytes=12296
+
+--- audit768_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166277 instructions: 2200000 cycles: 13230947
+LLC TOTAL     ACCESS:      69273  HIT:      11264  MISS:      58009
+LLC LOAD      ACCESS:      48170  HIT:        704  MISS:      47466
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10560  MISS:      10543
+Round19 raceMode=1 raceMargin=768 raceOffers=6144 raceChanges=0 raceProbes=0 raceOpened=3795 raceSkipped=2349 raceVictim=4 raceRetained=5 raceCensor=3383 raceExpire=175 raceWrites=0 raceLive=228 raceBytes=12296
+
+--- audit768_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166291 instructions: 2200000 cycles: 13229794
+LLC TOTAL     ACCESS:      69273  HIT:      11121  MISS:      58152
+LLC LOAD      ACCESS:      48170  HIT:        678  MISS:      47492
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10443  MISS:      10660
+Round19 raceMode=1 raceMargin=768 raceOffers=6309 raceChanges=0 raceProbes=0 raceOpened=3853 raceSkipped=2456 raceVictim=5 raceRetained=7 raceCensor=3398 raceExpire=212 raceWrites=0 raceLive=231 raceBytes=12296
+
+--- context3072_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166153 instructions: 2200000 cycles: 13240786
+LLC TOTAL     ACCESS:      69273  HIT:      18059  MISS:      51214
+LLC LOAD      ACCESS:      48170  HIT:        734  MISS:      47436
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      17325  MISS:       3778
+Round19 raceMode=4 raceMargin=3072 raceOffers=10049 raceChanges=8638 raceProbes=622 raceOpened=3143 raceSkipped=6906 raceVictim=24 raceRetained=20 raceCensor=1282 raceExpire=1383 raceWrites=44 raceLive=434 raceBytes=12296
+
+--- context3072_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166278 instructions: 2200000 cycles: 13230823
+LLC TOTAL     ACCESS:      69273  HIT:      16246  MISS:      53027
+LLC LOAD      ACCESS:      48170  HIT:        713  MISS:      47457
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      15533  MISS:       5570
+Round19 raceMode=4 raceMargin=3072 raceOffers=9803 raceChanges=6157 raceProbes=608 raceOpened=3689 raceSkipped=6114 raceVictim=25 raceRetained=16 raceCensor=2058 raceExpire=1292 raceWrites=41 raceLive=298 raceBytes=12296
+
+--- context768_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166387 instructions: 2200000 cycles: 13222152
+LLC TOTAL     ACCESS:      69273  HIT:      11936  MISS:      57337
+LLC LOAD      ACCESS:      48170  HIT:        722  MISS:      47448
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      11214  MISS:       9889
+Round19 raceMode=4 raceMargin=768 raceOffers=6037 raceChanges=1014 raceProbes=404 raceOpened=3745 raceSkipped=2292 raceVictim=9 raceRetained=19 raceCensor=3044 raceExpire=443 raceWrites=28 raceLive=230 raceBytes=12296
+
+--- context768_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166261 instructions: 2200000 cycles: 13232217
+LLC TOTAL     ACCESS:      69273  HIT:      11401  MISS:      57872
+LLC LOAD      ACCESS:      48170  HIT:        665  MISS:      47505
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10736  MISS:      10367
+Round19 raceMode=4 raceMargin=768 raceOffers=6222 raceChanges=419 raceProbes=419 raceOpened=3931 raceSkipped=2291 raceVictim=7 raceRetained=12 raceCensor=3370 raceExpire=267 raceWrites=19 raceLive=275 raceBytes=12296
+
+--- hawkeye_canneal_190011 ---
+CPU 0 cumulative IPC: 0.16585 instructions: 2200000 cycles: 13265016
+LLC TOTAL     ACCESS:      69273  HIT:       5134  MISS:      64139
+LLC LOAD      ACCESS:      48170  HIT:       1400  MISS:      46770
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:       3734  MISS:      17369
+
+--- hawkeye_canneal_190012 ---
+CPU 0 cumulative IPC: 0.16585 instructions: 2200000 cycles: 13265016
+LLC TOTAL     ACCESS:      69273  HIT:       5134  MISS:      64139
+LLC LOAD      ACCESS:      48170  HIT:       1400  MISS:      46770
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:       3734  MISS:      17369
+
+--- native_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166277 instructions: 2200000 cycles: 13230947
+LLC TOTAL     ACCESS:      69273  HIT:      11264  MISS:      58009
+LLC LOAD      ACCESS:      48170  HIT:        704  MISS:      47466
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10560  MISS:      10543
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+
+--- native_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166291 instructions: 2200000 cycles: 13229794
+LLC TOTAL     ACCESS:      69273  HIT:      11121  MISS:      58152
+LLC LOAD      ACCESS:      48170  HIT:        678  MISS:      47492
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10443  MISS:      10660
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+
+--- oldest3072_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166162 instructions: 2200000 cycles: 13240090
+LLC TOTAL     ACCESS:      69273  HIT:      18729  MISS:      50544
+LLC LOAD      ACCESS:      48170  HIT:        741  MISS:      47429
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      17988  MISS:       3115
+Round19 raceMode=6 raceMargin=3072 raceOffers=10227 raceChanges=10227 raceProbes=0 raceOpened=3159 raceSkipped=7068 raceVictim=25 raceRetained=10 raceCensor=1369 raceExpire=1344 raceWrites=0 raceLive=411 raceBytes=12296
+
+--- oldest3072_canneal_190012 ---
+CPU 0 cumulative IPC: 0.16631 instructions: 2200000 cycles: 13228278
+LLC TOTAL     ACCESS:      69273  HIT:      19002  MISS:      50271
+LLC LOAD      ACCESS:      48170  HIT:        755  MISS:      47415
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      18247  MISS:       2856
+Round19 raceMode=6 raceMargin=3072 raceOffers=10535 raceChanges=10535 raceProbes=0 raceOpened=3218 raceSkipped=7317 raceVictim=24 raceRetained=12 raceCensor=1418 raceExpire=1342 raceWrites=0 raceLive=422 raceBytes=12296
+
+--- oldest768_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166324 instructions: 2200000 cycles: 13227157
+LLC TOTAL     ACCESS:      69273  HIT:      16109  MISS:      53164
+LLC LOAD      ACCESS:      48170  HIT:        726  MISS:      47444
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      15383  MISS:       5720
+Round19 raceMode=6 raceMargin=768 raceOffers=6214 raceChanges=6214 raceProbes=0 raceOpened=2347 raceSkipped=3867 raceVictim=16 raceRetained=8 raceCensor=654 raceExpire=1298 raceWrites=0 raceLive=371 raceBytes=12296
+
+--- oldest768_canneal_190012 ---
+CPU 0 cumulative IPC: 0.16627 instructions: 2200000 cycles: 13231526
+LLC TOTAL     ACCESS:      69273  HIT:      16175  MISS:      53098
+LLC LOAD      ACCESS:      48170  HIT:        720  MISS:      47450
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      15455  MISS:       5648
+Round19 raceMode=6 raceMargin=768 raceOffers=6318 raceChanges=6318 raceProbes=0 raceOpened=2354 raceSkipped=3964 raceVictim=21 raceRetained=13 raceCensor=623 raceExpire=1321 raceWrites=0 raceLive=376 raceBytes=12296
+
+--- pooled3072_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166277 instructions: 2200000 cycles: 13230961
+LLC TOTAL     ACCESS:      69273  HIT:      12404  MISS:      56869
+LLC LOAD      ACCESS:      48170  HIT:        716  MISS:      47454
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      11688  MISS:       9415
+Round19 raceMode=3 raceMargin=3072 raceOffers=8607 raceChanges=1461 raceProbes=551 raceOpened=4424 raceSkipped=4183 raceVictim=21 raceRetained=12 raceCensor=3529 raceExpire=589 raceWrites=33 raceLive=273 raceBytes=12296
+
+--- pooled3072_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166183 instructions: 2200000 cycles: 13238380
+LLC TOTAL     ACCESS:      69273  HIT:      17712  MISS:      51561
+LLC LOAD      ACCESS:      48170  HIT:        738  MISS:      47432
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      16974  MISS:       4129
+Round19 raceMode=3 raceMargin=3072 raceOffers=10653 raceChanges=9025 raceProbes=695 raceOpened=3597 raceSkipped=7056 raceVictim=21 raceRetained=14 raceCensor=1837 raceExpire=1264 raceWrites=35 raceLive=461 raceBytes=12296
+
+--- pooled768_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166288 instructions: 2200000 cycles: 13230077
+LLC TOTAL     ACCESS:      69273  HIT:      14953  MISS:      54320
+LLC LOAD      ACCESS:      48170  HIT:        726  MISS:      47444
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      14227  MISS:       6876
+Round19 raceMode=3 raceMargin=768 raceOffers=6174 raceChanges=4925 raceProbes=384 raceOpened=2739 raceSkipped=3435 raceVictim=15 raceRetained=19 raceCensor=1273 raceExpire=1033 raceWrites=34 raceLive=399 raceBytes=12296
+
+--- pooled768_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166182 instructions: 2200000 cycles: 13238508
+LLC TOTAL     ACCESS:      69273  HIT:      14769  MISS:      54504
+LLC LOAD      ACCESS:      48170  HIT:        697  MISS:      47473
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      14072  MISS:       7031
+Round19 raceMode=3 raceMargin=768 raceOffers=6227 raceChanges=4644 raceProbes=415 raceOpened=2809 raceSkipped=3418 raceVictim=15 raceRetained=15 raceCensor=1388 raceExpire=1023 raceWrites=30 raceLive=368 raceBytes=12296
+
+--- probe3072_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166281 instructions: 2200000 cycles: 13230627
+LLC TOTAL     ACCESS:      69273  HIT:      11522  MISS:      57751
+LLC LOAD      ACCESS:      48170  HIT:        718  MISS:      47452
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10804  MISS:      10299
+Round19 raceMode=2 raceMargin=3072 raceOffers=8850 raceChanges=532 raceProbes=532 raceOpened=4475 raceSkipped=4375 raceVictim=25 raceRetained=18 raceCensor=3542 raceExpire=583 raceWrites=0 raceLive=307 raceBytes=12296
+
+--- probe3072_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166365 instructions: 2200000 cycles: 13223952
+LLC TOTAL     ACCESS:      69273  HIT:      11608  MISS:      57665
+LLC LOAD      ACCESS:      48170  HIT:        713  MISS:      47457
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10895  MISS:      10208
+Round19 raceMode=2 raceMargin=3072 raceOffers=8677 raceChanges=538 raceProbes=538 raceOpened=4478 raceSkipped=4199 raceVictim=23 raceRetained=16 raceCensor=3567 raceExpire=595 raceWrites=0 raceLive=277 raceBytes=12296
+
+--- probe768_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166283 instructions: 2200000 cycles: 13230438
+LLC TOTAL     ACCESS:      69273  HIT:      11628  MISS:      57645
+LLC LOAD      ACCESS:      48170  HIT:        714  MISS:      47456
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10914  MISS:      10189
+Round19 raceMode=2 raceMargin=768 raceOffers=5940 raceChanges=377 raceProbes=377 raceOpened=3728 raceSkipped=2212 raceVictim=8 raceRetained=8 raceCensor=3190 raceExpire=321 raceWrites=0 raceLive=201 raceBytes=12296
+
+--- probe768_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166261 instructions: 2200000 cycles: 13232217
+LLC TOTAL     ACCESS:      69273  HIT:      11401  MISS:      57872
+LLC LOAD      ACCESS:      48170  HIT:        665  MISS:      47505
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10736  MISS:      10367
+Round19 raceMode=2 raceMargin=768 raceOffers=6222 raceChanges=419 raceProbes=419 raceOpened=3931 raceSkipped=2291 raceVictim=7 raceRetained=12 raceCensor=3370 raceExpire=267 raceWrites=0 raceLive=275 raceBytes=12296
+
+--- regret3072_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166288 instructions: 2200000 cycles: 13230034
+LLC TOTAL     ACCESS:      69273  HIT:      13486  MISS:      55787
+LLC LOAD      ACCESS:      48170  HIT:        702  MISS:      47468
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      12784  MISS:       8319
+Round19 raceMode=5 raceMargin=3072 raceOffers=9071 raceChanges=3017 raceProbes=575 raceOpened=4337 raceSkipped=4734 raceVictim=23 raceRetained=16 raceCensor=3118 raceExpire=897 raceWrites=23 raceLive=283 raceBytes=12296
+
+--- regret3072_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166274 instructions: 2200000 cycles: 13231135
+LLC TOTAL     ACCESS:      69273  HIT:      15335  MISS:      53938
+LLC LOAD      ACCESS:      48170  HIT:        746  MISS:      47424
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      14589  MISS:       6514
+Round19 raceMode=5 raceMargin=3072 raceOffers=9532 raceChanges=4896 raceProbes=606 raceOpened=3838 raceSkipped=5694 raceVictim=22 raceRetained=25 raceCensor=2412 raceExpire=1081 raceWrites=22 raceLive=298 raceBytes=12296
+
+--- regret768_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166325 instructions: 2200000 cycles: 13227079
+LLC TOTAL     ACCESS:      69273  HIT:      12445  MISS:      56828
+LLC LOAD      ACCESS:      48170  HIT:        707  MISS:      47463
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      11738  MISS:       9365
+Round19 raceMode=5 raceMargin=768 raceOffers=5838 raceChanges=1228 raceProbes=402 raceOpened=3446 raceSkipped=2392 raceVictim=12 raceRetained=6 raceCensor=2744 raceExpire=505 raceWrites=12 raceLive=179 raceBytes=12296
+
+--- regret768_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166261 instructions: 2200000 cycles: 13232217
+LLC TOTAL     ACCESS:      69273  HIT:      11401  MISS:      57872
+LLC LOAD      ACCESS:      48170  HIT:        665  MISS:      47505
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:      10736  MISS:      10367
+Round19 raceMode=5 raceMargin=768 raceOffers=6222 raceChanges=419 raceProbes=419 raceOpened=3931 raceSkipped=2291 raceVictim=7 raceRetained=12 raceCensor=3370 raceExpire=267 raceWrites=7 raceLive=275 raceBytes=12296
+
+--- shippp_canneal_190011 ---
+CPU 0 cumulative IPC: 0.166347 instructions: 2200000 cycles: 13225358
+LLC TOTAL     ACCESS:      69273  HIT:       6465  MISS:      62808
+LLC LOAD      ACCESS:      48170  HIT:       1591  MISS:      46579
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:       4874  MISS:      16229
+
+--- shippp_canneal_190012 ---
+CPU 0 cumulative IPC: 0.166347 instructions: 2200000 cycles: 13225358
+LLC TOTAL     ACCESS:      69273  HIT:       6465  MISS:      62808
+LLC LOAD      ACCESS:      48170  HIT:       1591  MISS:      46579
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      21103  HIT:       4874  MISS:      16229

@@ -1,0 +1,60 @@
+
+--- audit3072_cf_190021 ---
+CPU 0 cumulative IPC: 0.468614 instructions: 4400002 cycles: 9389388
+LLC TOTAL     ACCESS:     141244  HIT:       7464  MISS:     133780
+LLC LOAD      ACCESS:      70732  HIT:          0  MISS:      70732
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      70512  HIT:       7464  MISS:      63048
+Round19 raceMode=1 raceMargin=3072 raceOffers=45613 raceChanges=0 raceProbes=0 raceOpened=25844 raceSkipped=19769 raceVictim=0 raceRetained=0 raceCensor=25440 raceExpire=148 raceWrites=0 raceLive=256 raceBytes=12296
+Round19 raceCensorOverwrite=929 raceCensorReinsert=24631 raceCensorBoth=120 raceCensorWB=24631
+
+--- audit3072_cf_190022 ---
+CPU 0 cumulative IPC: 0.45749 instructions: 4400002 cycles: 9617698
+LLC TOTAL     ACCESS:     141244  HIT:       7035  MISS:     134209
+LLC LOAD      ACCESS:      70732  HIT:          0  MISS:      70732
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      70512  HIT:       7035  MISS:      63477
+Round19 raceMode=1 raceMargin=3072 raceOffers=55115 raceChanges=0 raceProbes=0 raceOpened=25660 raceSkipped=29455 raceVictim=0 raceRetained=0 raceCensor=25261 raceExpire=143 raceWrites=0 raceLive=256 raceBytes=12296
+Round19 raceCensorOverwrite=1610 raceCensorReinsert=23724 raceCensorBoth=73 raceCensorWB=23724
+
+--- audit3072_cf_190023 ---
+CPU 0 cumulative IPC: 0.466394 instructions: 4400002 cycles: 9434087
+LLC TOTAL     ACCESS:     141244  HIT:       7195  MISS:     134049
+LLC LOAD      ACCESS:      70732  HIT:          0  MISS:      70732
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      70512  HIT:       7195  MISS:      63317
+Round19 raceMode=1 raceMargin=3072 raceOffers=54464 raceChanges=0 raceProbes=0 raceOpened=24858 raceSkipped=29606 raceVictim=0 raceRetained=0 raceCensor=24452 raceExpire=150 raceWrites=0 raceLive=256 raceBytes=12296
+Round19 raceCensorOverwrite=1373 raceCensorReinsert=23139 raceCensorBoth=60 raceCensorWB=23139
+
+--- probe3072_cf_190021 ---
+CPU 0 cumulative IPC: 0.460924 instructions: 4400002 cycles: 9546049
+LLC TOTAL     ACCESS:     141244  HIT:      12639  MISS:     128605
+LLC LOAD      ACCESS:      70732  HIT:          0  MISS:      70732
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      70512  HIT:      12639  MISS:      57873
+Round19 raceMode=2 raceMargin=3072 raceOffers=47975 raceChanges=2985 raceProbes=2985 raceOpened=27447 raceSkipped=20528 raceVictim=0 raceRetained=0 raceCensor=25817 raceExpire=1263 raceWrites=0 raceLive=367 raceBytes=12296
+Round19 raceCensorOverwrite=5205 raceCensorReinsert=22214 raceCensorBoth=1602 raceCensorWB=22214
+
+--- probe3072_cf_190022 ---
+CPU 0 cumulative IPC: 0.458937 instructions: 4400002 cycles: 9587387
+LLC TOTAL     ACCESS:     141244  HIT:      13050  MISS:     128194
+LLC LOAD      ACCESS:      70732  HIT:          0  MISS:      70732
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      70512  HIT:      13050  MISS:      57462
+Round19 raceMode=2 raceMargin=3072 raceOffers=48780 raceChanges=3036 raceProbes=3036 raceOpened=27335 raceSkipped=21445 raceVictim=0 raceRetained=0 raceCensor=25672 raceExpire=1266 raceWrites=0 raceLive=397 raceBytes=12296
+Round19 raceCensorOverwrite=5299 raceCensorReinsert=21975 raceCensorBoth=1602 raceCensorWB=21975
+
+--- probe3072_cf_190023 ---
+CPU 0 cumulative IPC: 0.460123 instructions: 4400000 cycles: 9562652
+LLC TOTAL     ACCESS:     141244  HIT:      12942  MISS:     128302
+LLC LOAD      ACCESS:      70732  HIT:          0  MISS:      70732
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      70512  HIT:      12942  MISS:      57570
+Round19 raceMode=2 raceMargin=3072 raceOffers=48749 raceChanges=3069 raceProbes=3069 raceOpened=27062 raceSkipped=21687 raceVictim=0 raceRetained=0 raceCensor=25386 raceExpire=1284 raceWrites=0 raceLive=392 raceBytes=12296
+Round19 raceCensorOverwrite=5330 raceCensorReinsert=21521 raceCensorBoth=1465 raceCensorWB=21521

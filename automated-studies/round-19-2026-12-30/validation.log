@@ -1,0 +1,3 @@
+{'training': {'complete': 102}, 'fresh': {'complete': 102}}
+Passive audits and exact inherited policy reproduce the Round 18 timing and LLC counts.
+Verified ROI logs, accounting identities and trace digests.

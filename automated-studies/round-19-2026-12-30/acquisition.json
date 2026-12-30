@@ -1,0 +1,74 @@
+[
+  {
+    "name": "facesim",
+    "source": {
+      "id": "d6433de7-4c4e-4dbd-9435-ac25dfef5163",
+      "key": "parsec_2.1.facesim.simlarge.prebuilt.drop_750M.length_250M.champsimtrace.xz",
+      "size": 14474844,
+      "checksum": "md5:fcc57734f2a61e76e6407f05414a5d6d",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.facesim.simlarge.prebuilt.drop_750M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start_record": 40000000,
+    "stop_record": 45000000,
+    "record_bytes": 64,
+    "status": "failed",
+    "error": "Zenodo HTTP 429 after retry. No usable input."
+  },
+  {
+    "name": "bc",
+    "source": {
+      "id": "8b827c78-6ada-4523-bc50-ffe3f7024401",
+      "key": "ligra_BC.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz",
+      "size": 46208440,
+      "checksum": "md5:26c6d0dc39e379e765668f2cadde6d5b",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/ligra_BC.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start_record": 40000000,
+    "stop_record": 45000000,
+    "record_bytes": 64,
+    "status": "failed",
+    "error": "Zenodo HTTP 429 after retry. No usable input."
+  },
+  {
+    "name": "cf",
+    "source": {
+      "id": "f396faca-db7e-4fec-8515-0f804a7b7a6b",
+      "key": "ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz",
+      "size": 57456152,
+      "checksum": "md5:a230814967247cb034164dee99310a54",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start_record": 40000000,
+    "stop_record": 45000000,
+    "record_bytes": 64,
+    "status": "verified",
+    "source_sha256": "d6ea0f8038d7e2871a4f73a5446212b0e3941c0579167d5a80ab0b1ef7dd534a",
+    "raw_sha256": "f64801ceae96af90fd1447c92ab1e5b94722958b125d4a8ccfc2098748dee0a3",
+    "slice_sha256": "3ca5f17bdcfee01a6a407d557eb9b0389000d85f0c971e8a9899f824f46c4b90"
+  },
+  {
+    "name": "fluidanimate",
+    "source": {
+      "id": "7f2d4f66-b1c7-4947-9aaf-057b4ef6c54c",
+      "key": "parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz",
+      "size": 51177000,
+      "checksum": "md5:df39a31916ceb8dc6f0a71eb159454ec",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start_record": 40000000,
+    "stop_record": 45000000,
+    "record_bytes": 64,
+    "status": "verified",
+    "source_sha256": "54b7c8b95c2d4b7b21f2e9c43f463984d596d75fc6b1d881b84eb39a36d3d988",
+    "raw_sha256": "38a91f30b077deeb1cf351e6f6739d21a19b2a056649eaa0e4e22335291758cf",
+    "slice_sha256": "dc5b77c812c8f6eb4d6badfd923423d52b781131d50ec99b8409509dba196a37"
+  }
+]

@@ -1,0 +1,140 @@
+--- round18/policy.cc
++++ round19/policy.cc
+@@ -20,6 +20,10 @@
+  U evicted=0;
+  unsigned char left=0;
+ };
++struct ReuseRace {
++ U victim=0, retained=0;
++ unsigned char way=0, action=0, context=0, left=0;
++};
+ struct Policy{
+  Set sets[512]{};
+  int B,S,K,N,H,W,J,C,ord[512]{},credit[512]{},choice=-1;bool freeze=false;
+@@ -70,6 +74,50 @@
+   }else if(full&&!--slot.left)++lateExpired;
+  }
+ 
++ unsigned raceMode=0, raceMargin=0, raceHorizon=16;
++ ReuseRace races[512]{};
++ signed char raceCredit[8]{};
++ int raceRival=-1;
++ unsigned raceContext=0, raceAction=0;
++ U raceOffers=0,raceChanges=0,raceProbes=0,raceOpened=0,raceSkipped=0;
++ U raceVictim=0,raceRetained=0,raceCensor=0,raceExpire=0,raceWrites=0;
++ static constexpr unsigned ProbeModulus=16;
++
++ void openRace(unsigned set,int way){
++  if(raceRival<0)return;
++  ++raceOffers;
++  const bool use=raceAction!=0;
++  raceChanges+=use;
++  ReuseRace& ticket=races[set];
++  if(ticket.left){++raceSkipped;return;}
++  const unsigned kept=static_cast<unsigned>(raceRival);
++  // After a switch raceRival names the original nominee, otherwise the challenger.
++  assert(kept!=static_cast<unsigned>(way));
++  const auto& line=sets[set].line;
++  ticket={line[way].tag,line[kept].tag,static_cast<unsigned char>(kept),
++          static_cast<unsigned char>(use),static_cast<unsigned char>(raceContext),
++          static_cast<unsigned char>(raceHorizon)};
++  ++raceOpened;
++ }
++ void observeRace(unsigned set,int way,U tag,bool hit,unsigned type,bool full){
++  auto& t=races[set];
++  if(!t.left)return;
++  int result=0;
++  if(type<2 && !hit && tag==t.victim){++raceVictim;result=1;}
++  if(type<2 && hit && way==t.way && tag==t.retained){++raceRetained;result=-1;}
++  if(result){
++   if(raceMode==3 || raceMode==4 || (raceMode==5 && result>0)){
++    const int context=raceMode==3?0:t.context;
++    auto& score=raceCredit[context];
++    score=std::clamp(int(score)+(t.action?-result:result),-7,7);
++    ++raceWrites;
++   }
++   t.left=0;
++  }else if(!hit && (way==t.way || tag==t.victim)){
++   ++raceCensor;t.left=0;
++  }else if(full && !--t.left)++raceExpire;
++ }
++
+  U lossIdentity=0, lossRetained=0, lossReinsert=0;
+  int8_t admissionScore[32]{};
+  Disagreement discord[512]{};
+@@ -224,6 +272,11 @@
+ 
+  void init(const char* id,char mode){
+   assert(strlen(id)==8);
++  if(const char* x=getenv("RACE_MODE"))raceMode=strtoul(x,nullptr,10);
++  if(const char* x=getenv("RACE_MARGIN"))raceMargin=strtoul(x,nullptr,10);
++  assert(raceMode<=6);
++  assert(raceMargin==0||raceMargin==768||raceMargin==3072);
++  assert(bool(raceMode)==bool(raceMargin));
+   if(const char* x=getenv("EVIDENCE_MODE"))evidenceMode=atoi(x);
+   assert(evidenceMode<=2);
+   if(const char* x=getenv("VICTIM_MARGIN"))victimMargin=strtoul(x,nullptr,10);
+@@ -381,6 +434,23 @@
+     }
+   }
+   assert(b==expectedFinal);
++  raceRival=-1;raceAction=0;
++  if(raceMode){
++   int oldest=0;
++   for(int j=1;j<16;j++)if(s.line[j].last<s.line[oldest].last)oldest=j;
++   if(oldest!=b && std::max(0,scores[b]-scores[oldest])<=int(raceMargin)){
++    assert(!pairAdmission && !finalMargin && !trialMode);
++    raceContext=((dirty>>b)&1)|(((dirty>>oldest)&1)<<1)|(occupancy>=12?4:0);
++    const bool probe=raceMode>=2 && raceMode<=5 &&
++       mix64(lifeSeed^((U(i)+1)*0x9e3779b97f4a7c15ULL)^s.fills)%ProbeModulus==0;
++    raceProbes+=probe;
++    raceAction=raceMode==6 || probe || (raceMode>=3 && raceMode<=5 &&
++             raceCredit[raceMode==3?0:raceContext]>=2);
++    raceRival=raceAction?b:oldest;
++    if(raceAction)b=oldest;
++    pending.chosen=b;
++   }
++  }
+   ++choices;changed+=a!=b;choice=b;draft={};if(!N)return b;
+   draft.src=s.line[b].key;draft.tag=s.line[b].tag;
+   for(int k=0;k<N;k++){
+@@ -496,6 +566,7 @@
+ extern "C" void typed_touch(unsigned i,int w,U addr,U ip,bool hit,unsigned type){
+  p.incoming=type;
+  bool full=!hit&&p.sets[i].line[w].last;
++ if(p.raceMode)p.observeRace(i,w,addr>>6,hit,type,full);
+  if(p.lateMode)p.observeLate(i,addr>>6,hit,type,full);
+  if(p.pairAdmission)p.observeDisagreement(i,w,addr>>6,hit,type,full);
+  bool hadTrial=p.trial.left!=0;
+@@ -521,9 +592,10 @@
+   feedback(i,w,addr,type,true);p.demandSeen[i][w]=false;
+   if(p.sets[i].line[w].last){
+    auto& d=p.pending;assert(d.set==int(i)&&d.chosen==w);++p.commits;
++   if(p.raceMode)p.openRace(i,w);
+    p.leaderChanges+=p.draftLeaderChange;
+    p.admittedChanges+=p.draftAdmitChange;
+-   const bool finalChanged=w!=p.draftShadow;
++   const bool finalChanged=(p.raceAction?p.raceRival:w)!=p.draftShadow;
+    assert(!(p.finalMargin||p.pairAdmission)||finalChanged==p.draftFinalAdmit);
+    if(p.pairAdmission && p.draftProjectedChange){
+     ++p.discordProposals;
+@@ -550,7 +622,7 @@
+    p.committedDirty+=(p.dirty>>w)&1;p.pressureSum+=p.occupancy;
+    ++p.pressureBins[std::min(3u,p.occupancy/12)];p.fullPressure+=p.occupancy>=48;
+    if(d.eligible){
+-    ++p.priceOffers;bool use=d.chosen!=d.parent;p.priceAccept+=use;p.priceReject+=!use;
++    ++p.priceOffers;bool use=(p.raceAction?p.raceRival:d.chosen)!=d.parent;p.priceAccept+=use;p.priceReject+=!use;
+     if(p.trialMode){
+      p.trialAdjust+=p.correction(d.ctx)!=0;
+      if(p.draftTrial){
+@@ -613,6 +685,10 @@
+  fprintf(stderr,"Round15 pairAdmission=%u pairProbe=%u pairUpdates=%u discordProposals=%llu discordReject=%llu discordProbes=%llu discordOpened=%llu discordSuppressed=%llu discordGood=%llu discordBad=%llu discordExpired=%llu discordCensored=%llu discordLive=%llu discordBytes=%zu\n",p.pairAdmission,p.pairProbe,p.pairUpdatesEnabled,p.discordProposals,p.discordReject,p.discordProbes,p.discordOpened,p.discordSuppressed,p.discordGood,p.discordBad,p.discordExpired,p.discordCensored,discordLive,sizeof(p.discord)+sizeof(p.admissionScore));
+  assert(p.discordCensored==p.lossIdentity+p.lossRetained+p.lossReinsert);
+  fprintf(stderr,"Round16 pairHorizon=%u lossIdentity=%llu lossRetained=%llu lossReinsert=%llu\n",p.pairHorizon,p.lossIdentity,p.lossRetained,p.lossReinsert);
++ U raceLive=0;for(auto& t:p.races)raceLive+=t.left!=0;
++ assert(p.raceOffers==p.raceOpened+p.raceSkipped);
++ assert(p.raceOpened==p.raceVictim+p.raceRetained+p.raceCensor+p.raceExpire+raceLive);
++ fprintf(stderr,"Round19 raceMode=%u raceMargin=%u raceOffers=%llu raceChanges=%llu raceProbes=%llu raceOpened=%llu raceSkipped=%llu raceVictim=%llu raceRetained=%llu raceCensor=%llu raceExpire=%llu raceWrites=%llu raceLive=%llu raceBytes=%zu\n",p.raceMode,p.raceMargin,p.raceOffers,p.raceChanges,p.raceProbes,p.raceOpened,p.raceSkipped,p.raceVictim,p.raceRetained,p.raceCensor,p.raceExpire,p.raceWrites,raceLive,sizeof(p.races)+sizeof(p.raceCredit));
+  U lateLive=0;for(auto& t:p.late)lateLive+=t.left>0;
+  assert(p.lateEligible==p.lateOpened+p.lateSuppressed);
+  assert(p.lateOpened==p.lateReturn+p.lateNonDemand+p.lateExpired+lateLive);

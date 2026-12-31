@@ -1,0 +1,80 @@
+--- round22/policy.cc
++++ round23/policy.cc
+@@ -98,22 +98,27 @@
+  ReuseRace races[512]{};
+  signed char raceCredit[8]{};
+  struct CreditBlock {
+-  unsigned char labels=0, challenger=0;
++  unsigned char labels=0, challenger=0, total=0;
+   bool permit=false;
+  };
+  CreditBlock creditBlocks[8]{};
+  U blockUpdates=0, blockResolved=0, blockPermitted=0, blockChanged=0;
+- void voteBlock(unsigned context,int direction){
++ U blockMissUpdates=0,blockVoteWeight=0;
++ void voteBlock(unsigned context,int direction,bool miss=false){
+   assert(direction==1||direction==-1);
+   auto& block=creditBlocks[context];
+   ++blockUpdates;
+-  block.challenger+=direction==1;
++  const unsigned weight=raceMode==8 && miss?3:1;
++  blockVoteWeight+=weight;
++  blockMissUpdates+=miss;
++  block.challenger+=direction==1?weight:0;
++  block.total+=weight;
+   if(++block.labels<8)return;
+   ++blockResolved;
+-  const bool permit=block.challenger>=6;
++  const bool permit=4*block.challenger>=3*block.total;
+   blockPermitted+=permit;
+   blockChanged+=permit!=block.permit;
+-  block={0,0,permit};
++  block={0,0,0,permit};
+  }
+  int raceRival=-1;
+  unsigned raceContext=0, raceAction=0;
+@@ -148,8 +153,8 @@
+   if(type<2 && hit && way==t.way && tag==t.retained){++raceRetained;result=-1;}
+   if(result){
+    raceCarryLabels+=t.writebackSeen;
+-   if(raceMode==7){
+-    voteBlock(t.context,t.action?-result:result);
++   if(raceMode==7||raceMode==8){
++    voteBlock(t.context,t.action?-result:result,!hit);
+     ++raceWrites;
+     raceCarryWrites+=t.writebackSeen;
+    }
+@@ -333,7 +338,7 @@
+   assert(!raceCarry||raceMode!=0);
+   if(const char* x=getenv("RACE_CHALLENGER"))raceChallenger=strtoul(x,nullptr,10);
+   assert(raceChallenger<=2);
+-  assert(raceMode<=7);
++  assert(raceMode<=8);
+   assert(raceMargin==0||raceMargin==768||raceMargin==3072||raceMargin==6144);
+   assert(bool(raceMode)==bool(raceMargin));
+   if(const char* x=getenv("EVIDENCE_MODE"))evidenceMode=atoi(x);
+@@ -505,11 +510,11 @@
+    if(rival!=b && gap<=int(raceMargin)){
+     assert(!pairAdmission && !finalMargin && !trialMode);
+     raceContext=((dirty>>b)&1)|(((dirty>>rival)&1)<<1)|(occupancy>=12?4:0);
+-    const bool probe=((raceMode>=2 && raceMode<=5)||raceMode==7) &&
++    const bool probe=((raceMode>=2 && raceMode<=5)||raceMode==7||raceMode==8) &&
+        mix64(lifeSeed^((U(i)+1)*0x9e3779b97f4a7c15ULL)^s.fills)%ProbeModulus==0;
+     raceProbes+=probe;
+     raceAction=raceMode==6 || probe || (raceMode>=3 && raceMode<=5 &&
+-             raceCredit[raceMode==3?0:raceContext]>=2) || (raceMode==7 && creditBlocks[raceContext].permit);
++             raceCredit[raceMode==3?0:raceContext]>=2) || ((raceMode==7||raceMode==8) && creditBlocks[raceContext].permit);
+     raceRival=raceAction?b:rival;
+     if(raceAction)b=rival;
+     pending.chosen=b;
+@@ -760,7 +765,9 @@
+  assert(p.raceChooserChecks>=p.raceOffers+p.raceGapRejected);
+  fprintf(stderr,"Round21 raceChallenger=%u raceChooserChecks=%llu raceOldAgreement=%llu raceGapRejected=%llu raceColdMissing=%llu\n",p.raceChallenger,p.raceChooserChecks,p.raceOldAgreement,p.raceGapRejected,p.raceColdMissing);
+  assert(p.blockPermitted<=p.blockResolved && p.blockChanged<=p.blockResolved);
+- if(p.raceMode==7)assert(p.blockUpdates==p.raceWrites);
++ if(p.raceMode==7||p.raceMode==8)assert(p.blockUpdates==p.raceWrites);
++ assert(p.blockVoteWeight==p.blockUpdates+(p.raceMode==8?2*p.blockMissUpdates:0));
++ fprintf(stderr,"Round23 blockMissUpdates=%llu blockVoteWeight=%llu\n",p.blockMissUpdates,p.blockVoteWeight);
+  fprintf(stderr,"Round22 blockUpdates=%llu blockResolved=%llu blockPermitted=%llu blockChanged=%llu blockBytes=%zu\n",p.blockUpdates,p.blockResolved,p.blockPermitted,p.blockChanged,sizeof(p.creditBlocks));
+  U lateLive=0;for(auto& t:p.late)lateLive+=t.left>0;
+  assert(p.lateEligible==p.lateOpened+p.lateSuppressed);

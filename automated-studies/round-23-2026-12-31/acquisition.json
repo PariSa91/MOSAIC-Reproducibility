@@ -1,0 +1,98 @@
+[
+  {
+    "name": "wrf",
+    "source": {
+      "id": "36f5c25a-bbe4-41f6-b060-dcc6bd9b4623",
+      "key": "481.wrf-1254B.champsimtrace.xz",
+      "size": 166527708,
+      "checksum": "md5:858cc037f6c367c4b10367a20b638d0b",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/481.wrf-1254B.champsimtrace.xz/content"
+      }
+    },
+    "status": "failed",
+    "retrieval": "zenodo",
+    "error": "HTTP 500 from trace source after retry. No verified input."
+  },
+  {
+    "name": "libquantum",
+    "source": {
+      "id": "383c0041-394a-436f-bcbd-f01d043cb96e",
+      "key": "462.libquantum-1343B.champsimtrace.xz",
+      "size": 252041196,
+      "checksum": "md5:e75f1cfaebe29fce03677f847488c586",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/462.libquantum-1343B.champsimtrace.xz/content"
+      }
+    },
+    "status": "failed",
+    "retrieval": "zenodo",
+    "error": "HTTP 500 from trace source after retry. No verified input."
+  },
+  {
+    "name": "streamcluster",
+    "source": {
+      "id": "07e7d2e2-a301-41b5-bedf-e4d22997e0c6",
+      "key": "parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz",
+      "size": 92491164,
+      "checksum": "md5:4845c131eebe9832fbcb74b4d18dd2ff",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "status": "verified",
+    "retrieval": "verified-copy",
+    "source_sha256": "6f85cb7590bf3c8c2a803da29560078a44ebdf826a3c4a17b7bd7baf58512595",
+    "windows": {
+      "screen": {
+        "start_record": 117000000,
+        "stop_record": 118500000,
+        "record_bytes": 64,
+        "filename": "streamcluster-screen.champsimtrace.xz",
+        "raw_sha256": "c55d72983bab0e65f99a21b876be5beb968018daa59e96136dc64f0629bd42db",
+        "sha256": "4afdb1b0e2495bef88bfbacd2bf4f0b6ab5db628e0c120e442d3d9b86731ea20"
+      },
+      "fresh": {
+        "start_record": 121000000,
+        "stop_record": 124000000,
+        "record_bytes": 64,
+        "filename": "streamcluster-fresh.champsimtrace.xz",
+        "raw_sha256": "fd9591ac8517cd3f6b6d6a1bf3e99a8be7edbc9e919e2fe31f3ab616a13dce99",
+        "sha256": "209a96e9efad8d822bc10af99ccb09d85ad2c785cc0a69c2c762809ac0bf9eff"
+      }
+    }
+  },
+  {
+    "name": "raytrace",
+    "source": {
+      "id": "f7c0ed80-4fb4-4a09-85dc-7444a3e79e08",
+      "key": "parsec_2.1.raytrace.simlarge.prebuilt.drop_23500M.length_250M.champsimtrace.xz",
+      "size": 63629504,
+      "checksum": "md5:fed0f4d013f23a3cbdc1f753e9cdc898",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.raytrace.simlarge.prebuilt.drop_23500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "status": "verified",
+    "retrieval": "verified-copy",
+    "source_sha256": "0c4a67b30acbfc63501597bd64523e7147d309daa570e2c71f6a9926db162e68",
+    "windows": {
+      "screen": {
+        "start_record": 117000000,
+        "stop_record": 118500000,
+        "record_bytes": 64,
+        "filename": "raytrace-screen.champsimtrace.xz",
+        "raw_sha256": "4fc80b50114315d9b692401dc1e006d871d255fdc6140267b92ce948fc360159",
+        "sha256": "9e69d24e0cd5383993943582152f3b7ea740476adb17c9b6b8f041b79ceb8fb2"
+      },
+      "fresh": {
+        "start_record": 121000000,
+        "stop_record": 124000000,
+        "record_bytes": 64,
+        "filename": "raytrace-fresh.champsimtrace.xz",
+        "raw_sha256": "ece9276a7a0689cc02c4422cd3a514a141f2626dda119f141b3d303fa277dd42",
+        "sha256": "11d3f3cab223ee3c760a1e36af6454d959d4428f84e62ec4235476c7ae72b377"
+      }
+    }
+  }
+]

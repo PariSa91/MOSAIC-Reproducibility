@@ -1,0 +1,72 @@
+--- round20/policy.cc
++++ round21/policy.cc
+@@ -78,6 +78,22 @@
+ 
+  unsigned raceMode=0, raceMargin=0, raceHorizon=16;
+  bool raceCarry=false;
++ unsigned raceChallenger=0;
++ U raceChooserChecks=0,raceOldAgreement=0,raceGapRejected=0,raceColdMissing=0;
++ int selectRival(unsigned i,int incumbent,int oldest,int* scores){
++  if(raceChallenger==0)return oldest;
++  auto& s=sets[i];
++  int best=-1,cold=-1;
++  for(int j=0;j<16;j++){
++   if(j==incumbent)continue;
++   if(best<0||better(j,best,s,scores))best=j;
++   if(!demandSeen[i][j] &&
++      (cold<0||better(j,cold,s,scores)))cold=j;
++  }
++  if(raceChallenger==1)return best;
++  raceColdMissing+=cold<0;
++  return cold<0?best:cold;
++ }
+  U raceCarryEvents=0,raceCarryTickets=0,raceCarryLabels=0,raceCarryVictimHits=0,raceCarryWrites=0;
+  ReuseRace races[512]{};
+  signed char raceCredit[8]{};
+@@ -292,8 +308,10 @@
+   if(const char* x=getenv("RACE_DEADLINE"))raceHorizon=strtoul(x,nullptr,10);
+   assert(raceHorizon==16||raceHorizon==64);
+   assert(!raceCarry||raceMode!=0);
++  if(const char* x=getenv("RACE_CHALLENGER"))raceChallenger=strtoul(x,nullptr,10);
++  assert(raceChallenger<=2);
+   assert(raceMode<=6);
+-  assert(raceMargin==0||raceMargin==768||raceMargin==3072);
++  assert(raceMargin==0||raceMargin==768||raceMargin==3072||raceMargin==6144);
+   assert(bool(raceMode)==bool(raceMargin));
+   if(const char* x=getenv("EVIDENCE_MODE"))evidenceMode=atoi(x);
+   assert(evidenceMode<=2);
+@@ -456,16 +474,21 @@
+   if(raceMode){
+    int oldest=0;
+    for(int j=1;j<16;j++)if(s.line[j].last<s.line[oldest].last)oldest=j;
+-   if(oldest!=b && std::max(0,scores[b]-scores[oldest])<=int(raceMargin)){
++   ++raceChooserChecks;
++   raceOldAgreement+=oldest==b;
++   const int rival=selectRival(i,b,oldest,scores);
++   const int gap=std::max(0,scores[b]-scores[rival]);
++   raceGapRejected+=rival!=b&&gap>int(raceMargin);
++   if(rival!=b && gap<=int(raceMargin)){
+     assert(!pairAdmission && !finalMargin && !trialMode);
+-    raceContext=((dirty>>b)&1)|(((dirty>>oldest)&1)<<1)|(occupancy>=12?4:0);
++    raceContext=((dirty>>b)&1)|(((dirty>>rival)&1)<<1)|(occupancy>=12?4:0);
+     const bool probe=raceMode>=2 && raceMode<=5 &&
+        mix64(lifeSeed^((U(i)+1)*0x9e3779b97f4a7c15ULL)^s.fills)%ProbeModulus==0;
+     raceProbes+=probe;
+     raceAction=raceMode==6 || probe || (raceMode>=3 && raceMode<=5 &&
+              raceCredit[raceMode==3?0:raceContext]>=2);
+-    raceRival=raceAction?b:oldest;
+-    if(raceAction)b=oldest;
++    raceRival=raceAction?b:rival;
++    if(raceAction)b=rival;
+     pending.chosen=b;
+    }
+   }
+@@ -711,6 +734,8 @@
+  assert(p.raceCarryLabels<=p.raceCarryTickets && p.raceCarryTickets<=p.raceCarryEvents);
+  assert(p.raceCarryWrites<=p.raceCarryLabels);
+  fprintf(stderr,"Round20 raceCarry=%u raceDeadline=%u raceCarryEvents=%llu raceCarryTickets=%llu raceCarryLabels=%llu raceCarryVictimHits=%llu raceCarryWrites=%llu\n",p.raceCarry,p.raceHorizon,p.raceCarryEvents,p.raceCarryTickets,p.raceCarryLabels,p.raceCarryVictimHits,p.raceCarryWrites);
++ assert(p.raceChooserChecks>=p.raceOffers+p.raceGapRejected);
++ fprintf(stderr,"Round21 raceChallenger=%u raceChooserChecks=%llu raceOldAgreement=%llu raceGapRejected=%llu raceColdMissing=%llu\n",p.raceChallenger,p.raceChooserChecks,p.raceOldAgreement,p.raceGapRejected,p.raceColdMissing);
+  U lateLive=0;for(auto& t:p.late)lateLive+=t.left>0;
+  assert(p.lateEligible==p.lateOpened+p.lateSuppressed);
+  assert(p.lateOpened==p.lateReturn+p.lateNonDemand+p.lateExpired+lateLive);

@@ -1,0 +1,78 @@
+[
+  {
+    "name": "triangle",
+    "source": {
+      "id": "1d5df892-e20c-49c6-a689-797d03ee3867",
+      "key": "ligra_Triangle.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz",
+      "size": 46090220,
+      "checksum": "md5:2e2fef6e91f973cd4456ccd46aec2ce5",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/ligra_Triangle.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start_record": 125000000,
+    "stop_record": 128000000,
+    "record_bytes": 64,
+    "status": "verified",
+    "source_sha256": "0a50cd70245c41b33b90d519707056f15b41339eee487c19954d49f49fc0eb12",
+    "raw_sha256": "7edebe0371752a87165a4b397ca3127ce23c3c8725004f0a0b6a19b50fd0c526",
+    "slice_sha256": "e71b85f1a910a10d35f414154d0cd53544fa7daac0b201ec7afa576f02d75236"
+  },
+  {
+    "name": "shortcut",
+    "source": {
+      "id": "04b3f527-52c9-4c78-b6c4-ecf32c84e367",
+      "key": "ligra_Components-Shortcut.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz",
+      "size": 46091568,
+      "checksum": "md5:300d8cad55d8c7291a4e1c8b792c003d",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/ligra_Components-Shortcut.com-lj.ungraph.gcc_6.3.0_O3.drop_750M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start_record": 125000000,
+    "stop_record": 128000000,
+    "record_bytes": 64,
+    "status": "verified",
+    "source_sha256": "4c1039e7ebe80441e3cf375b5a0c2252ed679726acaf4d6c47329e1ccc72eb80",
+    "raw_sha256": "b24dee337f0fae129c5147d67a1c7f05a1239128ea304af81eb5f529dc8b5b35",
+    "slice_sha256": "94e1cfccd812bec1fa81231468e0f345736855979c2bac129818ef2109f7679b"
+  },
+  {
+    "name": "cf",
+    "source": {
+      "id": "f396faca-db7e-4fec-8515-0f804a7b7a6b",
+      "key": "ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz",
+      "size": 57456152,
+      "checksum": "md5:a230814967247cb034164dee99310a54",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/ligra_CF.com-lj.ungraph.gcc_6.3.0_O3.drop_154750M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start_record": 48000000,
+    "stop_record": 51000000,
+    "record_bytes": 64,
+    "status": "verified",
+    "source_sha256": "d6ea0f8038d7e2871a4f73a5446212b0e3941c0579167d5a80ab0b1ef7dd534a",
+    "raw_sha256": "1c730aaa9744b9c0005114d1e8649b1c5a0302e55e9afed9034bb3012450b29e",
+    "slice_sha256": "24a070de4c970f0e28bdf8c0ce36d7d5fb9135af38930dd1973de85334d36155"
+  },
+  {
+    "name": "fluidanimate",
+    "source": {
+      "id": "7f2d4f66-b1c7-4947-9aaf-057b4ef6c54c",
+      "key": "parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz",
+      "size": 51177000,
+      "checksum": "md5:df39a31916ceb8dc6f0a71eb159454ec",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.fluidanimate.simlarge.prebuilt.drop_9500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start_record": 48000000,
+    "stop_record": 51000000,
+    "record_bytes": 64,
+    "status": "verified",
+    "source_sha256": "54b7c8b95c2d4b7b21f2e9c43f463984d596d75fc6b1d881b84eb39a36d3d988",
+    "raw_sha256": "ca40f8a55eae978dacd220a5f18746d169ffa1780850115db6e832633e269030",
+    "slice_sha256": "2513640f365469caf1f0f067a8f13c6e4c2d1831c15a379e64050486b8814180"
+  }
+]

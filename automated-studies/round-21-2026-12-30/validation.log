@@ -1,0 +1,3 @@
+{'training': {'complete': 108}, 'fresh': {'complete': 162}}
+Passive controls and the unchanged policy reproduce the previous MOSAIC timing and LLC counters.
+Verified ROI logs, accounting identities and trace digests.

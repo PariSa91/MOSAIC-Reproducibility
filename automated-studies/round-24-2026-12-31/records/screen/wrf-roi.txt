@@ -1,0 +1,16 @@
+
+--- runneraudit_wrf_240031 ---
+Warmup complete CPU 0 instructions: 200004 cycles: 75284 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 1.23602 instructions: 1000000 cycles: 809050
+LLC TOTAL     ACCESS:       4103  HIT:        665  MISS:       3438
+LLC LOAD      ACCESS:       3460  HIT:         22  MISS:       3438
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:        643  HIT:        643  MISS:          0
+Round24 demandFills=5673 serviceCycles=303108 isolatedCycles=130508 overlapFills=2199
+Round19 raceMode=1 raceMargin=3072 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=1 raceChooserChecks=0 raceOldAgreement=0 raceGapRejected=0 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32

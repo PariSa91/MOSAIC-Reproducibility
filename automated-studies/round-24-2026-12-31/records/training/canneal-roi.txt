@@ -1,0 +1,468 @@
+
+--- LRU_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.166261 instructions: 1400000 cycles: 8420497
+LLC TOTAL     ACCESS:      43884  HIT:      13834  MISS:      30050
+LLC LOAD      ACCESS:      30572  HIT:        610  MISS:      29962
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      13224  MISS:         88
+
+--- LRU_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 0.166261 instructions: 1400000 cycles: 8420497
+LLC TOTAL     ACCESS:      43884  HIT:      13834  MISS:      30050
+LLC LOAD      ACCESS:      30572  HIT:        610  MISS:      29962
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      13224  MISS:         88
+
+--- R23_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167669 instructions: 1400000 cycles: 8349792
+LLC TOTAL     ACCESS:      43884  HIT:       8972  MISS:      34912
+LLC LOAD      ACCESS:      30572  HIT:        447  MISS:      30125
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8525  MISS:       4787
+Round24 demandFills=34685 serviceCycles=5612489 isolatedCycles=2679596 overlapFills=17580
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=0 raceChooserChecks=0 raceOldAgreement=0 raceGapRejected=0 raceColdMissing=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- R23_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 0.167646 instructions: 1400000 cycles: 8350947
+LLC TOTAL     ACCESS:      43884  HIT:       9008  MISS:      34876
+LLC LOAD      ACCESS:      30572  HIT:        456  MISS:      30116
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8552  MISS:       4760
+Round24 demandFills=34676 serviceCycles=5612261 isolatedCycles=2681283 overlapFills=17585
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=0 raceChooserChecks=0 raceOldAgreement=0 raceGapRejected=0 raceColdMissing=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- coldblock_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167332 instructions: 1400000 cycles: 8366595
+LLC TOTAL     ACCESS:      43884  HIT:      10455  MISS:      33429
+LLC LOAD      ACCESS:      30572  HIT:        463  MISS:      30109
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       9992  MISS:       3320
+Round24 demandFills=34669 serviceCycles=5642064 isolatedCycles=2685242 overlapFills=17583
+Round19 raceMode=7 raceMargin=3072 raceOffers=18047 raceChanges=7184 raceProbes=1106 raceOpened=5343 raceSkipped=12704 raceVictim=49 raceRetained=21 raceCensor=4276 raceExpire=507 raceWrites=70 raceLive=490 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=343 raceCarryTickets=343 raceCarryLabels=4 raceCarryVictimHits=1 raceCarryWrites=4
+Round21 raceChallenger=2 raceChooserChecks=29797 raceOldAgreement=1040 raceGapRejected=11750 raceColdMissing=0
+Round24 timedLabels=48 timedService=9233 timedIsolated=3704 blockCostExtra=0
+Round23 blockMissUpdates=48 blockVoteWeight=70
+Round22 blockUpdates=70 blockResolved=7 blockPermitted=5 blockChanged=6 blockBytes=32
+
+--- coldblock_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167145 instructions: 1400000 cycles: 8375950
+LLC TOTAL     ACCESS:      43884  HIT:      12377  MISS:      31507
+LLC LOAD      ACCESS:      30572  HIT:        491  MISS:      30081
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      11886  MISS:       1426
+Round24 demandFills=34641 serviceCycles=5644262 isolatedCycles=2696595 overlapFills=17549
+Round19 raceMode=7 raceMargin=3072 raceOffers=19509 raceChanges=7205 raceProbes=1222 raceOpened=6054 raceSkipped=13455 raceVictim=31 raceRetained=29 raceCensor=5042 raceExpire=465 raceWrites=60 raceLive=487 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=164 raceCarryTickets=164 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=2 raceChooserChecks=27875 raceOldAgreement=942 raceGapRejected=8366 raceColdMissing=0
+Round24 timedLabels=31 timedService=5929 timedIsolated=2689 blockCostExtra=0
+Round23 blockMissUpdates=31 blockVoteWeight=60
+Round22 blockUpdates=60 blockResolved=6 blockPermitted=1 blockChanged=1 blockBytes=32
+
+--- coldcost_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167499 instructions: 1400000 cycles: 8358245
+LLC TOTAL     ACCESS:      43884  HIT:      11579  MISS:      32305
+LLC LOAD      ACCESS:      30572  HIT:        454  MISS:      30118
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      11125  MISS:       2187
+Round24 demandFills=34678 serviceCycles=5620008 isolatedCycles=2681920 overlapFills=17574
+Round19 raceMode=8 raceMargin=3072 raceOffers=18543 raceChanges=7474 raceProbes=1120 raceOpened=5461 raceSkipped=13082 raceVictim=47 raceRetained=28 raceCensor=4438 raceExpire=487 raceWrites=75 raceLive=461 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=280 raceCarryTickets=280 raceCarryLabels=1 raceCarryVictimHits=0 raceCarryWrites=1
+Round21 raceChallenger=2 raceChooserChecks=28673 raceOldAgreement=960 raceGapRejected=10130 raceColdMissing=0
+Round24 timedLabels=47 timedService=9367 timedIsolated=3370 blockCostExtra=94
+Round23 blockMissUpdates=47 blockVoteWeight=169
+Round22 blockUpdates=75 blockResolved=8 blockPermitted=5 blockChanged=5 blockBytes=32
+
+--- coldcost_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167056 instructions: 1400000 cycles: 8380431
+LLC TOTAL     ACCESS:      43884  HIT:      12481  MISS:      31403
+LLC LOAD      ACCESS:      30572  HIT:        516  MISS:      30056
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      11965  MISS:       1347
+Round24 demandFills=34616 serviceCycles=5643797 isolatedCycles=2701408 overlapFills=17484
+Round19 raceMode=8 raceMargin=3072 raceOffers=18598 raceChanges=9630 raceProbes=1168 raceOpened=5193 raceSkipped=13405 raceVictim=36 raceRetained=24 raceCensor=4149 raceExpire=499 raceWrites=60 raceLive=485 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=134 raceCarryTickets=134 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=2 raceChooserChecks=27771 raceOldAgreement=1125 raceGapRejected=9173 raceColdMissing=0
+Round24 timedLabels=36 timedService=7078 timedIsolated=2979 blockCostExtra=72
+Round23 blockMissUpdates=36 blockVoteWeight=132
+Round22 blockUpdates=60 blockResolved=6 blockPermitted=3 blockChanged=5 blockBytes=32
+
+--- coldisolated_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167332 instructions: 1400000 cycles: 8366595
+LLC TOTAL     ACCESS:      43884  HIT:      10455  MISS:      33429
+LLC LOAD      ACCESS:      30572  HIT:        463  MISS:      30109
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       9992  MISS:       3320
+Round24 demandFills=34669 serviceCycles=5642064 isolatedCycles=2685242 overlapFills=17583
+Round19 raceMode=10 raceMargin=3072 raceOffers=18047 raceChanges=7184 raceProbes=1106 raceOpened=5343 raceSkipped=12704 raceVictim=49 raceRetained=21 raceCensor=4276 raceExpire=507 raceWrites=70 raceLive=490 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=343 raceCarryTickets=343 raceCarryLabels=4 raceCarryVictimHits=1 raceCarryWrites=4
+Round21 raceChallenger=2 raceChooserChecks=29797 raceOldAgreement=1040 raceGapRejected=11750 raceColdMissing=0
+Round24 timedLabels=48 timedService=9233 timedIsolated=3704 blockCostExtra=41
+Round23 blockMissUpdates=48 blockVoteWeight=111
+Round22 blockUpdates=70 blockResolved=7 blockPermitted=5 blockChanged=6 blockBytes=32
+
+--- coldisolated_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167447 instructions: 1400000 cycles: 8360831
+LLC TOTAL     ACCESS:      43884  HIT:      12448  MISS:      31436
+LLC LOAD      ACCESS:      30572  HIT:        507  MISS:      30065
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      11941  MISS:       1371
+Round24 demandFills=34625 serviceCycles=5617433 isolatedCycles=2689794 overlapFills=17500
+Round19 raceMode=10 raceMargin=3072 raceOffers=18625 raceChanges=7503 raceProbes=1160 raceOpened=5480 raceSkipped=13145 raceVictim=38 raceRetained=29 raceCensor=4475 raceExpire=474 raceWrites=67 raceLive=464 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=156 raceCarryTickets=156 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=2 raceChooserChecks=27804 raceOldAgreement=1057 raceGapRejected=9179 raceColdMissing=0
+Round24 timedLabels=38 timedService=7463 timedIsolated=3180 blockCostExtra=30
+Round23 blockMissUpdates=38 blockVoteWeight=97
+Round22 blockUpdates=67 blockResolved=7 blockPermitted=2 blockChanged=4 blockBytes=32
+
+--- coldprobe_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167666 instructions: 1400000 cycles: 8349942
+LLC TOTAL     ACCESS:      43884  HIT:       9199  MISS:      34685
+LLC LOAD      ACCESS:      30572  HIT:        453  MISS:      30119
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8746  MISS:       4566
+Round24 demandFills=34679 serviceCycles=5608057 isolatedCycles=2681409 overlapFills=17577
+Round19 raceMode=2 raceMargin=3072 raceOffers=16923 raceChanges=1016 raceProbes=1016 raceOpened=5835 raceSkipped=11088 raceVictim=56 raceRetained=20 raceCensor=4613 raceExpire=669 raceWrites=0 raceLive=477 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=495 raceCarryTickets=495 raceCarryLabels=4 raceCarryVictimHits=1 raceCarryWrites=0
+Round21 raceChallenger=2 raceChooserChecks=31053 raceOldAgreement=963 raceGapRejected=14130 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- coldprobe_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167629 instructions: 1400000 cycles: 8351790
+LLC TOTAL     ACCESS:      43884  HIT:       9273  MISS:      34611
+LLC LOAD      ACCESS:      30572  HIT:        463  MISS:      30109
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8810  MISS:       4502
+Round24 demandFills=34669 serviceCycles=5616072 isolatedCycles=2679848 overlapFills=17573
+Round19 raceMode=2 raceMargin=3072 raceOffers=17188 raceChanges=1075 raceProbes=1075 raceOpened=6045 raceSkipped=11143 raceVictim=30 raceRetained=25 raceCensor=4881 raceExpire=645 raceWrites=0 raceLive=464 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=504 raceCarryTickets=504 raceCarryLabels=2 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=2 raceChooserChecks=30979 raceOldAgreement=975 raceGapRejected=13791 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- hawkeye_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 2 sec) 
+CPU 0 cumulative IPC: 0.16676 instructions: 1400000 cycles: 8395314
+LLC TOTAL     ACCESS:      43884  HIT:       4375  MISS:      39509
+LLC LOAD      ACCESS:      30572  HIT:        815  MISS:      29757
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       3560  MISS:       9752
+
+--- hawkeye_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.16676 instructions: 1400000 cycles: 8395314
+LLC TOTAL     ACCESS:      43884  HIT:       4375  MISS:      39509
+LLC LOAD      ACCESS:      30572  HIT:        815  MISS:      29757
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       3560  MISS:       9752
+
+--- native_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167669 instructions: 1400000 cycles: 8349792
+LLC TOTAL     ACCESS:      43884  HIT:       8972  MISS:      34912
+LLC LOAD      ACCESS:      30572  HIT:        447  MISS:      30125
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8525  MISS:       4787
+Round24 demandFills=34685 serviceCycles=5612489 isolatedCycles=2679596 overlapFills=17580
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=0 raceChooserChecks=0 raceOldAgreement=0 raceGapRejected=0 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- native_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167646 instructions: 1400000 cycles: 8350947
+LLC TOTAL     ACCESS:      43884  HIT:       9008  MISS:      34876
+LLC LOAD      ACCESS:      30572  HIT:        456  MISS:      30116
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8552  MISS:       4760
+Round24 demandFills=34676 serviceCycles=5612261 isolatedCycles=2681283 overlapFills=17585
+Round19 raceMode=0 raceMargin=0 raceOffers=0 raceChanges=0 raceProbes=0 raceOpened=0 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=0 raceBytes=12296
+Round20 raceCarry=0 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=0 raceChooserChecks=0 raceOldAgreement=0 raceGapRejected=0 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- runneraudit_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167669 instructions: 1400000 cycles: 8349792
+LLC TOTAL     ACCESS:      43884  HIT:       8972  MISS:      34912
+LLC LOAD      ACCESS:      30572  HIT:        447  MISS:      30125
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8525  MISS:       4787
+Round24 demandFills=34685 serviceCycles=5612489 isolatedCycles=2679596 overlapFills=17580
+Round19 raceMode=1 raceMargin=3072 raceOffers=17602 raceChanges=0 raceProbes=0 raceOpened=5777 raceSkipped=11825 raceVictim=59 raceRetained=28 raceCensor=4495 raceExpire=719 raceWrites=0 raceLive=476 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=492 raceCarryTickets=492 raceCarryLabels=8 raceCarryVictimHits=3 raceCarryWrites=0
+Round21 raceChallenger=1 raceChooserChecks=31280 raceOldAgreement=1016 raceGapRejected=13678 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- runneraudit_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167646 instructions: 1400000 cycles: 8350947
+LLC TOTAL     ACCESS:      43884  HIT:       9008  MISS:      34876
+LLC LOAD      ACCESS:      30572  HIT:        456  MISS:      30116
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8552  MISS:       4760
+Round24 demandFills=34676 serviceCycles=5612261 isolatedCycles=2681283 overlapFills=17585
+Round19 raceMode=1 raceMargin=3072 raceOffers=17453 raceChanges=0 raceProbes=0 raceOpened=5896 raceSkipped=11557 raceVictim=47 raceRetained=31 raceCensor=4628 raceExpire=702 raceWrites=0 raceLive=488 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=474 raceCarryTickets=474 raceCarryLabels=4 raceCarryVictimHits=1 raceCarryWrites=0
+Round21 raceChallenger=1 raceChooserChecks=31244 raceOldAgreement=1021 raceGapRejected=13791 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- runnerblock_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 2 sec) 
+CPU 0 cumulative IPC: 0.167459 instructions: 1400000 cycles: 8360257
+LLC TOTAL     ACCESS:      43884  HIT:      11139  MISS:      32745
+LLC LOAD      ACCESS:      30572  HIT:        462  MISS:      30110
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      10677  MISS:       2635
+Round24 demandFills=34670 serviceCycles=5630562 isolatedCycles=2682773 overlapFills=17585
+Round19 raceMode=7 raceMargin=3072 raceOffers=18545 raceChanges=6043 raceProbes=1067 raceOpened=5849 raceSkipped=12696 raceVictim=42 raceRetained=28 raceCensor=4879 raceExpire=449 raceWrites=70 raceLive=451 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=305 raceCarryTickets=305 raceCarryLabels=1 raceCarryVictimHits=1 raceCarryWrites=1
+Round21 raceChallenger=1 raceChooserChecks=29113 raceOldAgreement=970 raceGapRejected=10568 raceColdMissing=0
+Round24 timedLabels=41 timedService=7809 timedIsolated=3322 blockCostExtra=0
+Round23 blockMissUpdates=41 blockVoteWeight=70
+Round22 blockUpdates=70 blockResolved=7 blockPermitted=3 blockChanged=4 blockBytes=32
+
+--- runnerblock_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 0.167285 instructions: 1400000 cycles: 8368970
+LLC TOTAL     ACCESS:      43884  HIT:      11827  MISS:      32057
+LLC LOAD      ACCESS:      30572  HIT:        479  MISS:      30093
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      11348  MISS:       1964
+Round24 demandFills=34653 serviceCycles=5636927 isolatedCycles=2689496 overlapFills=17573
+Round19 raceMode=7 raceMargin=3072 raceOffers=19872 raceChanges=7521 raceProbes=1235 raceOpened=5969 raceSkipped=13903 raceVictim=44 raceRetained=17 raceCensor=4931 raceExpire=472 raceWrites=61 raceLive=505 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=206 raceCarryTickets=206 raceCarryLabels=1 raceCarryVictimHits=1 raceCarryWrites=1
+Round21 raceChallenger=1 raceChooserChecks=28425 raceOldAgreement=925 raceGapRejected=8553 raceColdMissing=0
+Round24 timedLabels=43 timedService=8431 timedIsolated=3441 blockCostExtra=0
+Round23 blockMissUpdates=43 blockVoteWeight=61
+Round22 blockUpdates=61 blockResolved=6 blockPermitted=3 blockChanged=3 blockBytes=32
+
+--- runnercontext_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167717 instructions: 1400000 cycles: 8347388
+LLC TOTAL     ACCESS:      43884  HIT:       9917  MISS:      33967
+LLC LOAD      ACCESS:      30572  HIT:        464  MISS:      30108
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       9453  MISS:       3859
+Round24 demandFills=34668 serviceCycles=5600927 isolatedCycles=2683651 overlapFills=17561
+Round19 raceMode=4 raceMargin=3072 raceOffers=16729 raceChanges=6779 raceProbes=1005 raceOpened=4679 raceSkipped=12050 raceVictim=41 raceRetained=30 raceCensor=3516 raceExpire=628 raceWrites=71 raceLive=464 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=514 raceCarryTickets=514 raceCarryLabels=7 raceCarryVictimHits=3 raceCarryWrites=7
+Round21 raceChallenger=1 raceChooserChecks=30335 raceOldAgreement=1183 raceGapRejected=13606 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- runnercontext_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167136 instructions: 1400000 cycles: 8376421
+LLC TOTAL     ACCESS:      43884  HIT:      12957  MISS:      30927
+LLC LOAD      ACCESS:      30572  HIT:        611  MISS:      29961
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      12346  MISS:        966
+Round24 demandFills=34521 serviceCycles=5625512 isolatedCycles=2705923 overlapFills=17370
+Round19 raceMode=4 raceMargin=3072 raceOffers=18856 raceChanges=14842 raceProbes=1169 raceOpened=4396 raceSkipped=14460 raceVictim=34 raceRetained=25 raceCensor=3306 raceExpire=543 raceWrites=59 raceLive=488 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=85 raceCarryTickets=85 raceCarryLabels=1 raceCarryVictimHits=0 raceCarryWrites=1
+Round21 raceChallenger=1 raceChooserChecks=27295 raceOldAgreement=1810 raceGapRejected=8439 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- runnercost_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167649 instructions: 1400000 cycles: 8350774
+LLC TOTAL     ACCESS:      43884  HIT:      11112  MISS:      32772
+LLC LOAD      ACCESS:      30572  HIT:        477  MISS:      30095
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      10635  MISS:       2677
+Round24 demandFills=34655 serviceCycles=5611515 isolatedCycles=2678672 overlapFills=17592
+Round19 raceMode=8 raceMargin=3072 raceOffers=16815 raceChanges=5707 raceProbes=994 raceOpened=5490 raceSkipped=11325 raceVictim=39 raceRetained=32 raceCensor=4483 raceExpire=489 raceWrites=71 raceLive=447 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=303 raceCarryTickets=303 raceCarryLabels=2 raceCarryVictimHits=0 raceCarryWrites=2
+Round21 raceChallenger=1 raceChooserChecks=29140 raceOldAgreement=999 raceGapRejected=12325 raceColdMissing=0
+Round24 timedLabels=39 timedService=7514 timedIsolated=2359 blockCostExtra=78
+Round23 blockMissUpdates=39 blockVoteWeight=149
+Round22 blockUpdates=71 blockResolved=8 blockPermitted=4 blockChanged=4 blockBytes=32
+
+--- runnercost_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.16756 instructions: 1400000 cycles: 8355241
+LLC TOTAL     ACCESS:      43884  HIT:      11691  MISS:      32193
+LLC LOAD      ACCESS:      30572  HIT:        496  MISS:      30076
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      11195  MISS:       2117
+Round24 demandFills=34636 serviceCycles=5610418 isolatedCycles=2682053 overlapFills=17543
+Round19 raceMode=8 raceMargin=3072 raceOffers=18169 raceChanges=5981 raceProbes=1142 raceOpened=5694 raceSkipped=12475 raceVictim=45 raceRetained=28 raceCensor=4669 raceExpire=500 raceWrites=73 raceLive=452 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=280 raceCarryTickets=280 raceCarryLabels=6 raceCarryVictimHits=2 raceCarryWrites=6
+Round21 raceChallenger=1 raceChooserChecks=28561 raceOldAgreement=987 raceGapRejected=10392 raceColdMissing=0
+Round24 timedLabels=43 timedService=8109 timedIsolated=3967 blockCostExtra=86
+Round23 blockMissUpdates=43 blockVoteWeight=159
+Round22 blockUpdates=73 blockResolved=7 blockPermitted=2 blockChanged=4 blockBytes=32
+
+--- runnerisolated_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167459 instructions: 1400000 cycles: 8360257
+LLC TOTAL     ACCESS:      43884  HIT:      11139  MISS:      32745
+LLC LOAD      ACCESS:      30572  HIT:        462  MISS:      30110
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      10677  MISS:       2635
+Round24 demandFills=34670 serviceCycles=5630562 isolatedCycles=2682773 overlapFills=17585
+Round19 raceMode=10 raceMargin=3072 raceOffers=18545 raceChanges=6043 raceProbes=1067 raceOpened=5849 raceSkipped=12696 raceVictim=42 raceRetained=28 raceCensor=4879 raceExpire=449 raceWrites=70 raceLive=451 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=305 raceCarryTickets=305 raceCarryLabels=1 raceCarryVictimHits=1 raceCarryWrites=1
+Round21 raceChallenger=1 raceChooserChecks=29113 raceOldAgreement=970 raceGapRejected=10568 raceColdMissing=0
+Round24 timedLabels=41 timedService=7809 timedIsolated=3322 blockCostExtra=36
+Round23 blockMissUpdates=41 blockVoteWeight=106
+Round22 blockUpdates=70 blockResolved=7 blockPermitted=3 blockChanged=4 blockBytes=32
+
+--- runnerisolated_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.16756 instructions: 1400000 cycles: 8355241
+LLC TOTAL     ACCESS:      43884  HIT:      11691  MISS:      32193
+LLC LOAD      ACCESS:      30572  HIT:        496  MISS:      30076
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      11195  MISS:       2117
+Round24 demandFills=34636 serviceCycles=5610418 isolatedCycles=2682053 overlapFills=17543
+Round19 raceMode=10 raceMargin=3072 raceOffers=18169 raceChanges=5981 raceProbes=1142 raceOpened=5694 raceSkipped=12475 raceVictim=45 raceRetained=28 raceCensor=4669 raceExpire=500 raceWrites=73 raceLive=452 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=280 raceCarryTickets=280 raceCarryLabels=6 raceCarryVictimHits=2 raceCarryWrites=6
+Round21 raceChallenger=1 raceChooserChecks=28561 raceOldAgreement=987 raceGapRejected=10392 raceColdMissing=0
+Round24 timedLabels=43 timedService=8109 timedIsolated=3967 blockCostExtra=46
+Round23 blockMissUpdates=43 blockVoteWeight=119
+Round22 blockUpdates=73 blockResolved=7 blockPermitted=2 blockChanged=4 blockBytes=32
+
+--- runnerprobe_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 0.167643 instructions: 1400000 cycles: 8351099
+LLC TOTAL     ACCESS:      43884  HIT:       9185  MISS:      34699
+LLC LOAD      ACCESS:      30572  HIT:        455  MISS:      30117
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8730  MISS:       4582
+Round24 demandFills=34677 serviceCycles=5613164 isolatedCycles=2680005 overlapFills=17573
+Round19 raceMode=2 raceMargin=3072 raceOffers=17070 raceChanges=1012 raceProbes=1012 raceOpened=6021 raceSkipped=11049 raceVictim=55 raceRetained=27 raceCensor=4796 raceExpire=667 raceWrites=0 raceLive=476 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=498 raceCarryTickets=498 raceCarryLabels=9 raceCarryVictimHits=3 raceCarryWrites=0
+Round21 raceChallenger=1 raceChooserChecks=31067 raceOldAgreement=1001 raceGapRejected=13997 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- runnerprobe_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.167585 instructions: 1400000 cycles: 8353960
+LLC TOTAL     ACCESS:      43884  HIT:       9256  MISS:      34628
+LLC LOAD      ACCESS:      30572  HIT:        467  MISS:      30105
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       8789  MISS:       4523
+Round24 demandFills=34665 serviceCycles=5615259 isolatedCycles=2684929 overlapFills=17562
+Round19 raceMode=2 raceMargin=3072 raceOffers=17195 raceChanges=1088 raceProbes=1088 raceOpened=5980 raceSkipped=11215 raceVictim=28 raceRetained=26 raceCensor=4824 raceExpire=633 raceWrites=0 raceLive=469 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=486 raceCarryTickets=486 raceCarryLabels=3 raceCarryVictimHits=2 raceCarryWrites=0
+Round21 raceChallenger=1 raceChooserChecks=30996 raceOldAgreement=1019 raceGapRejected=13801 raceColdMissing=0
+Round24 timedLabels=0 timedService=0 timedIsolated=0 blockCostExtra=0
+Round23 blockMissUpdates=0 blockVoteWeight=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=32
+
+--- runnerservice_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 0.167649 instructions: 1400000 cycles: 8350774
+LLC TOTAL     ACCESS:      43884  HIT:      11112  MISS:      32772
+LLC LOAD      ACCESS:      30572  HIT:        477  MISS:      30095
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      10635  MISS:       2677
+Round24 demandFills=34655 serviceCycles=5611515 isolatedCycles=2678672 overlapFills=17592
+Round19 raceMode=9 raceMargin=3072 raceOffers=16815 raceChanges=5707 raceProbes=994 raceOpened=5490 raceSkipped=11325 raceVictim=39 raceRetained=32 raceCensor=4483 raceExpire=489 raceWrites=71 raceLive=447 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=303 raceCarryTickets=303 raceCarryLabels=2 raceCarryVictimHits=0 raceCarryWrites=2
+Round21 raceChallenger=1 raceChooserChecks=29140 raceOldAgreement=999 raceGapRejected=12325 raceColdMissing=0
+Round24 timedLabels=39 timedService=7514 timedIsolated=2359 blockCostExtra=78
+Round23 blockMissUpdates=39 blockVoteWeight=149
+Round22 blockUpdates=71 blockResolved=8 blockPermitted=4 blockChanged=4 blockBytes=32
+
+--- runnerservice_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 1 sec) 
+CPU 0 cumulative IPC: 0.16756 instructions: 1400000 cycles: 8355241
+LLC TOTAL     ACCESS:      43884  HIT:      11691  MISS:      32193
+LLC LOAD      ACCESS:      30572  HIT:        496  MISS:      30076
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:      11195  MISS:       2117
+Round24 demandFills=34636 serviceCycles=5610418 isolatedCycles=2682053 overlapFills=17543
+Round19 raceMode=9 raceMargin=3072 raceOffers=18169 raceChanges=5981 raceProbes=1142 raceOpened=5694 raceSkipped=12475 raceVictim=45 raceRetained=28 raceCensor=4669 raceExpire=500 raceWrites=73 raceLive=452 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=280 raceCarryTickets=280 raceCarryLabels=6 raceCarryVictimHits=2 raceCarryWrites=6
+Round21 raceChallenger=1 raceChooserChecks=28561 raceOldAgreement=987 raceGapRejected=10392 raceColdMissing=0
+Round24 timedLabels=43 timedService=8109 timedIsolated=3967 blockCostExtra=84
+Round23 blockMissUpdates=43 blockVoteWeight=157
+Round22 blockUpdates=73 blockResolved=7 blockPermitted=2 blockChanged=4 blockBytes=32
+
+--- shippp_canneal_240011 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 0.167233 instructions: 1400000 cycles: 8371536
+LLC TOTAL     ACCESS:      43884  HIT:       5390  MISS:      38494
+LLC LOAD      ACCESS:      30572  HIT:        893  MISS:      29679
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       4497  MISS:       8815
+
+--- shippp_canneal_240012 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 99557 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 0.167233 instructions: 1400000 cycles: 8371536
+LLC TOTAL     ACCESS:      43884  HIT:       5390  MISS:      38494
+LLC LOAD      ACCESS:      30572  HIT:        893  MISS:      29679
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:      13312  HIT:       4497  MISS:       8815

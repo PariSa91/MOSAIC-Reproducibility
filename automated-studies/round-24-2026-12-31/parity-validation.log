@@ -1,0 +1,6 @@
+mcf LRU timedLRU exact 600000 1826139
+mcf old23 R23 exact 600000 1734599
+mcf measured service/isolated cycles 2449415 466438 demand fills 17983
+canneal LRU timedLRU exact 600000 3537955
+canneal old23 R23 exact 600000 3500312
+canneal measured service/isolated cycles 2295717 1120299 demand fills 15316

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "wrf",
+    "source": {
+      "id": "36f5c25a-bbe4-41f6-b060-dcc6bd9b4623",
+      "key": "481.wrf-1254B.champsimtrace.xz",
+      "size": 166527708,
+      "checksum": "md5:858cc037f6c367c4b10367a20b638d0b",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/481.wrf-1254B.champsimtrace.xz/content"
+      }
+    },
+    "status": "verified",
+    "retrieval": "zenodo",
+    "source_sha256": "34c7c9c6c45086f0422bcee76ffcf492f76cf575d1ffcb888141a91756cea91a",
+    "windows": {
+      "screen": {
+        "start_record": 105000000,
+        "stop_record": 106500000,
+        "record_bytes": 64,
+        "filename": "wrf-screen.champsimtrace.xz",
+        "raw_sha256": "6ebc0eb320644935dfb5f5201036f4750cc0cbd75420fcbe668767c6497766ce",
+        "sha256": "ba0577555e00598d8ce76068834230179da7daa75047b5a32ea12cb85a11bade"
+      },
+      "fresh": {
+        "start_record": 113000000,
+        "stop_record": 116000000,
+        "record_bytes": 64,
+        "filename": "wrf-fresh.champsimtrace.xz",
+        "raw_sha256": "37183f78584b501a5f4ac45a07ffc993e9fd47b3ba89a1bd207ddd688b481b4c",
+        "sha256": "68856af95756c40002689bd1df69237908c777c30a187afba6dde80dd5de6afa"
+      }
+    }
+  },
+  {
+    "name": "streamcluster",
+    "source": {
+      "id": "07e7d2e2-a301-41b5-bedf-e4d22997e0c6",
+      "key": "parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz",
+      "size": 92491164,
+      "checksum": "md5:4845c131eebe9832fbcb74b4d18dd2ff",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "status": "verified",
+    "retrieval": "verified-copy",
+    "source_sha256": "6f85cb7590bf3c8c2a803da29560078a44ebdf826a3c4a17b7bd7baf58512595",
+    "windows": {
+      "screen": {
+        "start_record": 127000000,
+        "stop_record": 128500000,
+        "record_bytes": 64,
+        "filename": "streamcluster-screen.champsimtrace.xz",
+        "raw_sha256": "37851e65de8a369b6032684494e76cd0c17fc061e30b8a68361d16491ebee0bd",
+        "sha256": "8d08a3c81425ad5db1d108e584dbe02cab3de2db872d1788c95ff7a2b3e6f553"
+      },
+      "fresh": {
+        "start_record": 130000000,
+        "stop_record": 133000000,
+        "record_bytes": 64,
+        "filename": "streamcluster-fresh.champsimtrace.xz",
+        "raw_sha256": "a3b4c706cf3ecd7a2ca9a3c176cd93664595d37f9a19019148d177dc39f320b6",
+        "sha256": "853a50c481f769070efbc64b137fe31e3931e6f4cea6a8b048422e2ed4f85722"
+      }
+    }
+  }
+]

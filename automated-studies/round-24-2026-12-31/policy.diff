@@ -1,0 +1,84 @@
+--- round23/policy.cc
++++ round24/policy.cc
+@@ -103,12 +103,24 @@
+  };
+  CreditBlock creditBlocks[8]{};
+  U blockUpdates=0, blockResolved=0, blockPermitted=0, blockChanged=0;
+- U blockMissUpdates=0,blockVoteWeight=0;
++ U blockMissUpdates=0,blockVoteWeight=0,blockCostExtra=0;
++ U timedLabels=0,timedService=0,timedIsolated=0;
++ U fillService=0,fillIsolated=0;
++ bool fillTimed=false;
+  void voteBlock(unsigned context,int direction,bool miss=false){
+   assert(direction==1||direction==-1);
+   auto& block=creditBlocks[context];
+   ++blockUpdates;
+-  const unsigned weight=raceMode==8 && miss?3:1;
++  unsigned weight=raceMode==8 && miss?3:1;
++  if(miss&&fillTimed){
++   assert(fillIsolated<=fillService);
++   ++timedLabels;
++   timedService+=fillService;
++   timedIsolated+=fillIsolated;
++   if(raceMode==9)weight+=(fillService>=64)+(fillService>=128);
++   if(raceMode==10)weight+=(fillIsolated>=32)+(fillIsolated>=64);
++  }
++  blockCostExtra+=weight-1;
+   blockVoteWeight+=weight;
+   blockMissUpdates+=miss;
+   block.challenger+=direction==1?weight:0;
+@@ -153,7 +165,7 @@
+   if(type<2 && hit && way==t.way && tag==t.retained){++raceRetained;result=-1;}
+   if(result){
+    raceCarryLabels+=t.writebackSeen;
+-   if(raceMode==7||raceMode==8){
++   if(raceMode>=7){
+     voteBlock(t.context,t.action?-result:result,!hit);
+     ++raceWrites;
+     raceCarryWrites+=t.writebackSeen;
+@@ -338,7 +350,7 @@
+   assert(!raceCarry||raceMode!=0);
+   if(const char* x=getenv("RACE_CHALLENGER"))raceChallenger=strtoul(x,nullptr,10);
+   assert(raceChallenger<=2);
+-  assert(raceMode<=8);
++  assert(raceMode<=10);
+   assert(raceMargin==0||raceMargin==768||raceMargin==3072||raceMargin==6144);
+   assert(bool(raceMode)==bool(raceMargin));
+   if(const char* x=getenv("EVIDENCE_MODE"))evidenceMode=atoi(x);
+@@ -510,11 +522,11 @@
+    if(rival!=b && gap<=int(raceMargin)){
+     assert(!pairAdmission && !finalMargin && !trialMode);
+     raceContext=((dirty>>b)&1)|(((dirty>>rival)&1)<<1)|(occupancy>=12?4:0);
+-    const bool probe=((raceMode>=2 && raceMode<=5)||raceMode==7||raceMode==8) &&
++    const bool probe=((raceMode>=2 && raceMode<=5)||raceMode>=7) &&
+        mix64(lifeSeed^((U(i)+1)*0x9e3779b97f4a7c15ULL)^s.fills)%ProbeModulus==0;
+     raceProbes+=probe;
+     raceAction=raceMode==6 || probe || (raceMode>=3 && raceMode<=5 &&
+-             raceCredit[raceMode==3?0:raceContext]>=2) || ((raceMode==7||raceMode==8) && creditBlocks[raceContext].permit);
++             raceCredit[raceMode==3?0:raceContext]>=2) || (raceMode>=7 && creditBlocks[raceContext].permit);
+     raceRival=raceAction?b:rival;
+     if(raceAction)b=rival;
+     pending.chosen=b;
+@@ -632,6 +644,9 @@
+ extern "C" int typed_pick(unsigned i,U address,unsigned type,unsigned mask,unsigned q){
+  (void)address;p.incoming=type;p.dirty=mask;p.occupancy=q;return p.pick(i);
+ }
++extern "C" void typed_timing(U service,U isolated,bool valid){
++ p.fillService=service;p.fillIsolated=isolated;p.fillTimed=valid;
++}
+ extern "C" void typed_touch(unsigned i,int w,U addr,U ip,bool hit,unsigned type){
+  p.incoming=type;
+  bool full=!hit&&p.sets[i].line[w].last;
+@@ -765,8 +780,10 @@
+  assert(p.raceChooserChecks>=p.raceOffers+p.raceGapRejected);
+  fprintf(stderr,"Round21 raceChallenger=%u raceChooserChecks=%llu raceOldAgreement=%llu raceGapRejected=%llu raceColdMissing=%llu\n",p.raceChallenger,p.raceChooserChecks,p.raceOldAgreement,p.raceGapRejected,p.raceColdMissing);
+  assert(p.blockPermitted<=p.blockResolved && p.blockChanged<=p.blockResolved);
+- if(p.raceMode==7||p.raceMode==8)assert(p.blockUpdates==p.raceWrites);
+- assert(p.blockVoteWeight==p.blockUpdates+(p.raceMode==8?2*p.blockMissUpdates:0));
++ if(p.raceMode>=7)assert(p.blockUpdates==p.raceWrites);
++ assert(p.timedLabels<=p.blockMissUpdates && p.timedIsolated<=p.timedService);
++ fprintf(stderr,"Round24 timedLabels=%llu timedService=%llu timedIsolated=%llu blockCostExtra=%llu\n",p.timedLabels,p.timedService,p.timedIsolated,p.blockCostExtra);
++ assert(p.blockVoteWeight==p.blockUpdates+p.blockCostExtra);
+  fprintf(stderr,"Round23 blockMissUpdates=%llu blockVoteWeight=%llu\n",p.blockMissUpdates,p.blockVoteWeight);
+  fprintf(stderr,"Round22 blockUpdates=%llu blockResolved=%llu blockPermitted=%llu blockChanged=%llu blockBytes=%zu\n",p.blockUpdates,p.blockResolved,p.blockPermitted,p.blockChanged,sizeof(p.creditBlocks));
+  U lateLive=0;for(auto& t:p.late)lateLive+=t.left>0;

@@ -1,0 +1,5 @@
+Compiler g++ (Debian 14.2.0-19) 14.2.0
+Python Python 3.12.16
+Platform Linux x86_64
+Parallel workers 8
+No model inference.

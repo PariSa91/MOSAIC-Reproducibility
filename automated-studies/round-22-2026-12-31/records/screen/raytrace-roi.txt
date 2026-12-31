@@ -1,0 +1,13 @@
+
+--- runneraudit_raytrace_220031 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 93312 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 1.04681 instructions: 1000000 cycles: 955284
+LLC TOTAL     ACCESS:       5777  HIT:       1131  MISS:       4646
+LLC LOAD      ACCESS:       3265  HIT:        404  MISS:       2861
+LLC RFO       ACCESS:       1785  HIT:          0  MISS:       1785
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:        727  HIT:        727  MISS:          0
+Round19 raceMode=1 raceMargin=3072 raceOffers=4 raceChanges=0 raceProbes=0 raceOpened=4 raceSkipped=0 raceVictim=0 raceRetained=0 raceCensor=0 raceExpire=0 raceWrites=0 raceLive=4 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=0 raceCarryTickets=0 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=1 raceChooserChecks=4 raceOldAgreement=2 raceGapRejected=0 raceColdMissing=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=24

@@ -1,0 +1,12 @@
+--- first-attempt/search.py
++++ corrected/search.py
+@@ -21,7 +21,8 @@
+     if candidate=="native":
+         return ("native","none",False)
+     kind=next(k for k in ("runner","cold") if candidate.startswith(k))
+-    return (kind,candidate[len(kind):],mode=="block")
++    mode=candidate[len(kind):]
++    return (kind,mode,mode=="block")
+ 
+ def distance(a,b):
+     za,zb=attrs(a),attrs(b)

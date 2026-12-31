@@ -1,0 +1,3 @@
+workload,seed,counter_instructions,full_checks,labels,checks_per_million,labels_per_million,active
+streamcluster,220031,1200005,9247,15,7705.801225828225,12.499947916883679,True
+raytrace,220031,1200002,4,0,3.333327777787037,0.0,False

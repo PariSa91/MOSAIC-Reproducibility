@@ -1,0 +1,57 @@
+{
+  "simulator": "ChampSim",
+  "revision": "c411b88755a341f4795993c194b76071e4fbdc55",
+  "llc": {
+    "capacity_kib": 512,
+    "ways": 16,
+    "sets": 512,
+    "line_bytes": 64
+  },
+  "cores": 1,
+  "prefetchers": "disabled",
+  "price": 40,
+  "pair_probe_modulus": 16,
+  "pair_horizon_fills": 4,
+  "search_seeds": [
+    2201,
+    2202,
+    2203
+  ],
+  "training_seeds": [
+    220011,
+    220012
+  ],
+  "fresh_execution_seeds": [
+    220021,
+    220022,
+    220023
+  ],
+  "training": {
+    "warmup": 200000,
+    "roi": 1400000
+  },
+  "fresh": {
+    "warmup": 400000,
+    "roi": 2400000
+  },
+  "model_invocations": 0,
+  "race_margins": [
+    3072
+  ],
+  "race_horizon_fills": [
+    16
+  ],
+  "race_probe_modulo": 16,
+  "block_credit": {
+    "labels": 8,
+    "accept": 6
+  },
+  "screen": {
+    "seed": 220031,
+    "warmup": 200000,
+    "roi": 1000000,
+    "minimum_full_checks_per_million": 1000,
+    "minimum_demand_labels_per_million": 12,
+    "counter_period_includes_warmup": true
+  }
+}

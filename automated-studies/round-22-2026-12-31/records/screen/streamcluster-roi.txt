@@ -1,0 +1,13 @@
+
+--- runneraudit_streamcluster_220031 ---
+Warmup complete CPU 0 instructions: 200002 cycles: 94503 (Simulation time: 0 hr 0 min 0 sec) 
+CPU 0 cumulative IPC: 0.538754 instructions: 1000003 cycles: 1856141
+LLC TOTAL     ACCESS:      14798  HIT:        298  MISS:      14500
+LLC LOAD      ACCESS:      14523  HIT:         48  MISS:      14475
+LLC RFO       ACCESS:          0  HIT:          0  MISS:          0
+LLC PREFETCH  ACCESS:          0  HIT:          0  MISS:          0
+LLC WRITEBACK ACCESS:        275  HIT:        250  MISS:         25
+Round19 raceMode=1 raceMargin=3072 raceOffers=9131 raceChanges=0 raceProbes=0 raceOpened=7311 raceSkipped=1820 raceVictim=10 raceRetained=5 raceCensor=6766 raceExpire=19 raceWrites=0 raceLive=511 raceBytes=12296
+Round20 raceCarry=1 raceDeadline=16 raceCarryEvents=1 raceCarryTickets=1 raceCarryLabels=0 raceCarryVictimHits=0 raceCarryWrites=0
+Round21 raceChallenger=1 raceChooserChecks=9247 raceOldAgreement=5143 raceGapRejected=116 raceColdMissing=0
+Round22 blockUpdates=0 blockResolved=0 blockPermitted=0 blockChanged=0 blockBytes=24

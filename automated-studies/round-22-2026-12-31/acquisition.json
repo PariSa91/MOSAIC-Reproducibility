@@ -1,0 +1,80 @@
+[
+  {
+    "name": "streamcluster",
+    "source": {
+      "id": "07e7d2e2-a301-41b5-bedf-e4d22997e0c6",
+      "key": "parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz",
+      "size": 92491164,
+      "checksum": "md5:4845c131eebe9832fbcb74b4d18dd2ff",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "status": "verified",
+    "source_sha256": "6f85cb7590bf3c8c2a803da29560078a44ebdf826a3c4a17b7bd7baf58512595",
+    "windows": {
+      "screen": {
+        "start_record": 104000000,
+        "stop_record": 105500000,
+        "record_bytes": 64,
+        "filename": "streamcluster-screen.champsimtrace.xz",
+        "raw_sha256": "4137db789f10643a4ea5ff675fa1e61fd6194a42366b7c3503c29596ed84a6c9",
+        "sha256": "aa93674f56fda3cd180430ca0ae4d80f123bd0486649ad708318a9e4a1a02765"
+      },
+      "fresh": {
+        "start_record": 108000000,
+        "stop_record": 111000000,
+        "record_bytes": 64,
+        "filename": "streamcluster-fresh.champsimtrace.xz",
+        "raw_sha256": "a0c615b0c2ecdb1b98e9c219452fe7dfa4dff2abf85aa67dc7c6df3a7006e9f6",
+        "sha256": "0a95b563f2628c00d011ab3600784f52fccd5c5f5b2283b1d7fa24d3a7a4614b"
+      }
+    }
+  },
+  {
+    "name": "raytrace",
+    "source": {
+      "id": "f7c0ed80-4fb4-4a09-85dc-7444a3e79e08",
+      "key": "parsec_2.1.raytrace.simlarge.prebuilt.drop_23500M.length_250M.champsimtrace.xz",
+      "size": 63629504,
+      "checksum": "md5:fed0f4d013f23a3cbdc1f753e9cdc898",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.raytrace.simlarge.prebuilt.drop_23500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "status": "verified",
+    "source_sha256": "0c4a67b30acbfc63501597bd64523e7147d309daa570e2c71f6a9926db162e68",
+    "windows": {
+      "screen": {
+        "start_record": 104000000,
+        "stop_record": 105500000,
+        "record_bytes": 64,
+        "filename": "raytrace-screen.champsimtrace.xz",
+        "raw_sha256": "186ec39ff4948de91c6db7c42db701928245ff5b76bb831c70a0a08333681acf",
+        "sha256": "8f5c745667133377d8e11e3d4db07c433df34ce0a82a91275b19713599223ee1"
+      },
+      "fresh": {
+        "start_record": 108000000,
+        "stop_record": 111000000,
+        "record_bytes": 64,
+        "filename": "raytrace-fresh.champsimtrace.xz",
+        "raw_sha256": "3946698ab0e59819db37671f2cddaa85faaef1424acdad060523075b7dc63851",
+        "sha256": "53d9581568f60b511816f604a7c06532524220ebfc5f07c91af355cbae73a34c"
+      }
+    }
+  },
+  {
+    "name": "wrf",
+    "source": {
+      "id": "36f5c25a-bbe4-41f6-b060-dcc6bd9b4623",
+      "key": "481.wrf-1254B.champsimtrace.xz",
+      "size": 166527708,
+      "checksum": "md5:858cc037f6c367c4b10367a20b638d0b",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/481.wrf-1254B.champsimtrace.xz/content"
+      }
+    },
+    "status": "failed",
+    "error": "HTTP 429 from trace source. No verified input."
+  }
+]

@@ -1,0 +1,20 @@
+--- first-report/report.py
++++ corrected/report.py
+@@ -88,13 +88,16 @@
+                             ipc_vs_signed_pct=over(strict),ipc_vs_probe_pct=over(probe),
+                             ipc_vs_regret_pct=over(regret),ipc_vs_previous_pct=over("R21"))
+                 for k in ("Offers","Changes","Probes","Opened","Skipped","Victim","Retained","Censor","Expire","Writes","Live","CarryEvents","CarryTickets","CarryLabels","CarryVictimHits","CarryWrites","ChooserChecks","OldAgreement","GapRejected","ColdMissing","BlockUpdates","BlockResolved","BlockPermitted","BlockChanged"):
+-                    record[k.lower()]=sum(int(row.get(f"counter_race{k}") or 0) for row in x)
++                    key=f"counter_{k[0].lower()+k[1:]}" if k.startswith("Block") else f"counter_race{k}"
++                    record[k.lower()]=sum(int(row.get(key) or 0) for row in x)
+                 assert record["offers"]==record["opened"]+record["skipped"]
+                 assert record["opened"]==sum(record[n] for n in ("victim","retained","censor","expire","live"))
+                 assert record["carryvictimhits"]<=record["carrylabels"]<=record["carrytickets"]<=record["carryevents"]
+                 assert record["carrywrites"]<=record["carrylabels"]
+                 assert record["blockpermitted"]<=record["blockresolved"]<=record["blockupdates"]//8
+                 assert record["blockchanged"]<=record["blockresolved"]
++                if p.endswith("block"):
++                    assert record["blockupdates"]==record["writes"]
+                 metrics.append(record)
+     tabulate("ablation",metrics)
+ 

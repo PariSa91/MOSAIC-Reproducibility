@@ -1,0 +1,2018 @@
+[
+  {
+    "seed": 2801,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "pressure_no_life",
+      "pressure",
+      "pressure_cold",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.7
+    ],
+    "chosen": "runner_observer"
+  },
+  {
+    "seed": 2801,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "runner_pool_passive",
+      "pressure_no_life",
+      "cold_passive"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.3,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2801,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "cold_passive",
+      "runner_passive",
+      "coldprobe",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.0150303465838142,
+      1.0150274288407846,
+      1.0148778406715715,
+      1.0150235816674464
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "cold_passive"
+  },
+  {
+    "seed": 2801,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "no_queue",
+      "neither",
+      "pressure_no_life",
+      "pressure"
+    ],
+    "predictions": [
+      1.0150097580042259,
+      1.0149606645268396,
+      1.0149606645268396,
+      1.0150097580042259
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.2,
+      0.1
+    ],
+    "chosen": "neither"
+  },
+  {
+    "seed": 2801,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "pressure_cold",
+      "cold_filter",
+      "coldprobe",
+      "pressure_no_life"
+    ],
+    "predictions": [
+      1.0143815070854205,
+      1.0143815070854205,
+      1.0144473559130303,
+      1.013150144629583
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2801,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "pressure_cold",
+      "no_life",
+      "cold_filter",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.0143902804117728,
+      1.0137130856212373,
+      1.0143902804117728,
+      1.0143076417357213
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "runner_pool_passive"
+  },
+  {
+    "seed": 2801,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "cold_filter",
+      "runner_passive",
+      "pressure_cold",
+      "no_life"
+    ],
+    "predictions": [
+      1.0143846726870787,
+      1.0143000011059982,
+      1.0143846726870787,
+      1.0137132516428558
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "cold_filter"
+  },
+  {
+    "seed": 2801,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "pressure_no_life",
+      "pressure",
+      "pressure_cold",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.7
+    ],
+    "chosen": "pressure_no_life"
+  },
+  {
+    "seed": 2801,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "runner_pool_passive",
+      "cold_passive",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.0148402937480876,
+      1.0147169195229055,
+      1.014758044264633,
+      1.0148402937480876
+    ],
+    "distances": [
+      0.5,
+      0.8,
+      0.7,
+      0.5
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2801,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "cold_passive",
+      "runner_passive",
+      "coldprobe",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.014801861442814,
+      1.0147961670161847,
+      1.0148568462478758,
+      1.0147627915080937
+    ],
+    "distances": [
+      0.4,
+      0.3,
+      0.1,
+      0.4
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2801,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "no_queue",
+      "neither",
+      "runner_observer",
+      "cold_passive"
+    ],
+    "predictions": [
+      1.0148500127692883,
+      1.0144797611139236,
+      1.0148036127613438,
+      1.0146955913308822
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.3,
+      0.3
+    ],
+    "chosen": "no_queue"
+  },
+  {
+    "seed": 2801,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "cold_passive",
+      "pressure_cold",
+      "cold_filter",
+      "pressure"
+    ],
+    "predictions": [
+      1.0145203042027604,
+      1.0138377782290215,
+      1.0138377782290215,
+      1.0139460191035088
+    ],
+    "distances": [
+      0.3,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "cold_passive"
+  },
+  {
+    "seed": 2801,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "pressure_cold",
+      "no_life",
+      "cold_filter",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.013837711363504,
+      1.0151194215280557,
+      1.013837711363504,
+      1.0140658005140215
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2801,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "cold_filter",
+      "runner_passive",
+      "pressure_cold",
+      "neither"
+    ],
+    "predictions": [
+      1.0139361486377676,
+      1.0140962147648442,
+      1.0139361486377676,
+      1.01261822178008
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runner_passive"
+  },
+  {
+    "seed": 2801,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "pressure_no_life",
+      "pressure",
+      "pressure_cold",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.7
+    ],
+    "chosen": "pressure_no_life"
+  },
+  {
+    "seed": 2801,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "runner_pool_passive",
+      "cold_passive",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.0147788443507664,
+      1.0147408620095275,
+      1.0147506754969169,
+      1.0147788443507664
+    ],
+    "distances": [
+      0.5,
+      0.8,
+      0.7,
+      0.5
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2801,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "cold_passive",
+      "runner_passive",
+      "coldprobe",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.014812038659058,
+      1.0148225052088398,
+      1.0148408101991877,
+      1.0148139764142095
+    ],
+    "distances": [
+      0.4,
+      0.3,
+      0.1,
+      0.4
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2801,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "no_queue",
+      "neither",
+      "runner_observer",
+      "cold_passive"
+    ],
+    "predictions": [
+      1.0148425337625755,
+      1.014478444195514,
+      1.0147779158422503,
+      1.0147436740085742
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.3,
+      0.3
+    ],
+    "chosen": "no_queue"
+  },
+  {
+    "seed": 2801,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "cold_passive",
+      "pressure_cold",
+      "cold_filter",
+      "pressure"
+    ],
+    "predictions": [
+      1.0145574785660871,
+      1.0138549952620715,
+      1.0138549952620715,
+      1.013935134555979
+    ],
+    "distances": [
+      0.3,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "cold_passive"
+  },
+  {
+    "seed": 2801,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "pressure_cold",
+      "no_life",
+      "cold_filter",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.013855378035093,
+      1.0143261496893146,
+      1.013855378035093,
+      1.014163950520502
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2801,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "cold_filter",
+      "runner_passive",
+      "pressure_cold",
+      "neither"
+    ],
+    "predictions": [
+      1.0139550613122315,
+      1.0140956712625693,
+      1.0139550613122315,
+      1.0139248259132567
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runner_passive"
+  },
+  {
+    "seed": 2801,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "pressure_no_life",
+      "pressure",
+      "pressure_cold",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.7
+    ],
+    "chosen": "pressure_no_life"
+  },
+  {
+    "seed": 2801,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "runner_pool_passive",
+      "cold_passive",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.0148402937480876,
+      1.0147169195229055,
+      1.014758044264633,
+      1.0148402937480876
+    ],
+    "distances": [
+      0.5,
+      0.8,
+      0.7,
+      0.5
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2801,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "cold_passive",
+      "runner_passive",
+      "coldprobe",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.014801861442814,
+      1.0147961670161847,
+      1.0148568462478758,
+      1.0147627915080937
+    ],
+    "distances": [
+      0.4,
+      0.3,
+      0.1,
+      0.4
+    ],
+    "chosen": "cold_passive"
+  },
+  {
+    "seed": 2801,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "no_queue",
+      "neither",
+      "runner_observer",
+      "pressure"
+    ],
+    "predictions": [
+      1.0148321333529717,
+      1.0144583532861169,
+      1.0142699415546879,
+      1.0146567411131822
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.1
+    ],
+    "chosen": "no_queue"
+  },
+  {
+    "seed": 2801,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "pressure_cold",
+      "cold_filter",
+      "coldprobe",
+      "pressure"
+    ],
+    "predictions": [
+      1.013829061768136,
+      1.013829061768136,
+      1.014647855924174,
+      1.0139498883116393
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2801,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "no_life",
+      "coldprobe",
+      "cold_filter",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.0150425260962814,
+      1.0146466050844556,
+      1.0139805075096922,
+      1.014061922646336
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2801,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "cold_filter",
+      "coldprobe",
+      "runner_passive",
+      "neither"
+    ],
+    "predictions": [
+      1.0140425031641935,
+      1.014648421394408,
+      1.0141065804938363,
+      1.012598130675666
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "cold_filter"
+  },
+  {
+    "seed": 2802,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "pressure",
+      "cold_filter",
+      "runner_observer",
+      "neither"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.7,
+      0.2
+    ],
+    "chosen": "runner_observer"
+  },
+  {
+    "seed": 2802,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "coldprobe",
+      "neither",
+      "pressure_no_life",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.4,
+      0.2,
+      0.2,
+      0.1
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2802,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "neither",
+      "cold_passive",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0150338149910036,
+      1.014921183677531,
+      1.0150477144102936,
+      1.0150477144102936
+    ],
+    "distances": [
+      0.2,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "neither"
+  },
+  {
+    "seed": 2802,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "cold_filter",
+      "pressure_no_life",
+      "runnerprobe",
+      "runner_passive"
+    ],
+    "predictions": [
+      1.0143785643590186,
+      1.013149848332434,
+      1.0148160956526846,
+      1.014948226383004
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runner_passive"
+  },
+  {
+    "seed": 2802,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "pressure_no_life",
+      "runner_pool_passive",
+      "runnerprobe",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.0131358204097558,
+      1.013559155890616,
+      1.0146291673034167,
+      1.0143677956085122
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2802,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "no_queue",
+      "pressure_no_life",
+      "cold_filter",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.0137130372593748,
+      1.0131515343955886,
+      1.01438466124073,
+      1.01438466124073
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "cold_filter"
+  },
+  {
+    "seed": 2802,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "no_queue",
+      "pressure_cold",
+      "no_life",
+      "pressure_no_life"
+    ],
+    "predictions": [
+      1.0138869258538497,
+      1.0146315414801705,
+      1.013600769873898,
+      1.0132407464061022
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2802,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "pressure",
+      "cold_filter",
+      "runner_observer",
+      "neither"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.7,
+      0.2
+    ],
+    "chosen": "pressure"
+  },
+  {
+    "seed": 2802,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "coldprobe",
+      "neither",
+      "pressure_no_life",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.0149003041648297,
+      1.0147618244458645,
+      1.0145125609517274,
+      1.0147618244458645
+    ],
+    "distances": [
+      0.5,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2802,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "neither",
+      "cold_passive",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0147651271523102,
+      1.0147176812106877,
+      1.015013609292854,
+      1.0147632111899332
+    ],
+    "distances": [
+      0.2,
+      0.3,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2802,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "cold_filter",
+      "pressure_no_life",
+      "runnerprobe",
+      "runner_passive"
+    ],
+    "predictions": [
+      1.014762940761705,
+      1.0142143671864658,
+      1.014725465099118,
+      1.0147506705997487
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.4
+    ],
+    "chosen": "cold_filter"
+  },
+  {
+    "seed": 2802,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "pressure_no_life",
+      "runner_pool_passive",
+      "runnerprobe",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.014216251006827,
+      1.0147699571729751,
+      1.0147310826617069,
+      1.014834730491319
+    ],
+    "distances": [
+      0.1,
+      0.5,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2802,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "no_queue",
+      "pressure_no_life",
+      "neither",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.014716472625717,
+      1.0142139538297594,
+      1.0144261112892303,
+      1.014746254012298
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.4
+    ],
+    "chosen": "runner_observer"
+  },
+  {
+    "seed": 2802,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "no_queue",
+      "runner_passive",
+      "pressure_no_life",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.0147181497313427,
+      1.0150009421609716,
+      1.0142174430212145,
+      1.014948828475413
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "runner_passive"
+  },
+  {
+    "seed": 2802,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "pressure",
+      "cold_filter",
+      "runner_observer",
+      "neither"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.7,
+      0.2
+    ],
+    "chosen": "pressure"
+  },
+  {
+    "seed": 2802,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "coldprobe",
+      "neither",
+      "pressure_no_life",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.0148122501642187,
+      1.0147618244458645,
+      1.0146184572074066,
+      1.0147618244458645
+    ],
+    "distances": [
+      0.5,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2802,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "neither",
+      "cold_passive",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0147574205224514,
+      1.0147121017069354,
+      1.0148966362662615,
+      1.014759654212713
+    ],
+    "distances": [
+      0.2,
+      0.3,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2802,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "cold_filter",
+      "pressure_no_life",
+      "runnerprobe",
+      "runner_passive"
+    ],
+    "predictions": [
+      1.0147427975430638,
+      1.0146312014942813,
+      1.014691223637893,
+      1.0147140957330878
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.4
+    ],
+    "chosen": "cold_filter"
+  },
+  {
+    "seed": 2802,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "pressure_no_life",
+      "runner_pool_passive",
+      "runnerprobe",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.0146768649095346,
+      1.0147522226913988,
+      1.014703740170744,
+      1.0148126693147606
+    ],
+    "distances": [
+      0.1,
+      0.5,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2802,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "no_queue",
+      "pressure_no_life",
+      "neither",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.0147081025525881,
+      1.014639286987767,
+      1.014686285161606,
+      1.0147032834349459
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.4
+    ],
+    "chosen": "no_queue"
+  },
+  {
+    "seed": 2802,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "runner_observer",
+      "runner_passive",
+      "pressure_no_life",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.014470189487188,
+      1.014470189487188,
+      1.0144083360530958,
+      1.0144547449800554
+    ],
+    "distances": [
+      0.4,
+      0.4,
+      0.1,
+      0.5
+    ],
+    "chosen": "runner_observer"
+  },
+  {
+    "seed": 2802,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "pressure",
+      "cold_filter",
+      "runner_observer",
+      "neither"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.7,
+      0.2
+    ],
+    "chosen": "pressure"
+  },
+  {
+    "seed": 2802,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "coldprobe",
+      "neither",
+      "pressure_no_life",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.0149003041648297,
+      1.0147618244458645,
+      1.0145125609517274,
+      1.0147618244458645
+    ],
+    "distances": [
+      0.5,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2802,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "neither",
+      "cold_passive",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0147651271523102,
+      1.0147176812106877,
+      1.015013609292854,
+      1.0147632111899332
+    ],
+    "distances": [
+      0.2,
+      0.3,
+      0.1,
+      0.1
+    ],
+    "chosen": "neither"
+  },
+  {
+    "seed": 2802,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "cold_filter",
+      "pressure_no_life",
+      "runnerprobe",
+      "runner_passive"
+    ],
+    "predictions": [
+      1.0144019537349276,
+      1.013191198346884,
+      1.0146706774250493,
+      1.0144489315429914
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.4
+    ],
+    "chosen": "cold_filter"
+  },
+  {
+    "seed": 2802,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "pressure_no_life",
+      "runner_pool_passive",
+      "runnerprobe",
+      "pressure_cold"
+    ],
+    "predictions": [
+      1.0131199058362317,
+      1.014443683698273,
+      1.014692960912586,
+      1.01457713016979
+    ],
+    "distances": [
+      0.1,
+      0.5,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_no_life"
+  },
+  {
+    "seed": 2802,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "no_queue",
+      "pressure_cold",
+      "runner_observer",
+      "runner_passive"
+    ],
+    "predictions": [
+      1.013183834898867,
+      1.0144164362720987,
+      1.0145241294257892,
+      1.0145241294257892
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.4,
+      0.4
+    ],
+    "chosen": "no_queue"
+  },
+  {
+    "seed": 2802,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "pressure_cold",
+      "runner_observer",
+      "runner_passive",
+      "no_life"
+    ],
+    "predictions": [
+      1.0142144648607372,
+      1.0143603168749284,
+      1.0143603168749284,
+      1.0146486247094224
+    ],
+    "distances": [
+      0.1,
+      0.4,
+      0.4,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2803,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "runner_passive",
+      "cold_filter",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.7,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runner_passive"
+  },
+  {
+    "seed": 2803,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "cold_passive",
+      "neither",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.013680426868244,
+      1.014832875396238,
+      1.0149418907975345,
+      1.0149418907975345
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "neither"
+  },
+  {
+    "seed": 2803,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "coldprobe",
+      "no_life",
+      "pressure_cold",
+      "cold_passive"
+    ],
+    "predictions": [
+      1.0141016333403932,
+      1.0137008364962306,
+      1.0143169363495146,
+      1.0136035472429994
+    ],
+    "distances": [
+      0.4,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2803,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "no_queue",
+      "cold_filter",
+      "runnerprobe",
+      "pressure_no_life"
+    ],
+    "predictions": [
+      1.0137070812919502,
+      1.0143446890233807,
+      1.0144505606057956,
+      1.0131099589790142
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2803,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "pressure_cold",
+      "pressure_no_life",
+      "runner_observer",
+      "cold_filter"
+    ],
+    "predictions": [
+      1.0143706027538884,
+      1.013134162066647,
+      1.0137766420731575,
+      1.0143706027538884
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2803,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "pressure_no_life",
+      "no_life",
+      "runner_pool_passive",
+      "cold_filter"
+    ],
+    "predictions": [
+      1.0131372367679328,
+      1.0137196788406095,
+      1.0135571385536761,
+      1.0143668179340326
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "cold_filter"
+  },
+  {
+    "seed": 2803,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "pressure",
+      "no_life",
+      "runner_pool_passive",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.014549539621643,
+      1.0136411311082785,
+      1.0135846646873992,
+      1.0137971611087468
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure"
+  },
+  {
+    "seed": 2803,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "runner_passive",
+      "cold_filter",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.7,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runner_passive"
+  },
+  {
+    "seed": 2803,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "cold_passive",
+      "neither",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.013680426868244,
+      1.014832875396238,
+      1.0149418907975345,
+      1.0149418907975345
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2803,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "coldprobe",
+      "pressure_cold",
+      "cold_passive",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0142675805806738,
+      1.014972496326363,
+      1.0137075462802552,
+      1.014972496326363
+    ],
+    "distances": [
+      0.4,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2803,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "neither",
+      "no_queue",
+      "cold_filter",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.0143940610593578,
+      1.0146949781055516,
+      1.0146949781055516,
+      1.0141742630322308
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.3
+    ],
+    "chosen": "no_queue"
+  },
+  {
+    "seed": 2803,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "pressure_no_life",
+      "runner_observer",
+      "cold_filter",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.0137783589851852,
+      1.0136713007537255,
+      1.013956675489443,
+      1.0142387558877677
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.4
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2803,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "neither",
+      "runnerprobe",
+      "pressure_no_life",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.0125113162558737,
+      1.0144458089923531,
+      1.013783722028812,
+      1.0135738641143128
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2803,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "pressure",
+      "runner_pool_passive",
+      "runner_observer",
+      "cold_passive"
+    ],
+    "predictions": [
+      1.0139700417280506,
+      1.0135971242491557,
+      1.0138002123563166,
+      1.0135743093158105
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure"
+  },
+  {
+    "seed": 2803,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "runner_passive",
+      "cold_filter",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.7,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runner_passive"
+  },
+  {
+    "seed": 2803,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "cold_passive",
+      "neither",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0135690155240618,
+      1.014965614356366,
+      1.015019445378323,
+      1.015019445378323
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2803,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "coldprobe",
+      "pressure_cold",
+      "cold_passive",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0142480449780251,
+      1.0149229748058417,
+      1.0136003463238321,
+      1.0149229748058417
+    ],
+    "distances": [
+      0.4,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2803,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "neither",
+      "no_queue",
+      "cold_filter",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.0146560596731093,
+      1.0146838483759875,
+      1.0146838483759875,
+      1.0141160361987454
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.3
+    ],
+    "chosen": "no_queue"
+  },
+  {
+    "seed": 2803,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "pressure_no_life",
+      "runner_observer",
+      "cold_filter",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.0142713689082574,
+      1.0135881816029644,
+      1.014012367447636,
+      1.0139799424749465
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.4
+    ],
+    "chosen": "pressure_no_life"
+  },
+  {
+    "seed": 2803,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "neither",
+      "runnerprobe",
+      "coldprobe",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.0139453995177226,
+      1.0139283880061742,
+      1.0140073573351396,
+      1.0135849084249704
+    ],
+    "distances": [
+      0.1,
+      0.3,
+      0.4,
+      0.1
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2803,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "pressure",
+      "runnerprobe",
+      "runner_pool_passive",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.0140724596170314,
+      1.0144426925597914,
+      1.0136526305553513,
+      1.01369646106779
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2803,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "runner_passive",
+      "cold_filter",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588,
+      1.015066479827588
+    ],
+    "distances": [
+      0.7,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runner_passive"
+  },
+  {
+    "seed": 2803,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "cold_passive",
+      "neither",
+      "no_life",
+      "no_queue"
+    ],
+    "predictions": [
+      1.013680426868244,
+      1.014832875396238,
+      1.0149418907975345,
+      1.0149418907975345
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "cold_passive"
+  },
+  {
+    "seed": 2803,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "coldprobe",
+      "no_life",
+      "pressure_cold",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0142636133512546,
+      1.0149074410173602,
+      1.0149074410173602,
+      1.0149074410173602
+    ],
+    "distances": [
+      0.3,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2803,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "neither",
+      "no_queue",
+      "cold_filter",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.0148036804096174,
+      1.0149259204472538,
+      1.0149259204472538,
+      1.0143764127009265
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "neither"
+  },
+  {
+    "seed": 2803,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "pressure_cold",
+      "pressure_no_life",
+      "runner_observer",
+      "cold_filter"
+    ],
+    "predictions": [
+      1.0143441200297656,
+      1.0131098208256881,
+      1.0136821491377772,
+      1.0143441200297656
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure_cold"
+  },
+  {
+    "seed": 2803,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "runnerprobe",
+      "pressure_no_life",
+      "no_life",
+      "runner_pool_passive"
+    ],
+    "predictions": [
+      1.0143874606810048,
+      1.0131202843025868,
+      1.013709781064503,
+      1.0135226979714762
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2803,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "pressure",
+      "no_life",
+      "runner_pool_passive",
+      "runner_observer"
+    ],
+    "predictions": [
+      1.0143622106234467,
+      1.0137158814191805,
+      1.0135538172684704,
+      1.0137855942623633
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "pressure"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "external_inference_calls": 0,
+  "controller_model": "deterministic local ridge regression, nearest-neighbor, uniform; supplied mechanism tags",
+  "generation_model": "no external model endpoint; policy candidates composed in this assistant session",
+  "checkpoint": null,
+  "inference_settings": null,
+  "actual_prompt_files": [],
+  "actual_response_files": [],
+  "research_context": ["PLAN.md", "REVIEW.md", "catalog.json", "policy.diff", "mechanism-bank.json", "menus.json", "proposals.csv", "selected.csv"],
+  "note": "There was no experiment-specific inference request/response or external checkpoint. Disclose unavailable internal model identity/settings; never reconstruct them. No internal reasoning or private context included."
+}

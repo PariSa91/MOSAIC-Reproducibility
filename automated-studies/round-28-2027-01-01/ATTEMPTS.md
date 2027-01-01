@@ -1,0 +1,7 @@
+# Invocation notes
+- Materialized the prior private Round 27 archive from saved files; verified SHA-256 f9b667eb4fa2ec14a650487982b2a9083e5359ca3c55b9be00e7d1be40b25c50 and all nested file inventories via its exact prepare.sh. The restored archive includes the complete earlier chain and prior continuation kit. The prior archive is included unchanged here.
+- Attempt to access source archive (HEAD on Athena record) returned HTTP 429 despite curl process exit status zero. No attempt to bypass that response. The original full trace streams are unavailable in this workspace, so the four predeclared diagnostic windows are repeats of already used phases; do not report as fresh held-out traces. No synthetic or replay replacement.
+- Native executable reused byte-for-byte from Round 27; full policy shared library compiled locally. Matched prior/native/LRU/cold-probe parity on two traces.
+- The report aliases Round06 original `offers` and `accept` counters to priceOffers and priceAccept, respectively, solely in derived tables. No metric selection or simulation change.
+- Initial materialization, shell prepare, source access and input copy were completed before the structured auxiliary wrapper was introduced; their available logs and exact command descriptions are retained, unknown timestamps are null. Later auxiliary invocations have timestamped records. 
+- No external model called, no fabricated missing model records.

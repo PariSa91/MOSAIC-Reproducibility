@@ -1,0 +1,117 @@
+[
+  {
+    "name": "raytrace",
+    "source": {
+      "id": "f7c0ed80-4fb4-4a09-85dc-7444a3e79e08",
+      "key": "parsec_2.1.raytrace.simlarge.prebuilt.drop_23500M.length_250M.champsimtrace.xz",
+      "size": 63629504,
+      "checksum": "md5:fed0f4d013f23a3cbdc1f753e9cdc898",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.raytrace.simlarge.prebuilt.drop_23500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start": 144000000,
+    "source_sha256": "0c4a67b30acbfc63501597bd64523e7147d309daa570e2c71f6a9926db162e68",
+    "status": "verified",
+    "attempted_start": 144000000,
+    "windows": {
+      "fresh": {
+        "start_record": 144000000,
+        "stop_record": 147000000,
+        "record_bytes": 64,
+        "filename": "raytrace-fresh.champsimtrace.xz",
+        "raw_sha256": "97bef080b879db1e16bb85475e21c57493caf5d5f9ca623cc9b49e3fbacbe3e4",
+        "sha256": "158372bd6f2d5cd65fed8ae8ed7f16bdb7f741a710e23f821c7771e5c422153f"
+      }
+    },
+    "prior_acquisition_status": "verified",
+    "role": "reused development diagnostic only",
+    "source_checkpoint": "round27"
+  },
+  {
+    "name": "streamcluster",
+    "source": {
+      "id": "07e7d2e2-a301-41b5-bedf-e4d22997e0c6",
+      "key": "parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz",
+      "size": 92491164,
+      "checksum": "md5:4845c131eebe9832fbcb74b4d18dd2ff",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start": 203000000,
+    "source_sha256": "6f85cb7590bf3c8c2a803da29560078a44ebdf826a3c4a17b7bd7baf58512595",
+    "status": "verified",
+    "attempted_start": 203000000,
+    "windows": {
+      "fresh": {
+        "start_record": 203000000,
+        "stop_record": 206000000,
+        "record_bytes": 64,
+        "filename": "streamcluster-fresh.champsimtrace.xz",
+        "raw_sha256": "67aa20582170f84fc2387f7e5043709b52dcacfaf3911555bb88bf38de49ae68",
+        "sha256": "8f03a179f36e7e56b0b9ebb036a43dca160e386cabc6b5fdd433a52d42864ef5"
+      }
+    },
+    "prior_acquisition_status": "verified",
+    "role": "reused development diagnostic only",
+    "source_checkpoint": "round27"
+  },
+  {
+    "name": "wrf",
+    "source": {
+      "id": "36f5c25a-bbe4-41f6-b060-dcc6bd9b4623",
+      "key": "481.wrf-1254B.champsimtrace.xz",
+      "size": 166527708,
+      "checksum": "md5:858cc037f6c367c4b10367a20b638d0b",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/481.wrf-1254B.champsimtrace.xz/content"
+      }
+    },
+    "start": 194000000,
+    "source_sha256": "34c7c9c6c45086f0422bcee76ffcf492f76cf575d1ffcb888141a91756cea91a",
+    "status": "verified",
+    "attempted_start": 194000000,
+    "windows": {
+      "fresh": {
+        "start_record": 194000000,
+        "stop_record": 197000000,
+        "record_bytes": 64,
+        "filename": "wrf-fresh.champsimtrace.xz",
+        "raw_sha256": "22197cd1e8498489aa876695383a88b79de5a7a8dae487a9f60fe45a573288a3",
+        "sha256": "c45577d43d4b36d9ad817ffea6c7e8fb32bd2355cf56aa2cf11d10fce1c6d58b"
+      }
+    },
+    "prior_acquisition_status": "verified",
+    "role": "reused development diagnostic only",
+    "source_checkpoint": "round27"
+  },
+  {
+    "name": "bc",
+    "source": {
+      "id": "8b827c78-6ada-4523-bc50-ffe3f7024401",
+      "key": "ligra_BC.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz",
+      "size": 46208440,
+      "checksum": "md5:26c6d0dc39e379e765668f2cadde6d5b",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/ligra_BC.com-lj.ungraph.gcc_6.3.0_O3.drop_500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "status": "verified",
+    "attempted_start": 49000000,
+    "source_sha256": "e4e3c5e127ba9b33ae894388697dfc4b26bf8025fe0631d210fc55bd1316b2b5",
+    "windows": {
+      "fresh": {
+        "start_record": 49000000,
+        "stop_record": 52000000,
+        "record_bytes": 64,
+        "filename": "bc-fresh.champsimtrace.xz",
+        "raw_sha256": "82e009a9d63fb0a5b7fea941a65804c836481cb24bb5c0bfc2a0e7bb49a0820b",
+        "sha256": "e18307f38031ed77dfc0471fbc9912c38ca8adc68d1d9bc75f99b59e66acbe47"
+      }
+    },
+    "prior_acquisition_status": "verified",
+    "role": "reused development diagnostic only",
+    "source_checkpoint": "round26"
+  }
+]

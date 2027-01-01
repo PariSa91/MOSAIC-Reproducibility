@@ -1,0 +1,34 @@
+{
+  "DRAM-aware replacement": [
+    "clean-victim",
+    "dirty-cost",
+    "recency-frequency",
+    "row-buffer",
+    "write-queue"
+  ],
+  "ARC": [
+    "ghost",
+    "ghost-return",
+    "recency-frequency",
+    "target-size"
+  ],
+  "LeCaR": [
+    "ghost",
+    "ghost-return",
+    "recency-frequency",
+    "replacement-credit",
+    "signed-update"
+  ],
+  "SHiP": [
+    "insertion",
+    "resident-hit",
+    "saturating-counter",
+    "signature"
+  ],
+  "Hawkeye": [
+    "insertion",
+    "offline-opt-label",
+    "sampled-set",
+    "signature"
+  ]
+}

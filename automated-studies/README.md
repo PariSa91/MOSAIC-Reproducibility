@@ -34,6 +34,7 @@ This register complements [figure-specific records](../FIGURE-INDEX.md) and the 
 | round-25-2026-12-31 | [Study](round-25-2026-12-31/README.md) | [Records](round-25-2026-12-31/), [Full simulation logs](round-25-2026-12-31/full-logs/) | [Manifest](round-25-2026-12-31/SHA256SUMS) |
 | round-26-2027-01-01 | [Study](round-26-2027-01-01/README.md) | [Records](round-26-2027-01-01/), [Full simulation logs](round-26-2027-01-01/full-logs/) | [Manifest](round-26-2027-01-01/SHA256SUMS) |
 | round-27-2027-01-01 | [Study](round-27-2027-01-01/README.md) | [Records](round-27-2027-01-01/), [Full simulation logs](round-27-2027-01-01/full-logs/) | [Manifest](round-27-2027-01-01/SHA256SUMS) |
+| round-28-2027-01-01 | [Study](round-28-2027-01-01/README.md) | [Records](round-28-2027-01-01/), [Full simulation logs](round-28-2027-01-01/full-logs/) | [Manifest](round-28-2027-01-01/SHA256SUMS) |
 | v1-variant-finalists-2026-12-29 | [Study](v1-variant-finalists-2026-12-29/README.md) | [Records](v1-variant-finalists-2026-12-29/) | [Manifest](v1-variant-finalists-2026-12-29/SHA256SUMS) |
 | joint-prefetch-replacement-2026-12-29 | [Study](joint-prefetch-replacement-2026-12-29/README.md) | [Records](joint-prefetch-replacement-2026-12-29/) | [Manifest](joint-prefetch-replacement-2026-12-29/SHA256SUMS) |
 | five-level-llm-prefetch-2026-12-29 | [Study](five-level-llm-prefetch-2026-12-29/README.md) | [Records](five-level-llm-prefetch-2026-12-29/) | [Manifest](five-level-llm-prefetch-2026-12-29/SHA256SUMS) |

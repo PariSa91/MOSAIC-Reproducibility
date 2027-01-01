@@ -1,0 +1,44 @@
+[
+  {
+    "name": "raytrace",
+    "source": {
+      "id": "f7c0ed80-4fb4-4a09-85dc-7444a3e79e08",
+      "key": "parsec_2.1.raytrace.simlarge.prebuilt.drop_23500M.length_250M.champsimtrace.xz",
+      "size": 63629504,
+      "checksum": "md5:fed0f4d013f23a3cbdc1f753e9cdc898",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.raytrace.simlarge.prebuilt.drop_23500M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start": 144000000,
+    "local_dir": "/workspace/scratch/d9fd72b56018/round22/inputs"
+  },
+  {
+    "name": "streamcluster",
+    "source": {
+      "id": "07e7d2e2-a301-41b5-bedf-e4d22997e0c6",
+      "key": "parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz",
+      "size": 92491164,
+      "checksum": "md5:4845c131eebe9832fbcb74b4d18dd2ff",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/parsec_2.1.streamcluster.simlarge.prebuilt.drop_250M.length_250M.champsimtrace.xz/content"
+      }
+    },
+    "start": 203000000,
+    "local_dir": "/workspace/scratch/d9fd72b56018/round22/inputs"
+  },
+  {
+    "name": "wrf",
+    "source": {
+      "id": "36f5c25a-bbe4-41f6-b060-dcc6bd9b4623",
+      "key": "481.wrf-1254B.champsimtrace.xz",
+      "size": 166527708,
+      "checksum": "md5:858cc037f6c367c4b10367a20b638d0b",
+      "links": {
+        "self": "https://zenodo.org/api/records/17850673/files/481.wrf-1254B.champsimtrace.xz/content"
+      }
+    },
+    "start": 194000000,
+    "local_dir": "/tmp/mosaic-r24.eonVAr/round24/inputs"
+  }
+]

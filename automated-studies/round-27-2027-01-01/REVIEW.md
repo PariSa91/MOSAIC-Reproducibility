@@ -1,0 +1,9 @@
+# Mechanism assessment (fixed before evaluation outcomes)
+LeCaR learns eviction-expert weights from ghost histories and regret; ARC balances recency/frequency using ghost lists. These are close antecedents for retained and evicted address identities and delayed corrective feedback. SHiP predicts re-reference from signatures; Hawkeye learns a signature classifier from sampled OPT behavior. Our inherited rank and lifetime model is a signature/reuse approach, not new. Round 27 keeps relative next-demand order for two nominated lines even after the retained copy is evicted. This observer records ordinal demand order across displaced identities and can explicitly abstain, accept, or discount stale evidence. It remains an approximate pairwise rank label, not a validated counterfactual, since later replacement and request timing depend on the policy. The pooled signed-confidence variant reduces sparse context fragmentation, a conventional shrinkage approach. The combination is incremental and supplied before search, not an LLM-invented mechanism. Substantial novelty requires more than a storage change or a policy winning IPC; independently evaluate genuine contribution, ablations, and possible interference. No claim of universal originality.
+
+Closest references:
+- Vietri et al., Driving Cache Replacement with ML-based LeCaR, HotStorage 2018: https://www.usenix.org/system/files/conference/hotstorage18/hotstorage18-paper-vietri.pdf
+- Wu et al., SHiP, MICRO 2011: https://istc-cc.cmu.edu/publications/papers/2011/SHiP_abs.shtml
+- Hawkeye CRC-2 description: https://www.cs.utexas.edu/~lin/papers/crc17.pdf
+- Megiddo and Modha, ARC, FAST 2003; ghost histories and recency/frequency balancing.
+No independent reviewer model called. Structural mechanism tags in search.py are descriptors only, not semantic similarity, external-novelty scores or the original v1 numerical curve.

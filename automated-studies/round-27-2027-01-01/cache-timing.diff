@@ -1,0 +1,72 @@
+--- upstream/src/cache.cc
++++ instrumented/src/cache.cc
+@@ -2,6 +2,17 @@
+ #include "set.h"
+ 
+ uint64_t l2pf_access = 0;
++
++// Exactly one LLC and one simulated CPU in the pinned build.
++static uint64_t mos_open[LLC_MSHR_SIZE]{},mos_iso_at_open[LLC_MSHR_SIZE]{};
++static uint64_t mos_last_cycle=0,mos_iso=0;
++uint64_t mos_fill_service=0,mos_fill_isolated=0,mos_fill_valid=0;
++uint64_t mos_demand_fills=0,mos_service_total=0,mos_iso_total=0,mos_overlap_fills=0;
++static void mos_tick(uint64_t cycle,unsigned slots){
++    assert(cycle>=mos_last_cycle);
++    if(slots==1)mos_iso+=cycle-mos_last_cycle;
++    mos_last_cycle=cycle;
++}
+ 
+ void CACHE::handle_fill()
+ {
+@@ -51,6 +62,7 @@
+                     upper_level_dcache[fill_cpu]->return_data(&MSHR.entry[mshr_index]);
+             }
+ 
++            if(cache_type==IS_LLC)mos_tick(current_core_cycle[fill_cpu],MSHR.occupancy);
+             MSHR.remove_queue(&MSHR.entry[mshr_index]);
+             MSHR.num_returned--;
+ 
+@@ -113,7 +125,21 @@
+ 
+             // update replacement policy
+             if (cache_type == IS_LLC) {
++                if(MSHR.entry[mshr_index].type==LOAD||MSHR.entry[mshr_index].type==RFO){
++                    const auto now=current_core_cycle[fill_cpu];
++                    mos_tick(now,MSHR.occupancy);
++                    assert(mshr_index<LLC_MSHR_SIZE && now>=mos_open[mshr_index]);
++                    mos_fill_service=now-mos_open[mshr_index];
++                    mos_fill_isolated=mos_iso-mos_iso_at_open[mshr_index];
++                    assert(mos_fill_isolated<=mos_fill_service);
++                    mos_fill_valid=1;
++                    ++mos_demand_fills;
++                    mos_service_total+=mos_fill_service;
++                    mos_iso_total+=mos_fill_isolated;
++                    mos_overlap_fills+=mos_fill_service>mos_fill_isolated;
++                }
+                 llc_update_replacement_state(fill_cpu, set, way, MSHR.entry[mshr_index].full_addr, MSHR.entry[mshr_index].ip, block[set][way].full_addr, MSHR.entry[mshr_index].type, 0);
++                mos_fill_valid=0;
+ 
+             }
+             else
+@@ -161,6 +187,7 @@
+                     PROCESSED.add_queue(&MSHR.entry[mshr_index]);
+             }
+ 
++            if(cache_type==IS_LLC)mos_tick(current_core_cycle[fill_cpu],MSHR.occupancy);
+             MSHR.remove_queue(&MSHR.entry[mshr_index]);
+             MSHR.num_returned--;
+ 
+@@ -1338,6 +1365,13 @@
+     for (index=0; index<MSHR_SIZE; index++) {
+         if (MSHR.entry[index].address == 0) {
+             
++            if(cache_type==IS_LLC){
++                assert(index<LLC_MSHR_SIZE);
++                const auto now=current_core_cycle[packet->cpu];
++                mos_tick(now,MSHR.occupancy);
++                mos_open[index]=now;
++                mos_iso_at_open[index]=mos_iso;
++            }
+             MSHR.entry[index] = *packet;
+             MSHR.entry[index].returned = INFLIGHT;
+             MSHR.occupancy++;

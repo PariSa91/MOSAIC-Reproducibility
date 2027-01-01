@@ -1,0 +1,23 @@
+parity: planned=12 complete=12 failed=0
+training: planned=108 complete=108 failed=0
+fresh: planned=162 complete=162 failed=0
+Parity: exact instructions, cycles, LLC total/load/RFO counters for 6 old/new pairs.
+Aggregate:
+LRU 0.0 0.3222 0.2977 None
+shippp -0.3212 0.0 -0.0245 None
+hawkeye -0.2968 0.0245 0.0 None
+R26 3.5466 3.8803 3.8548 0
+R26best 3.0855 3.4177 3.3923 147
+native 3.5466 3.8803 3.8548 0
+runnerprobe 3.0516 3.3836 3.3583 0
+coldprobe 3.0857 3.4179 3.3926 0
+runnerblock 3.0515 3.3836 3.3583 152
+runnerhead 3.0522 3.3843 3.3589 150
+coldhead 3.0863 3.4185 3.3932 156
+runner_observe 3.0516 3.3836 3.3583 13
+runner_order 3.0516 3.3836 3.3583 236
+runner_orderhead 3.0516 3.3836 3.3583 236
+runner_orderhead_discount 3.0516 3.3836 3.3583 236
+cold_orderhead 3.0857 3.4179 3.3926 239
+runner_orderpool 3.0516 3.3836 3.3583 236
+runner_orderhead16 3.0511 3.3831 3.3578 192

@@ -1,0 +1,101 @@
+--- /mnt/data/mosaic-r26/round26/policy.cc	2027-01-01 01:54:21.431932353 -0500
++++ policy.cc	2027-01-01 07:53:30.118258250 -0500
+@@ -24,6 +24,7 @@
+  U victim=0, retained=0;
+  unsigned char way=0, action=0, context=0, left=0;
+  bool writebackSeen=false;
++ bool retainedGone=false;
+ };
+ static_assert(sizeof(ReuseRace)==24, "writeback marker must fit existing slot");
+ struct Policy{
+@@ -96,7 +97,22 @@
+  }
+  U raceCarryEvents=0,raceCarryTickets=0,raceCarryLabels=0,raceCarryVictimHits=0,raceCarryWrites=0;
+  ReuseRace races[512][2]{};
+- unsigned raceSlots=1;
++ unsigned raceSlots=1, raceFollow=0, racePool=0;
++ U raceDisplaced=0,raceStaleLabels=0,raceStaleWrites=0,raceStaleAbstain=0,racePoolUpdates=0,racePoolPermit=0;
++ signed char followScores[8]{},followGlobal=0;
++ unsigned char followSamples[8]{},followGlobalSamples=0;
++ bool followPermit(unsigned c) const{
++   if(followSamples[c]>=8)return followScores[c]>=6;
++   return followGlobalSamples>=16 && followGlobal>=10 && followScores[c]>=0;
++ }
++ void updateFollow(unsigned c,int direction){
++   followScores[c]=std::clamp(int(followScores[c])+direction,-15,15);
++   followGlobal=std::clamp(int(followGlobal)+direction,-15,15);
++   if(followSamples[c]<255)++followSamples[c];
++   if(followGlobalSamples<255)++followGlobalSamples;
++   ++racePoolUpdates;
++ }
++
+  U raceIdentityReject=0,raceCapacityReject=0,raceSecondOpen=0;
+  signed char raceCredit[8]{};
+  struct CreditBlock {
+@@ -179,6 +195,34 @@
+   for(unsigned slot=0;slot<raceSlots;slot++){
+   auto& t=races[set][slot];
+   if(!t.left)continue;
++  if(raceFollow){
++   bool demand=type<2;
++   int result=demand?(tag==t.victim?1:tag==t.retained?-1:0):0;
++   if(result){
++    raceVictim+=result>0;raceRetained+=result<0;
++    const bool stale=t.retainedGone;
++    raceStaleLabels+=stale;
++    // A later first demand is only a relative-order surrogate once the retained copy is gone.
++    if(stale && raceFollow==1){++raceStaleAbstain;}
++    else if(raceMode>=7){
++     // Discount mode assigns a stale label weight one even when a matching head-load timing is present.
++     bool wasTimed=fillTimed;
++     if(stale&&raceFollow==3)fillTimed=false;
++     const int direction=t.action?-result:result;
++     voteBlock(t.context,direction,!hit);
++     fillTimed=wasTimed;
++     if(racePool)updateFollow(t.context,direction);
++     ++raceWrites;raceStaleWrites+=stale;
++    }
++    t.left=0;continue;
++   }
++   if(full && way==t.way && !t.retainedGone){t.retainedGone=true;++raceDisplaced;}
++   if(!hit && tag==t.victim && type==3 && !t.writebackSeen){
++     t.writebackSeen=true;++raceCarryEvents;++raceCarryTickets;
++   }
++   if(full&&!--t.left)++raceExpire;
++   continue;
++  }
+   int result=0;
+   if(type<2 && (!hit || (raceCarry && t.writebackSeen)) && tag==t.victim){
+    ++raceVictim;result=1;
+@@ -372,6 +416,9 @@
+   assert(raceHorizon==16||raceHorizon==64);
+   if(const char* x=getenv("RACE_SLOTS"))raceSlots=strtoul(x,nullptr,10);
+   assert(raceSlots==1||raceSlots==2);
++  if(const char* x=getenv("RACE_FOLLOW"))raceFollow=strtoul(x,nullptr,10);
++  if(const char* x=getenv("RACE_POOL"))racePool=strtoul(x,nullptr,10);
++  assert(raceFollow<=3 && racePool<=1 && (!racePool||raceFollow>=2));
+   assert(!raceCarry||raceMode!=0);
+   if(const char* x=getenv("RACE_CHALLENGER"))raceChallenger=strtoul(x,nullptr,10);
+   assert(raceChallenger<=2);
+@@ -550,8 +597,10 @@
+     const bool probe=((raceMode>=2 && raceMode<=5)||raceMode>=7) &&
+        mix64(lifeSeed^((U(i)+1)*0x9e3779b97f4a7c15ULL)^s.fills)%ProbeModulus==0;
+     raceProbes+=probe;
++    const bool permitted=raceMode>=7 && (racePool?followPermit(raceContext):creditBlocks[raceContext].permit);
++    racePoolPermit+=racePool&&permitted;
+     raceAction=raceMode==6 || probe || (raceMode>=3 && raceMode<=5 &&
+-             raceCredit[raceMode==3?0:raceContext]>=2) || (raceMode>=7 && creditBlocks[raceContext].permit);
++             raceCredit[raceMode==3?0:raceContext]>=2) || permitted;
+     raceRival=raceAction?b:rival;
+     if(raceAction)b=rival;
+     pending.chosen=b;
+@@ -799,6 +848,9 @@
+  fprintf(stderr,"Round16 pairHorizon=%u lossIdentity=%llu lossRetained=%llu lossReinsert=%llu\n",p.pairHorizon,p.lossIdentity,p.lossRetained,p.lossReinsert);
+  U raceLive=0;for(auto& set:p.races)for(auto& t:set)raceLive+=t.left!=0;
+  assert(p.raceOffers==p.raceOpened+p.raceSkipped);
++ assert(p.raceStaleWrites+p.raceStaleAbstain<=p.raceStaleLabels);
++ if(p.racePool)assert(p.racePoolUpdates==p.raceWrites);
++ fprintf(stderr,"Round27 raceFollow=%u racePool=%u raceDisplaced=%llu raceStaleLabels=%llu raceStaleWrites=%llu raceStaleAbstain=%llu racePoolUpdates=%llu racePoolPermit=%llu followStateBytes=%zu\n",p.raceFollow,p.racePool,p.raceDisplaced,p.raceStaleLabels,p.raceStaleWrites,p.raceStaleAbstain,p.racePoolUpdates,p.racePoolPermit,sizeof(p.followScores)+sizeof(p.followSamples)+sizeof(p.followGlobal)+sizeof(p.followGlobalSamples));
+  assert(p.raceSkipped==p.raceIdentityReject+p.raceCapacityReject);
+  fprintf(stderr,"Round26 raceSlots=%u raceIdentityReject=%llu raceCapacityReject=%llu raceSecondOpen=%llu activeTicketBytes=%zu\n",p.raceSlots,p.raceIdentityReject,p.raceCapacityReject,p.raceSecondOpen,p.raceSlots*512*sizeof(ReuseRace));
+  assert(p.raceOpened==p.raceVictim+p.raceRetained+p.raceCensor+p.raceExpire+raceLive);

@@ -1,0 +1,16 @@
+{
+  "run_id": "r27-source-access",
+  "cmd": [
+    "curl",
+    "--head",
+    "--max-time",
+    "15",
+    "--fail",
+    "--location",
+    "https://zenodo.org/api/records/17850673/files/parsec_2.1.canneal.simlarge.prebuilt.drop_4750M.length_250M.champsimtrace.xz/content"
+  ],
+  "returncode": 22,
+  "started_utc": "2027-01-01T12:53:58.412336+00:00",
+  "finished_utc": "2027-01-01T12:54:02.331752+00:00",
+  "seconds": 3.9194539040036034
+}

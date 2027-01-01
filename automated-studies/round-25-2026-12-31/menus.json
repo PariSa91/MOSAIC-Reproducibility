@@ -1,0 +1,2018 @@
+[
+  {
+    "seed": 2501,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "runnercost",
+      "coldstricthead",
+      "runneraudit",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.75,
+      1.0,
+      0.5,
+      0.5
+    ],
+    "chosen": "coldstricthead"
+  },
+  {
+    "seed": 2501,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "coldhead",
+      "runnerisolated",
+      "runnercontext",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0139441778319707,
+      1.0140596921263874,
+      1.0142329635680123,
+      1.0139441778319707
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.5,
+      0.5
+    ],
+    "chosen": "runnerisolated"
+  },
+  {
+    "seed": 2501,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "runnercost",
+      "coldhead",
+      "runnerblock",
+      "coldblock"
+    ],
+    "predictions": [
+      1.0131383399871094,
+      1.0134038067460651,
+      1.0131383399871094,
+      1.0134038067460651
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.25,
+      0.5
+    ],
+    "chosen": "coldhead"
+  },
+  {
+    "seed": 2501,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "runneraudit",
+      "runnerservice",
+      "runnerhead",
+      "runnercost"
+    ],
+    "predictions": [
+      1.0136198198814723,
+      1.0131270966825265,
+      1.0131396143460427,
+      1.0131270966825265
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runneraudit"
+  },
+  {
+    "seed": 2501,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "coldcost",
+      "runnerhead",
+      "runnercontext",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0134596173877897,
+      1.0133056278946213,
+      1.0141910343021396,
+      1.013066648798857
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2501,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "runnerhead",
+      "runnercost",
+      "runnerblock",
+      "runnerservice"
+    ],
+    "predictions": [
+      1.0131315864200714,
+      1.0131197249414157,
+      1.0131197249414157,
+      1.0131197249414157
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerhead"
+  },
+  {
+    "seed": 2501,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "runnerprobe",
+      "runnerblock",
+      "coldblock",
+      "runnercost"
+    ],
+    "predictions": [
+      1.0135361546800712,
+      1.0129552644202728,
+      1.013432328533612,
+      1.0129552644202728
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2501,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "runnercost",
+      "coldstricthead",
+      "runneraudit",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.75,
+      1.0,
+      0.5,
+      0.5
+    ],
+    "chosen": "runnercost"
+  },
+  {
+    "seed": 2501,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "coldhead",
+      "runnerisolated",
+      "runnercontext",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0135571188668362,
+      1.0132726433971253,
+      1.0137467691799766,
+      1.0135571188668362
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.5
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2501,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "runnerisolated",
+      "coldstricthead",
+      "coldhead",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0129497225223965,
+      1.013283434319304,
+      1.0132683896141372,
+      1.0129497225223965
+    ],
+    "distances": [
+      0.25,
+      0.75,
+      0.5,
+      0.25
+    ],
+    "chosen": "coldstricthead"
+  },
+  {
+    "seed": 2501,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "runneraudit",
+      "runnerservice",
+      "runnerhead",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.0130232396317251,
+      1.012964622830015,
+      1.012964622830015,
+      1.0130232396317251
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runneraudit"
+  },
+  {
+    "seed": 2501,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "coldcost",
+      "runnerhead",
+      "coldhead",
+      "runnerisolated"
+    ],
+    "predictions": [
+      1.013204024173229,
+      1.013192224426889,
+      1.0134402482607978,
+      1.013192224426889
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "coldhead"
+  },
+  {
+    "seed": 2501,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "runnerhead",
+      "runnerblock",
+      "runnerservice",
+      "coldcost"
+    ],
+    "predictions": [
+      1.0131822804516024,
+      1.0131830296264985,
+      1.0131830296264985,
+      1.013194904924588
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldcost"
+  },
+  {
+    "seed": 2501,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "runnerprobe",
+      "runnerblock",
+      "coldblock",
+      "runnerhead"
+    ],
+    "predictions": [
+      1.013589036666555,
+      1.0131409451816615,
+      1.0135257443959595,
+      1.0130801166483432
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2501,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "runnercost",
+      "coldstricthead",
+      "runneraudit",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.75,
+      1.0,
+      0.5,
+      0.5
+    ],
+    "chosen": "runnercost"
+  },
+  {
+    "seed": 2501,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "coldhead",
+      "runnerisolated",
+      "runnercontext",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0134072096007463,
+      1.013032333068831,
+      1.0137467691799766,
+      1.0134072096007463
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.5
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2501,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "runnerisolated",
+      "coldstricthead",
+      "coldhead",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0129113414111224,
+      1.0132136709231414,
+      1.0131740241208111,
+      1.0129113414111224
+    ],
+    "distances": [
+      0.25,
+      0.75,
+      0.5,
+      0.25
+    ],
+    "chosen": "coldstricthead"
+  },
+  {
+    "seed": 2501,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "runneraudit",
+      "runnerservice",
+      "runnerhead",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.0129561560452514,
+      1.0129570375556105,
+      1.0129570375556105,
+      1.0129561560452514
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerservice"
+  },
+  {
+    "seed": 2501,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "coldcost",
+      "runnerhead",
+      "coldhead",
+      "runnerisolated"
+    ],
+    "predictions": [
+      1.013006005820063,
+      1.0128770246958978,
+      1.013130179179743,
+      1.0128770246958978
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "coldhead"
+  },
+  {
+    "seed": 2501,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "runnerhead",
+      "runnerblock",
+      "coldcost",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0130299651503223,
+      1.0129336408681615,
+      1.0131514562074375,
+      1.0132655102615427
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldisolated"
+  },
+  {
+    "seed": 2501,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "runnerprobe",
+      "runnerblock",
+      "coldblock",
+      "runnerhead"
+    ],
+    "predictions": [
+      1.0129768709885039,
+      1.0129637534397191,
+      1.0132621570412608,
+      1.0130472273142788
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldblock"
+  },
+  {
+    "seed": 2501,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "runnercost",
+      "coldstricthead",
+      "runneraudit",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.75,
+      1.0,
+      0.5,
+      0.5
+    ],
+    "chosen": "runnercost"
+  },
+  {
+    "seed": 2501,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "coldhead",
+      "runnerisolated",
+      "runnercontext",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0135571188668362,
+      1.0132726433971253,
+      1.0137467691799766,
+      1.0135571188668362
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.5
+    ],
+    "chosen": "coldhead"
+  },
+  {
+    "seed": 2501,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "runnerisolated",
+      "coldstricthead",
+      "runnerblock",
+      "coldblock"
+    ],
+    "predictions": [
+      1.0132198240874137,
+      1.013536947653646,
+      1.0132198240874137,
+      1.013454516297222
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerisolated"
+  },
+  {
+    "seed": 2501,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "runneraudit",
+      "runnerservice",
+      "runnerhead",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.0134943706536053,
+      1.0129827555412823,
+      1.0130369473274308,
+      1.0134943706536053
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "runneraudit"
+  },
+  {
+    "seed": 2501,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "coldcost",
+      "coldstricthead",
+      "runnerhead",
+      "runnercontext"
+    ],
+    "predictions": [
+      1.0131965396371096,
+      1.0135115946200222,
+      1.01315139192076,
+      1.0141111906387086
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldcost"
+  },
+  {
+    "seed": 2501,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "runnerhead",
+      "runnerblock",
+      "runnerservice",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0130558909411815,
+      1.0131043737864323,
+      1.0131043737864323,
+      1.0132456435222106
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerhead"
+  },
+  {
+    "seed": 2501,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "runnerprobe",
+      "runnerblock",
+      "coldblock",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.0140281467546262,
+      1.0129953535950815,
+      1.013498866344519,
+      1.0141415305905668
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2502,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "runnerblock",
+      "coldprobe",
+      "runnerstricthead",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.75,
+      0.5,
+      1.0,
+      0.5
+    ],
+    "chosen": "runnerstricthead"
+  },
+  {
+    "seed": 2502,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "runnercost",
+      "coldisolated",
+      "coldstricthead"
+    ],
+    "predictions": [
+      1.0138880994448598,
+      1.0135294677556066,
+      1.0137087836002332,
+      1.0131708360663536
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.75,
+      0.25
+    ],
+    "chosen": "coldisolated"
+  },
+  {
+    "seed": 2502,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "coldblock",
+      "coldcost",
+      "coldhead",
+      "runnerhead"
+    ],
+    "predictions": [
+      1.0134074445202084,
+      1.0134074445202084,
+      1.0134074445202084,
+      1.0133527330209087
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "runnerhead"
+  },
+  {
+    "seed": 2502,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "runnerservice",
+      "coldblock",
+      "coldhead",
+      "runnerisolated"
+    ],
+    "predictions": [
+      1.0130077659558339,
+      1.0132590046121719,
+      1.013087872911544,
+      1.0130052838510282
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldblock"
+  },
+  {
+    "seed": 2502,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "coldprobe",
+      "coldhead",
+      "runnerisolated",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.0136464618920256,
+      1.013065924818136,
+      1.0130106947125472,
+      1.0135033523939991
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2502,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "runnercontext",
+      "runnerservice",
+      "coldhead",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0138123675284925,
+      1.0130344064248316,
+      1.0131738580724774,
+      1.0129330218871806
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2502,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "runnerprobe",
+      "runnercost",
+      "coldcost",
+      "coldhead"
+    ],
+    "predictions": [
+      1.0135833985258988,
+      1.0128243010398397,
+      1.0133601415650375,
+      1.013299088814006
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2502,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "runnerblock",
+      "coldprobe",
+      "runnerstricthead",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.75,
+      0.5,
+      1.0,
+      0.5
+    ],
+    "chosen": "runnerblock"
+  },
+  {
+    "seed": 2502,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "runnercost",
+      "coldisolated",
+      "coldstricthead"
+    ],
+    "predictions": [
+      1.0136051672234887,
+      1.0130602404623934,
+      1.0133871965190506,
+      1.0134961818712696
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2502,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "coldblock",
+      "coldcost",
+      "coldhead",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0131200415112747,
+      1.0135689917076496,
+      1.0135689917076496,
+      1.0135689917076496
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "chosen": "coldcost"
+  },
+  {
+    "seed": 2502,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "runnerservice",
+      "coldblock",
+      "coldhead",
+      "runnerisolated"
+    ],
+    "predictions": [
+      1.0132272241751843,
+      1.0130686533508653,
+      1.013495799635197,
+      1.0132272241751843
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldhead"
+  },
+  {
+    "seed": 2502,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "runnerstricthead",
+      "coldprobe",
+      "runnerisolated",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.013376350124284,
+      1.01429552354158,
+      1.0132042944408113,
+      1.014020042930351
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2502,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "runnerhead",
+      "runnercontext",
+      "runnerservice",
+      "coldblock"
+    ],
+    "predictions": [
+      1.0131350851254637,
+      1.0140430239799183,
+      1.013201603177823,
+      1.0131234532417799
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2502,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "runnercost",
+      "coldisolated",
+      "runnerhead",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.013021885875774,
+      1.0134858418461308,
+      1.0129838084500469,
+      1.013495382353652
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runneraudit"
+  },
+  {
+    "seed": 2502,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "runnerblock",
+      "coldprobe",
+      "runnerstricthead",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.75,
+      0.5,
+      1.0,
+      0.5
+    ],
+    "chosen": "runnerblock"
+  },
+  {
+    "seed": 2502,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "runnercost",
+      "coldisolated",
+      "coldstricthead"
+    ],
+    "predictions": [
+      1.0136051672234887,
+      1.01278404470677,
+      1.0132149013733676,
+      1.013315894767814
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2502,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "coldblock",
+      "coldcost",
+      "coldhead",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0129639569968762,
+      1.0135084950441644,
+      1.0135084950441644,
+      1.0135084950441644
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "chosen": "coldcost"
+  },
+  {
+    "seed": 2502,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "runnerservice",
+      "coldblock",
+      "coldhead",
+      "runnerisolated"
+    ],
+    "predictions": [
+      1.013185668888353,
+      1.0131935981525724,
+      1.0134954031104433,
+      1.013185668888353
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldhead"
+  },
+  {
+    "seed": 2502,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "runnerstricthead",
+      "coldprobe",
+      "runnerisolated",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.013402714096753,
+      1.0140480026983323,
+      1.0132205975896285,
+      1.014018829905229
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2502,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "runnerhead",
+      "runnercontext",
+      "runnerservice",
+      "coldblock"
+    ],
+    "predictions": [
+      1.0133415430750252,
+      1.0141088394042599,
+      1.0133147791953494,
+      1.0133813588789287
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2502,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "runnercost",
+      "coldisolated",
+      "runnerhead",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.0132717787077221,
+      1.0135394849706674,
+      1.0132577321894296,
+      1.0135853831094068
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runneraudit"
+  },
+  {
+    "seed": 2502,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "runnerblock",
+      "coldprobe",
+      "runnerstricthead",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.75,
+      0.5,
+      1.0,
+      0.5
+    ],
+    "chosen": "runnerblock"
+  },
+  {
+    "seed": 2502,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "runnercost",
+      "coldisolated",
+      "coldstricthead"
+    ],
+    "predictions": [
+      1.0136051672234887,
+      1.0130602404623934,
+      1.0133871965190506,
+      1.0134961818712696
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2502,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "coldblock",
+      "coldcost",
+      "coldhead",
+      "coldisolated"
+    ],
+    "predictions": [
+      1.0131200415112747,
+      1.0135689917076496,
+      1.0135689917076496,
+      1.0135689917076496
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "chosen": "coldblock"
+  },
+  {
+    "seed": 2502,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "runnerservice",
+      "coldhead",
+      "runnerisolated",
+      "runnerhead"
+    ],
+    "predictions": [
+      1.0131996121510363,
+      1.0135397552981162,
+      1.0131996121510363,
+      1.0131996121510363
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerservice"
+  },
+  {
+    "seed": 2502,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "runnerstricthead",
+      "coldprobe",
+      "coldhead",
+      "runnerisolated"
+    ],
+    "predictions": [
+      1.0131478920132657,
+      1.0143149572918972,
+      1.0133890731423523,
+      1.0130024895199585
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerstricthead"
+  },
+  {
+    "seed": 2502,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "runnerhead",
+      "runnercontext",
+      "coldprobe",
+      "coldhead"
+    ],
+    "predictions": [
+      1.0129412177227612,
+      1.01389083618004,
+      1.014283887390718,
+      1.0133346029350525
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerhead"
+  },
+  {
+    "seed": 2502,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "runnercost",
+      "coldisolated",
+      "coldcost",
+      "coldhead"
+    ],
+    "predictions": [
+      1.012875407028067,
+      1.0132761108923836,
+      1.0132761108923836,
+      1.0131843945484158
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnercost"
+  },
+  {
+    "seed": 2503,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "coldprobe",
+      "runnerhead",
+      "runnerservice",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.75,
+      0.5
+    ],
+    "chosen": "runnerhead"
+  },
+  {
+    "seed": 2503,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "coldblock",
+      "runneraudit",
+      "runnerisolated"
+    ],
+    "predictions": [
+      1.0137087836002332,
+      1.013511536171144,
+      1.0137087836002332,
+      1.0132156650275101
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2503,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "runnerisolated",
+      "coldhead",
+      "runneraudit",
+      "runnerstricthead"
+    ],
+    "predictions": [
+      1.0133932359854514,
+      1.0132678917798459,
+      1.0141098850581707,
+      1.013607195975288
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "chosen": "runnerstricthead"
+  },
+  {
+    "seed": 2503,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "runnerisolated",
+      "coldhead",
+      "coldblock",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.0131988397422322,
+      1.0131675005973875,
+      1.0134532765698543,
+      1.0140208042340586
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "coldblock"
+  },
+  {
+    "seed": 2503,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "coldstricthead",
+      "runnerblock",
+      "coldcost",
+      "coldprobe"
+    ],
+    "predictions": [
+      1.0130580346262157,
+      1.0130898723795219,
+      1.0132920711065079,
+      1.0141869278629885
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2503,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "runnerservice",
+      "runnerisolated",
+      "runnercost",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0131426381696762,
+      1.0131426381696762,
+      1.0131426381696762,
+      1.0129980738278905
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerservice"
+  },
+  {
+    "seed": 2503,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "runnerisolated",
+      "runnercost",
+      "runnercontext",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0130059553478048,
+      1.0130059553478048,
+      1.0139534929190368,
+      1.0129077315759214
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2503,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "coldprobe",
+      "runnerhead",
+      "runnerservice",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.75,
+      0.5
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2503,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "coldblock",
+      "runneraudit",
+      "runnerhead"
+    ],
+    "predictions": [
+      1.0146822722190172,
+      1.0146834311759865,
+      1.014685749089925,
+      1.014685749089925
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.5,
+      0.75
+    ],
+    "chosen": "runneraudit"
+  },
+  {
+    "seed": 2503,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "runnerisolated",
+      "coldhead",
+      "runnerstricthead",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.014690384917802,
+      1.014685749089925,
+      1.0146896122798226,
+      1.014690384917802
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.75,
+      0.5
+    ],
+    "chosen": "runnerisolated"
+  },
+  {
+    "seed": 2503,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "coldhead",
+      "coldblock",
+      "runnerprobe",
+      "runnerstricthead"
+    ],
+    "predictions": [
+      1.01389253064707,
+      1.01389253064707,
+      1.0144181704429698,
+      1.0137681359004749
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.5
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2503,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "coldstricthead",
+      "runnerblock",
+      "coldcost",
+      "runnercost"
+    ],
+    "predictions": [
+      1.0140930374108228,
+      1.0135056853183566,
+      1.0139166739933967,
+      1.0135056853183566
+    ],
+    "distances": [
+      0.75,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "coldstricthead"
+  },
+  {
+    "seed": 2503,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "runnerservice",
+      "runnerstricthead",
+      "runnercost",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0134315299855912,
+      1.0134069961218897,
+      1.0134315299855912,
+      1.0134315299855912
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerservice"
+  },
+  {
+    "seed": 2503,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "runnerhead",
+      "runnercost",
+      "runnerstricthead",
+      "runnercontext"
+    ],
+    "predictions": [
+      1.013169195955306,
+      1.013169195955306,
+      1.0132674265603747,
+      1.014239704281758
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2503,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "coldprobe",
+      "runnerhead",
+      "runnerservice",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.75,
+      0.5
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2503,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "coldblock",
+      "runneraudit",
+      "runnerhead"
+    ],
+    "predictions": [
+      1.0146807294036888,
+      1.0146824290009946,
+      1.014685749089925,
+      1.014685749089925
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.5,
+      0.75
+    ],
+    "chosen": "runneraudit"
+  },
+  {
+    "seed": 2503,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "runnerisolated",
+      "coldhead",
+      "runnerstricthead",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0146905152422805,
+      1.0146854884409682,
+      1.0146900395413285,
+      1.0146905152422805
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.75,
+      0.5
+    ],
+    "chosen": "runnerisolated"
+  },
+  {
+    "seed": 2503,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "coldhead",
+      "coldblock",
+      "runnerprobe",
+      "runnerstricthead"
+    ],
+    "predictions": [
+      1.0140018068736807,
+      1.0140018068736807,
+      1.0144559171952219,
+      1.0136916236432205
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.5
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2503,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "coldstricthead",
+      "runnerblock",
+      "coldcost",
+      "runnercost"
+    ],
+    "predictions": [
+      1.0141071552740792,
+      1.0135722449121538,
+      1.0140600858251307,
+      1.0135722449121538
+    ],
+    "distances": [
+      0.75,
+      0.25,
+      0.5,
+      0.25
+    ],
+    "chosen": "coldstricthead"
+  },
+  {
+    "seed": 2503,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "runnerservice",
+      "runnerstricthead",
+      "runnercost",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0135619342104374,
+      1.0135972651997371,
+      1.0135619342104374,
+      1.0135619342104374
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerstricthead"
+  },
+  {
+    "seed": 2503,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "runnerhead",
+      "runnercost",
+      "runnercontext",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.013454030991723,
+      1.013454030991723,
+      1.0142903941734287,
+      1.013454030991723
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnercontext"
+  },
+  {
+    "seed": 2503,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "coldprobe",
+      "runnerhead",
+      "runnerservice",
+      "runnerprobe"
+    ],
+    "predictions": [
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679,
+      1.014695020745679
+    ],
+    "distances": [
+      0.5,
+      0.75,
+      0.75,
+      0.5
+    ],
+    "chosen": "coldprobe"
+  },
+  {
+    "seed": 2503,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "runnerprobe",
+      "coldblock",
+      "runneraudit",
+      "runnerhead"
+    ],
+    "predictions": [
+      1.0146822722190172,
+      1.0146834311759865,
+      1.014685749089925,
+      1.014685749089925
+    ],
+    "distances": [
+      0.25,
+      0.5,
+      0.5,
+      0.75
+    ],
+    "chosen": "runnerprobe"
+  },
+  {
+    "seed": 2503,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "runnerisolated",
+      "coldhead",
+      "runneraudit",
+      "runnerstricthead"
+    ],
+    "predictions": [
+      1.0145395848609433,
+      1.014640877605738,
+      1.0145128301240296,
+      1.014568057458715
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.25,
+      0.75
+    ],
+    "chosen": "runnerisolated"
+  },
+  {
+    "seed": 2503,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "coldhead",
+      "coldblock",
+      "runnerstricthead",
+      "runneraudit"
+    ],
+    "predictions": [
+      1.0138464239527227,
+      1.0138464239527227,
+      1.013708616790221,
+      1.0141367457820751
+    ],
+    "distances": [
+      0.5,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "chosen": "coldhead"
+  },
+  {
+    "seed": 2503,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "coldstricthead",
+      "runnerblock",
+      "coldcost",
+      "runnercost"
+    ],
+    "predictions": [
+      1.0137877703736222,
+      1.013311960928554,
+      1.0136122431195245,
+      1.013311960928554
+    ],
+    "distances": [
+      0.5,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "coldstricthead"
+  },
+  {
+    "seed": 2503,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "runnerservice",
+      "runnerstricthead",
+      "runnercost",
+      "runnerblock"
+    ],
+    "predictions": [
+      1.0132806801120713,
+      1.0133584290368485,
+      1.0132806801120713,
+      1.0132806801120713
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerservice"
+  },
+  {
+    "seed": 2503,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "runnerhead",
+      "runnercost",
+      "runnerstricthead",
+      "runnercontext"
+    ],
+    "predictions": [
+      1.0130575946912854,
+      1.0130831883603466,
+      1.0132272868738352,
+      1.0139830946905177
+    ],
+    "distances": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "chosen": "runnerhead"
+  }
+]

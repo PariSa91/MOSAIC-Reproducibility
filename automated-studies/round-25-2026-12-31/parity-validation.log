@@ -1,0 +1,6 @@
+mcf old24LRU timedLRU exact IPC and LLC/DRAM parity 600000 1826139
+mcf old24 native exact IPC and LLC/DRAM parity 600000 1726714
+mcf head-associated demand fills 6570
+canneal old24LRU timedLRU exact IPC and LLC/DRAM parity 600000 3537955
+canneal old24 native exact IPC and LLC/DRAM parity 600000 3499625
+canneal head-associated demand fills 9294

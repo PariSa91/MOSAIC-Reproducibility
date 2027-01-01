@@ -1,0 +1,154 @@
+--- a/src/cache.cc
++++ b/src/cache.cc
+@@ -5,6 +5,10 @@
+ 
+ // Exactly one LLC and one simulated CPU in the pinned build.
+ static uint64_t mos_open[LLC_MSHR_SIZE]{},mos_iso_at_open[LLC_MSHR_SIZE]{};
++uint64_t mos_head[LLC_MSHR_SIZE]{}, mos_head_only[LLC_MSHR_SIZE]{};
++uint64_t mos_head_cycles=0, mos_head_line_samples=0, mos_head_only_samples=0;
++uint64_t mos_head_fills=0, mos_head_fill_cycles=0, mos_head_fill_only=0;
++uint64_t mos_fill_head=0, mos_fill_head_only=0;
+ static uint64_t mos_last_cycle=0,mos_iso=0;
+ uint64_t mos_fill_service=0,mos_fill_isolated=0,mos_fill_valid=0;
+ uint64_t mos_demand_fills=0,mos_service_total=0,mos_iso_total=0,mos_overlap_fills=0;
+@@ -132,6 +136,12 @@
+                     mos_fill_service=now-mos_open[mshr_index];
+                     mos_fill_isolated=mos_iso-mos_iso_at_open[mshr_index];
+                     assert(mos_fill_isolated<=mos_fill_service);
++                    mos_fill_head=mos_head[mshr_index];
++                    mos_fill_head_only=mos_head_only[mshr_index];
++                    assert(mos_fill_head_only<=mos_fill_head && mos_fill_head<=mos_fill_service);
++                    mos_head_fills+=mos_fill_head!=0;
++                    mos_head_fill_cycles+=mos_fill_head;
++                    mos_head_fill_only+=mos_fill_head_only;
+                     mos_fill_valid=1;
+                     ++mos_demand_fills;
+                     mos_service_total+=mos_fill_service;
+@@ -1370,6 +1380,7 @@
+                 const auto now=current_core_cycle[packet->cpu];
+                 mos_tick(now,MSHR.occupancy);
+                 mos_open[index]=now;
++                mos_head[index]=mos_head_only[index]=0;
+                 mos_iso_at_open[index]=mos_iso;
+             }
+             MSHR.entry[index] = *packet;
+--- a/src/main.cc
++++ b/src/main.cc
+@@ -756,6 +756,10 @@
+                 // retire
+                 if ((ooo_cpu[i].ROB.entry[ooo_cpu[i].ROB.head].executed == COMPLETED) && (ooo_cpu[i].ROB.entry[ooo_cpu[i].ROB.head].event_cycle <= current_core_cycle[i]))
+                     ooo_cpu[i].retire_rob();
++                else {
++                    extern void mos_observe_head(const O3_CPU&);
++                    mos_observe_head(ooo_cpu[i]);
++                }
+             }
+ 
+             // heartbeat information
+--- a/src/ooo_cpu.cc
++++ b/src/ooo_cpu.cc
+@@ -1,5 +1,6 @@
+ #include "ooo_cpu.h"
+ #include "set.h"
++#include "uncore.h"
+ 
+ // out-of-order core
+ O3_CPU ooo_cpu[NUM_CPUS]; 
+@@ -1816,6 +1817,54 @@
+     LQ.occupancy--;
+ }
+ 
++extern uint64_t mos_head[], mos_head_only[];
++extern uint64_t mos_head_cycles, mos_head_line_samples, mos_head_only_samples;
++
++// Match only entries that still have a request downstream.
++static int pending_line(const CACHE& cache, uint64_t line) {
++    for (unsigned i=0; i<cache.MSHR.SIZE; ++i) {
++        const auto& entry=cache.MSHR.entry[i];
++        if (entry.address==line && entry.returned!=COMPLETED)
++            return i;
++    }
++    return -1;
++}
++
++void mos_observe_head(const O3_CPU& core) {
++    const auto& head=core.ROB.entry[core.ROB.head];
++    if (!head.ip || head.executed==COMPLETED || head.num_mem_ops<=0) return;
++    uint64_t charged=0;
++    static_assert(LLC_MSHR_SIZE<=64, "head line bitmap");
++    for (const auto index: head.lq_index) {
++        if (index>=core.LQ.SIZE) continue;
++        const auto& load=core.LQ.entry[index];
++        if (load.instr_id!=head.instr_id || load.rob_index!=core.ROB.head ||
++            load.fetched!=INFLIGHT || !load.physical_address) continue;
++        const auto line=load.physical_address>>LOG2_BLOCK_SIZE;
++        if (!line) continue;
++        const int l1=pending_line(core.L1D,line);
++        if (l1<0) continue;
++        auto& request=core.L1D.MSHR.entry[l1];
++        const bool primary=request.type==LOAD && request.lq_index==index &&
++                           request.instr_id==head.instr_id;
++        if (!primary && !(request.load_merged && request.lq_index_depend_on_me.search(index)))
++            continue;
++        if (pending_line(core.L2C,line)<0) continue;
++        const int llc=pending_line(uncore.LLC,line);
++        if (llc<0 || (charged&(uint64_t{1}<<llc))) continue;
++        const auto type=uncore.LLC.MSHR.entry[llc].type;
++        if (type!=LOAD && type!=RFO) continue;
++        charged|=uint64_t{1}<<llc;
++        ++mos_head[llc];
++        ++mos_head_line_samples;
++        if (head.num_mem_ops==1) {
++            ++mos_head_only[llc];
++            ++mos_head_only_samples;
++        }
++    }
++    mos_head_cycles+=charged!=0;
++}
++
+ void O3_CPU::retire_rob()
+ {
+     for (uint32_t n=0; n<RETIRE_WIDTH; n++) {
+--- a/shim.cc
++++ b/shim.cc
+@@ -3,6 +3,9 @@
+ #include <dlfcn.h>
+ #include <cstdlib>
+ #include <cstdio>
++extern uint64_t mos_head_cycles, mos_head_line_samples, mos_head_only_samples;
++extern uint64_t mos_head_fills, mos_head_fill_cycles, mos_head_fill_only;
++extern uint64_t mos_fill_head, mos_fill_head_only;
+ extern uint64_t mos_fill_service,mos_fill_isolated,mos_fill_valid;
+ extern uint64_t mos_demand_fills,mos_service_total,mos_iso_total,mos_overlap_fills;
+ namespace {
+@@ -14,6 +17,8 @@
+ Touch touch;
+ using Timing=void(*)(Addr,Addr,bool);
+ Timing timing;
++using HeadTiming=void(*)(Addr,Addr);
++HeadTiming head_timing;
+ unsigned long long probes=0,evicts=0;
+ template<class T> T symbol(void* so,const char* name) {
+     T f=reinterpret_cast<T>(dlsym(so,name));
+@@ -29,6 +34,7 @@
+     pick=symbol<Pick>(so,"typed_pick");
+     touch=symbol<Touch>(so,"typed_touch");
+     timing=reinterpret_cast<Timing>(dlsym(so,"typed_timing"));
++    head_timing=reinterpret_cast<HeadTiming>(dlsym(so,"typed_head_timing"));
+     symbol<Init>(so,"pilot_init")(NUM_SET,NUM_WAY);
+ }
+ uint32_t CACHE::llc_find_victim(uint32_t,uint64_t,uint32_t set,const BLOCK* ways,uint64_t,uint64_t addr,uint32_t type){
+@@ -44,9 +50,13 @@
+     
+     if(!hit && block[set][way].valid) ++evicts;
+     if(timing)timing(mos_fill_service,mos_fill_isolated,mos_fill_valid!=0);
++    if(head_timing)head_timing(mos_fill_valid?mos_fill_head:0,mos_fill_valid?mos_fill_head_only:0);
+     touch(set,int(way),addr,ip,hit!=0,type);
+ }
+ void CACHE::llc_replacement_final_stats() {
++    std::printf("Round25 headCycles=%llu headLineSamples=%llu headOnlySamples=%llu headFills=%llu headFillCycles=%llu headFillOnly=%llu\n",
++        (Addr)mos_head_cycles,(Addr)mos_head_line_samples,(Addr)mos_head_only_samples,
++        (Addr)mos_head_fills,(Addr)mos_head_fill_cycles,(Addr)mos_head_fill_only);
+     std::printf("Round24 demandFills=%llu serviceCycles=%llu isolatedCycles=%llu overlapFills=%llu\n",(Addr)mos_demand_fills,(Addr)mos_service_total,(Addr)mos_iso_total,(Addr)mos_overlap_fills);
+     std::printf("Pilot full-set victim calls (including warmup): %llu, valid-line replacements: %llu\n",probes,evicts);
+ }

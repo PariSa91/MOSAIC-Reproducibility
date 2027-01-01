@@ -1,0 +1,115 @@
+"""Reveal training outcomes only after acquisition in the frozen catalogue."""
+import csv
+import hashlib
+import itertools
+import json
+import math
+import random
+from statistics import mean
+
+import numpy as np
+from run import D, catalog, sources
+
+REFERENCE={
+    "ARC": {"ghost", "ghost-return", "recency-frequency", "target-size"},
+    "LeCaR": {"ghost", "ghost-return", "replacement-credit", "recency-frequency", "signed-update"},
+    "SHiP": {"signature", "resident-hit", "saturating-counter", "insertion"},
+    "Hawkeye": {"signature", "offline-opt-label", "sampled-set", "insertion"},
+}
+
+def attrs(candidate):
+    if candidate=="native":
+        return ("native","none",False,False)
+    kind=next(k for k in ("runner","cold") if candidate.startswith(k))
+    mode=candidate[len(kind):]
+    return (kind,mode,mode in ("block","cost","service","isolated","head","stricthead"), mode=="stricthead")
+
+def distance(a,b):
+    za,zb=attrs(a),attrs(b)
+    return sum(x!=y for x,y in zip(za,zb))/len(za)
+
+def mechanism(candidate):
+    kind,mode,wide,strict=attrs(candidate)
+    tags={"signature","resident-hit","saturating-counter","replacement-credit","lifetime","write-queue"}
+    if kind!="native":
+        tags|={"ghost","ghost-return","recency","margin","reinsertion-survival","post-reinsertion-demand"}
+    if mode in ("context","block","cost","service","isolated","head","stricthead"):
+        tags|={"retained-first","victim-first","dirty-pair","pressure-context"}
+    if mode in ("context","regret","block","cost","service","isolated","head","stricthead"):
+        tags|={"signed-update","expert-disagreement"}
+    if kind in ("runner","cold","wide"):
+        tags|={"within-policy-score"}
+    if mode in ("block","cost","service","isolated","head","stricthead"):
+        tags|={"blockwise-evidence","delayed-action"}
+    if mode=="cost":
+        tags|={"demand-miss-weight"}
+    if mode in ("service","isolated"):
+        tags|={"llc-residence-time","overlap-aware" if mode=="isolated" else "service-weight"}
+    if mode in ("head","stricthead"):
+        tags|={"rob-head","merged-load-membership","retirement-coincidence"}
+    if strict:
+        tags|={"single-remaining-memory-operand"}
+    if kind=="cold":
+        tags|={"demand-hit-bit"}
+    return max((len(tags&ref)/math.sqrt(len(tags)*len(ref)),name) for name,ref in REFERENCE.items())
+
+def run():
+    cases={(a,sd) for a in sources['training'] for sd in (250011,250012)}
+    rows=list(csv.DictReader((D/'training-counters.csv').open()))
+    ipc={(r['id'],r['app'],int(r['runtime_seed'])):int(r['instructions'])/int(r['cycles']) for r in rows}
+    measured={}
+    for p in catalog:
+        vals=[ipc[p,*case]/ipc['LRU',*case] for case in sorted(cases)
+              if (p,*case) in ipc and ('LRU',*case) in ipc]
+        measured[p]=.5*mean(vals)+.5*min(vals) if len(vals)==len(cases) else None
+
+    keys=[sorted({attrs(p)[i] for p in catalog}) for i in range(len(attrs(catalog[0])))]
+    vec={}
+    for name in catalog:
+        f=attrs(name)
+        features=[float(k==v) for k,opts in zip(f,keys) for v in opts]
+        vec[name]=np.array(features+[a*b for a,b in itertools.combinations(features,2)])
+    records=[]; nominations=[]; menus=[]
+    for seed in (2501,2502,2503):
+        rng=random.Random(seed)
+        orders=[rng.sample(catalog,len(catalog)) for _ in range(7)]
+        for arm in ('MOSAIC','Performance-only','Nearest','Uniform'):
+            history=['native']
+            for step in range(8):
+                pred=gap=None
+                if step:
+                    menu=[p for p in orders[step-1] if p not in history][:4]
+                    observed=[p for p in history if measured[p] is not None]
+                    if observed:
+                        X=np.stack([vec[p] for p in observed])
+                        Y=np.array([measured[p] for p in observed]); mu=float(Y.mean())
+                        coef=X.T@np.linalg.solve(X@X.T+np.eye(len(X)),Y-mu)
+                        if arm=='Nearest':
+                            estimates=[float(np.average(Y,weights=[1/(.05+distance(c,p))**2 for p in observed])) for c in menu]
+                        else:
+                            estimates=[float(mu+vec[c]@coef) for c in menu]
+                    else:
+                        estimates=[1.0]*len(menu)
+                    dist=[min(distance(c,p) for p in history) for c in menu]
+                    which=0 if arm=='Uniform' else int(np.argmax(np.array(estimates)+float(arm=='MOSAIC')*.10*np.array(dist)))
+                    candidate=menu[which]; pred=estimates[which]; gap=dist[which]
+                    menus.append(dict(seed=seed,arm=arm,step=step,menu=menu,predictions=estimates,distances=dist,chosen=candidate))
+                    history.append(candidate)
+                else:
+                    candidate=history[0]
+                sim, prior=mechanism(candidate)
+                records.append(dict(seed=seed,arm=arm,step=step,id=candidate,score=measured[candidate],
+                                    predicted=pred,distance=gap,similarity=sim,nearest=prior,
+                                    status='measured' if measured[candidate] is not None else 'missing'))
+            possible=[p for p in history if measured[p] is not None]
+            winner=max(possible,key=measured.get) if possible else None
+            nominations.append(dict(seed=seed, runtime_seed=250021+seed-2501, arm=arm, id=winner,
+                                    score=measured.get(winner)))
+    for name,data in [('proposals',records),('selected',nominations)]:
+        with (D/(name+'.csv')).open('w') as f:
+            writer=csv.DictWriter(f,fieldnames=data[0]);writer.writeheader();writer.writerows(data)
+    (D/'menus.json').write_text(json.dumps(menus,indent=2)+'\n')
+    (D/'mechanism-bank.json').write_text(json.dumps({k:sorted(v) for k,v in REFERENCE.items()},indent=2)+'\n')
+
+if __name__=='__main__':
+    run()

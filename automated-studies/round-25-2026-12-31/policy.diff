@@ -1,0 +1,53 @@
+--- round24/policy.cc
++++ round25/policy.cc
+@@ -106,6 +106,8 @@
+  U blockMissUpdates=0,blockVoteWeight=0,blockCostExtra=0;
+  U timedLabels=0,timedService=0,timedIsolated=0;
+  U fillService=0,fillIsolated=0;
++ U fillHead=0, fillHeadOnly=0, headLabels=0, headOnlyLabels=0;
++ U headLabelCycles=0, headOnlyLabelCycles=0;
+  bool fillTimed=false;
+  void voteBlock(unsigned context,int direction,bool miss=false){
+   assert(direction==1||direction==-1);
+@@ -115,6 +117,13 @@
+   if(miss&&fillTimed){
+    assert(fillIsolated<=fillService);
+    ++timedLabels;
++   assert(fillHeadOnly<=fillHead && fillHead<=fillService);
++   headLabels+=fillHead!=0;
++   headOnlyLabels+=fillHeadOnly!=0;
++   headLabelCycles+=fillHead;
++   headOnlyLabelCycles+=fillHeadOnly;
++   if(raceMode==11)weight+=(fillHead>=16)+(fillHead>=64);
++   if(raceMode==12)weight+=(fillHeadOnly>=16)+(fillHeadOnly>=64);
+    timedService+=fillService;
+    timedIsolated+=fillIsolated;
+    if(raceMode==9)weight+=(fillService>=64)+(fillService>=128);
+@@ -350,7 +359,7 @@
+   assert(!raceCarry||raceMode!=0);
+   if(const char* x=getenv("RACE_CHALLENGER"))raceChallenger=strtoul(x,nullptr,10);
+   assert(raceChallenger<=2);
+-  assert(raceMode<=10);
++  assert(raceMode<=12);
+   assert(raceMargin==0||raceMargin==768||raceMargin==3072||raceMargin==6144);
+   assert(bool(raceMode)==bool(raceMargin));
+   if(const char* x=getenv("EVIDENCE_MODE"))evidenceMode=atoi(x);
+@@ -644,6 +653,9 @@
+ extern "C" int typed_pick(unsigned i,U address,unsigned type,unsigned mask,unsigned q){
+  (void)address;p.incoming=type;p.dirty=mask;p.occupancy=q;return p.pick(i);
+ }
++extern "C" void typed_head_timing(U head,U headOnly){
++ p.fillHead=head;p.fillHeadOnly=headOnly;
++}
+ extern "C" void typed_timing(U service,U isolated,bool valid){
+  p.fillService=service;p.fillIsolated=isolated;p.fillTimed=valid;
+ }
+@@ -782,6 +794,8 @@
+  assert(p.blockPermitted<=p.blockResolved && p.blockChanged<=p.blockResolved);
+  if(p.raceMode>=7)assert(p.blockUpdates==p.raceWrites);
+  assert(p.timedLabels<=p.blockMissUpdates && p.timedIsolated<=p.timedService);
++ fprintf(stderr,"Round25 headLabels=%llu headOnlyLabels=%llu headLabelCycles=%llu headOnlyLabelCycles=%llu\n",
++         p.headLabels,p.headOnlyLabels,p.headLabelCycles,p.headOnlyLabelCycles);
+  fprintf(stderr,"Round24 timedLabels=%llu timedService=%llu timedIsolated=%llu blockCostExtra=%llu\n",p.timedLabels,p.timedService,p.timedIsolated,p.blockCostExtra);
+  assert(p.blockVoteWeight==p.blockUpdates+p.blockCostExtra);
+  fprintf(stderr,"Round23 blockMissUpdates=%llu blockVoteWeight=%llu\n",p.blockMissUpdates,p.blockVoteWeight);

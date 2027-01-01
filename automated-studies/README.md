@@ -24,8 +24,8 @@ This register complements [figure-specific records](../FIGURE-INDEX.md) and the 
 | round-15-2026-12-29 | [Study](round-15-2026-12-29/README.md) | [Records](round-15-2026-12-29/) | [Manifest](round-15-2026-12-29/SHA256SUMS) |
 | round-16-2026-12-29 | [Study](round-16-2026-12-29/README.md) | [Records](round-16-2026-12-29/) | [Manifest](round-16-2026-12-29/SHA256SUMS) |
 | round-17-2026-12-29 | [Study](round-17-2026-12-29/README.md) | [Records](round-17-2026-12-29/) | [Manifest](round-17-2026-12-29/SHA256SUMS) |
-| round-18-2026-12-30 | [Study](round-18-2026-12-30/README.md) | [Records](round-18-2026-12-30/) | [Manifest](round-18-2026-12-30/SHA256SUMS) |
-| round-19-2026-12-30 | [Study](round-19-2026-12-30/README.md) | [Records](round-19-2026-12-30/) | [Manifest](round-19-2026-12-30/SHA256SUMS) |
+| round-18-2026-12-30 | [Study](round-18-2026-12-30/README.md) | [Records](round-18-2026-12-30/), [Full simulation logs](round-18-2026-12-30/full-logs/) | [Manifest](round-18-2026-12-30/SHA256SUMS) |
+| round-19-2026-12-30 | [Study](round-19-2026-12-30/README.md) | [Records](round-19-2026-12-30/), [Full simulation logs](round-19-2026-12-30/full-logs/) | [Manifest](round-19-2026-12-30/SHA256SUMS) |
 | round-20-2026-12-30 | [Study](round-20-2026-12-30/README.md) | [Records](round-20-2026-12-30/), [Full simulation logs](round-20-2026-12-30/full-logs/) | [Manifest](round-20-2026-12-30/SHA256SUMS) |
 | round-21-2026-12-30 | [Study](round-21-2026-12-30/README.md) | [Records](round-21-2026-12-30/), [Full simulation logs](round-21-2026-12-30/full-logs/) | [Manifest](round-21-2026-12-30/SHA256SUMS) |
 | round-22-2026-12-31 | [Study](round-22-2026-12-31/README.md) | [Records](round-22-2026-12-31/), [Full simulation logs](round-22-2026-12-31/full-logs/) | [Manifest](round-22-2026-12-31/SHA256SUMS) |

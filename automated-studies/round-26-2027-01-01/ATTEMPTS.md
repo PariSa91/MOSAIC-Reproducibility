@@ -1,0 +1,6 @@
+# Attempts and acquisition
+- Verified parent R25 archive and simulator/policy artifacts; reused exact executable and built a new shared replacement library. No LLM inference calls.
+- Initial slice.py launched in background of a short-lived build command did not leave completed acquisition metadata; all three zero-length partial slice files were found and preserved under interrupted-slice. Foreground retry, identical fixed offsets, verified source and raw/compressed window hashes. No outcome-based trace selection. Empty first acquisition stdout retained.
+- Native and LRU parity run on MCF and Canneal. All full simulations, including any failures, in per-run manifests. No trace binary in public folder.
+- The simulator captures combined stdout/stderr. Auxiliary pre-run build and slice command exact logs preserved; separate timestamps were not captured by the original shell command.
+- First public packaging pass decoded all 293 raw logs correctly but the secret scanner falsely matched its own regular-expression source in backfill24.py; no publication occurred from the failed packaging attempt. The partial staging directory is preserved privately. Tightened the scanner to detect actual PEM markers or bearer token strings; reran packaging and checked every hash.

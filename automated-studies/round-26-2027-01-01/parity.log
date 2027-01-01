@@ -1,0 +1,8 @@
+parity old25 mcf 260041 complete
+parity native mcf 260041 complete
+parity old25LRU mcf 260041 complete
+parity timedLRU mcf 260041 complete
+parity old25LRU canneal 260041 complete
+parity old25 canneal 260041 complete
+parity native canneal 260041 complete
+parity timedLRU canneal 260041 complete

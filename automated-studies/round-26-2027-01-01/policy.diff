@@ -1,0 +1,79 @@
+--- /tmp/mosaic-r25.315K0m/round25/policy.cc	2026-12-31 19:47:34.310926530 -0500
++++ policy.cc	2027-01-01 01:54:21.431932353 -0500
+@@ -95,7 +95,9 @@
+   return cold<0?best:cold;
+  }
+  U raceCarryEvents=0,raceCarryTickets=0,raceCarryLabels=0,raceCarryVictimHits=0,raceCarryWrites=0;
+- ReuseRace races[512]{};
++ ReuseRace races[512][2]{};
++ unsigned raceSlots=1;
++ U raceIdentityReject=0,raceCapacityReject=0,raceSecondOpen=0;
+  signed char raceCredit[8]{};
+  struct CreditBlock {
+   unsigned char labels=0, challenger=0, total=0;
+@@ -152,20 +154,31 @@
+   ++raceOffers;
+   const bool use=raceAction!=0;
+   raceChanges+=use;
+-  ReuseRace& ticket=races[set];
+-  if(ticket.left){++raceSkipped;return;}
++  
+   const unsigned kept=static_cast<unsigned>(raceRival);
+   // After a switch raceRival names the original nominee, otherwise the challenger.
+   assert(kept!=static_cast<unsigned>(way));
+   const auto& line=sets[set].line;
+-  ticket={line[way].tag,line[kept].tag,static_cast<unsigned char>(kept),
++  ReuseRace* free=nullptr;
++  for(unsigned j=0;j<raceSlots;j++){
++   auto& t=races[set][j];
++   if(!t.left){if(!free)free=&t;continue;}
++   if(t.victim==line[way].tag || t.victim==line[kept].tag ||
++      t.retained==line[way].tag || t.retained==line[kept].tag){
++    ++raceIdentityReject;++raceSkipped;return;
++   }
++  }
++  if(!free){++raceCapacityReject;++raceSkipped;return;}
++  raceSecondOpen+=free==&races[set][1];
++  *free={line[way].tag,line[kept].tag,static_cast<unsigned char>(kept),
+           static_cast<unsigned char>(use),static_cast<unsigned char>(raceContext),
+           static_cast<unsigned char>(raceHorizon)};
+   ++raceOpened;
+  }
+  void observeRace(unsigned set,int way,U tag,bool hit,unsigned type,bool full){
+-  auto& t=races[set];
+-  if(!t.left)return;
++  for(unsigned slot=0;slot<raceSlots;slot++){
++  auto& t=races[set][slot];
++  if(!t.left)continue;
+   int result=0;
+   if(type<2 && (!hit || (raceCarry && t.writebackSeen)) && tag==t.victim){
+    ++raceVictim;result=1;
+@@ -195,6 +208,7 @@
+   }else if(!hit && (way==t.way || tag==t.victim)){
+    ++raceCensor;t.left=0;
+   }else if(full && !--t.left)++raceExpire;
++  }
+  }
+ 
+  U lossIdentity=0, lossRetained=0, lossReinsert=0;
+@@ -356,6 +370,8 @@
+   if(const char* x=getenv("RACE_CARRY"))raceCarry=atoi(x)!=0;
+   if(const char* x=getenv("RACE_DEADLINE"))raceHorizon=strtoul(x,nullptr,10);
+   assert(raceHorizon==16||raceHorizon==64);
++  if(const char* x=getenv("RACE_SLOTS"))raceSlots=strtoul(x,nullptr,10);
++  assert(raceSlots==1||raceSlots==2);
+   assert(!raceCarry||raceMode!=0);
+   if(const char* x=getenv("RACE_CHALLENGER"))raceChallenger=strtoul(x,nullptr,10);
+   assert(raceChallenger<=2);
+@@ -781,8 +797,10 @@
+  fprintf(stderr,"Round15 pairAdmission=%u pairProbe=%u pairUpdates=%u discordProposals=%llu discordReject=%llu discordProbes=%llu discordOpened=%llu discordSuppressed=%llu discordGood=%llu discordBad=%llu discordExpired=%llu discordCensored=%llu discordLive=%llu discordBytes=%zu\n",p.pairAdmission,p.pairProbe,p.pairUpdatesEnabled,p.discordProposals,p.discordReject,p.discordProbes,p.discordOpened,p.discordSuppressed,p.discordGood,p.discordBad,p.discordExpired,p.discordCensored,discordLive,sizeof(p.discord)+sizeof(p.admissionScore));
+  assert(p.discordCensored==p.lossIdentity+p.lossRetained+p.lossReinsert);
+  fprintf(stderr,"Round16 pairHorizon=%u lossIdentity=%llu lossRetained=%llu lossReinsert=%llu\n",p.pairHorizon,p.lossIdentity,p.lossRetained,p.lossReinsert);
+- U raceLive=0;for(auto& t:p.races)raceLive+=t.left!=0;
++ U raceLive=0;for(auto& set:p.races)for(auto& t:set)raceLive+=t.left!=0;
+  assert(p.raceOffers==p.raceOpened+p.raceSkipped);
++ assert(p.raceSkipped==p.raceIdentityReject+p.raceCapacityReject);
++ fprintf(stderr,"Round26 raceSlots=%u raceIdentityReject=%llu raceCapacityReject=%llu raceSecondOpen=%llu activeTicketBytes=%zu\n",p.raceSlots,p.raceIdentityReject,p.raceCapacityReject,p.raceSecondOpen,p.raceSlots*512*sizeof(ReuseRace));
+  assert(p.raceOpened==p.raceVictim+p.raceRetained+p.raceCensor+p.raceExpire+raceLive);
+  fprintf(stderr,"Round19 raceMode=%u raceMargin=%u raceOffers=%llu raceChanges=%llu raceProbes=%llu raceOpened=%llu raceSkipped=%llu raceVictim=%llu raceRetained=%llu raceCensor=%llu raceExpire=%llu raceWrites=%llu raceLive=%llu raceBytes=%zu\n",p.raceMode,p.raceMargin,p.raceOffers,p.raceChanges,p.raceProbes,p.raceOpened,p.raceSkipped,p.raceVictim,p.raceRetained,p.raceCensor,p.raceExpire,p.raceWrites,raceLive,sizeof(p.races)+sizeof(p.raceCredit));
+  assert(p.raceCarryVictimHits<=p.raceCarryLabels);

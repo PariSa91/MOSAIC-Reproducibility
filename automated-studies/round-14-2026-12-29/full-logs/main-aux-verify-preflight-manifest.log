@@ -1,0 +1,7 @@
+sha256sum: round14/PLAN.md: No such file or directory
+round14/PLAN.md: FAILED open or read
+sha256sum: round14/fetch.py: No such file or directory
+round14/fetch.py: FAILED open or read
+sha256sum: WARNING: 2 listed files could not be read
+round14/PLAN.md: OK
+round14/fetch.py: OK

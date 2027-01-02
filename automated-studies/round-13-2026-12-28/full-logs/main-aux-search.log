@@ -1,0 +1,31 @@
+ seed  runtime_seed        arm                  id  step     score
+ 1301        130021     MOSAIC  11021123_qualified     8  1.013945
+ 1301        130021        off        11021123_off     8          
+ 1301        130021        raw        11021123_raw     8          
+ 1301        130021       gate       11021123_gate     8          
+ 1301        130021  margin768  11021123_margin768     8          
+ 1301        130021 margin3072 11021123_margin3072     8          
+ 1301        130021  qualified  11021123_qualified     8          
+ 1301        130021    Control  11021123_qualified     7  1.013945
+ 1301        130021    Nearest  11021123_qualified     6  1.013945
+ 1301        130021     Random  11021123_qualified     6  1.013945
+ 1302        130022     MOSAIC  11021123_qualified     2  1.013945
+ 1302        130022        off        11021123_off     2          
+ 1302        130022        raw        11021123_raw     2          
+ 1302        130022       gate       11021123_gate     2          
+ 1302        130022  margin768  11021123_margin768     2          
+ 1302        130022 margin3072 11021123_margin3072     2          
+ 1302        130022  qualified  11021123_qualified     2          
+ 1302        130022    Control  11021123_qualified     4  1.013945
+ 1302        130022    Nearest  11021123_qualified     4  1.013945
+ 1302        130022     Random  11021123_qualified     2  1.013945
+ 1303        130023     MOSAIC  11021123_qualified     8  1.013945
+ 1303        130023        off        11021123_off     8          
+ 1303        130023        raw        11021123_raw     8          
+ 1303        130023       gate       11021123_gate     8          
+ 1303        130023  margin768  11021123_margin768     8          
+ 1303        130023 margin3072 11021123_margin3072     8          
+ 1303        130023  qualified  11021123_qualified     8          
+ 1303        130023    Control  11021123_qualified     2  1.013945
+ 1303        130023    Nearest  11021123_qualified     8  1.013945
+ 1303        130023     Random  11021123_qualified     2  1.013945

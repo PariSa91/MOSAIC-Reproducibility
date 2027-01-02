@@ -1,0 +1,22 @@
+                                 committed_full_fills  leader_changes  actual_final  same_leader_changed_final  changed_leader_same_final
+window      app    arm                                                                                                                   
+fresh       astar  raw                         145853           17129         15653                       1593                       3069
+                   gate                        146492           16064         14814                       1963                       3213
+                   prequalified                147275           15578         12375                          0                       3203
+                   final                       146128           16346         14907                       1400                       2839
+                   qualified                   147555           16347         14299                       1244                       3292
+            gobmk  raw                           3595             914           925                         53                         42
+                   gate                          3576              38            18                          4                         24
+                   prequalified                  3576            1017             0                          0                       1017
+                   final                         3601             932           882                         74                        124
+                   qualified                     3576            1017             0                          0                       1017
+development mcf_s  raw                         995956            5432          2153                        442                       3721
+                   gate                        967005           15040          1375                        505                      14170
+                   prequalified                965478            8271          2117                          0                       6154
+                   final                       996480            3396          1504                        358                       2250
+                   qualified                   965729            7945          2604                        572                       5913
+            bwaves raw                         505299             236           196                         38                         78
+                   gate                        511641               3             0                          0                          3
+                   prequalified                511641             762             0                          0                        762
+                   final                       505144             217           186                         19                         50
+                   qualified                   511641             762             0                          0                        762

@@ -1,0 +1,6 @@
+training Counter({'complete': 96})
+initial Counter({'complete': 60})
+test Counter({'existing': 60, 'complete': 60})
+diagnostic Counter({'complete': 12})
+Full ChampSim unique successful runs 228 parity with Round 13 {'development': (6, 6), 'fresh': (6, 6)}
+Fresh matched pairs by arm {'Control': 6, 'LRU': 6, 'MOSAIC': 6, 'Nearest': 6, 'R13': 6, 'Random': 6, 'final': 6, 'gate': 6, 'hawkeye': 6, 'off': 6, 'prequalified': 6, 'qualified': 6, 'raw': 6, 'shippp': 6}

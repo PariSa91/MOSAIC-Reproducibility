@@ -1,0 +1,12 @@
+parity native mcf 300041 complete
+parity old29 mcf 300041 complete
+parity old29ghost mcf 300041 complete
+parity old29LRU mcf 300041 complete
+parity timedLRU mcf 300041 complete
+parity old29LRU canneal 300041 complete
+parity ghost_asym mcf 300041 complete
+parity timedLRU canneal 300041 complete
+parity old29ghost canneal 300041 complete
+parity native canneal 300041 complete
+parity ghost_asym canneal 300041 complete
+parity old29 canneal 300041 complete

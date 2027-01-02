@@ -1,0 +1,7 @@
+UTC start 2027-01-02
+OS: Linux 6.18.64 x86_64
+compiler: g++ (Debian 14.2.0-19) 14.2.0
+python: Python 3.12.16
+numpy/matplotlib: 2.3.5 3.10.8
+CPU workers: 8 (host logical nproc 9)
+simulator: pinned c411b88755a341f4795993c194b76071e4fbdc55; exact timed binary SHA in binaries.sha256, reused from R29

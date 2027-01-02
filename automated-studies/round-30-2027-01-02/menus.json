@@ -1,0 +1,2018 @@
+[
+  {
+    "seed": 3001,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "ghost_observe",
+      "decay128",
+      "observe32",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 3001,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "fixed24",
+      "no_life",
+      "observe128",
+      "return128"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3001,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "ghost_credit",
+      "observe32",
+      "decay128_nolife",
+      "observe128"
+    ],
+    "predictions": [
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3001,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "observe128",
+      "ghost_asym",
+      "ghost_credit",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014225276450667,
+      1.014225276450667,
+      1.014225276450667,
+      1.014225276450667
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128"
+  },
+  {
+    "seed": 3001,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "decay128",
+      "observe128_nolife",
+      "ghost_credit",
+      "return32"
+    ],
+    "predictions": [
+      1.0142707169952263,
+      1.0143520744826666,
+      1.0142707169952263,
+      1.0142707169952263
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3001,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "no_life",
+      "ghost_credit",
+      "ghost_asym",
+      "return128"
+    ],
+    "predictions": [
+      1.0145809641031385,
+      1.0142859259664512,
+      1.0142859259664512,
+      1.0142859259664512
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3001,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "ghost_asym",
+      "ghost_credit",
+      "decay128",
+      "return128"
+    ],
+    "predictions": [
+      1.0142764139366258,
+      1.0142764139366258,
+      1.0142764139366258,
+      1.0142764139366258
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 3001,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "ghost_observe",
+      "decay128",
+      "observe32",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 3001,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "fixed24",
+      "no_life",
+      "observe128",
+      "return128"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3001,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "ghost_credit",
+      "observe32",
+      "decay128_nolife",
+      "observe128"
+    ],
+    "predictions": [
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 3001,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "observe128",
+      "ghost_asym",
+      "fixed6",
+      "decay128"
+    ],
+    "predictions": [
+      1.0143342426459068,
+      1.0143342426459068,
+      1.0143342426459068,
+      1.0143342426459068
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128"
+  },
+  {
+    "seed": 3001,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "decay128",
+      "observe128_nolife",
+      "return32",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014352157242248,
+      1.014352157242248,
+      1.014352157242248,
+      1.014352157242248
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128"
+  },
+  {
+    "seed": 3001,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "no_life",
+      "ghost_asym",
+      "return128",
+      "return32"
+    ],
+    "predictions": [
+      1.0144191351496465,
+      1.014398072998799,
+      1.014398072998799,
+      1.014398072998799
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3001,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "ghost_asym",
+      "return128",
+      "observe128_nolife",
+      "return32"
+    ],
+    "predictions": [
+      1.0143991072162666,
+      1.0143991072162666,
+      1.0145860297186229,
+      1.0143991072162666
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3001,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "ghost_observe",
+      "decay128",
+      "observe32",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 3001,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "fixed24",
+      "no_life",
+      "observe128",
+      "return128"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3001,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "ghost_credit",
+      "observe32",
+      "decay128_nolife",
+      "observe128"
+    ],
+    "predictions": [
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 3001,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "observe128",
+      "ghost_asym",
+      "fixed6",
+      "decay128"
+    ],
+    "predictions": [
+      1.014334242645907,
+      1.014334242645907,
+      1.014334242645907,
+      1.014334242645907
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128"
+  },
+  {
+    "seed": 3001,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "decay128",
+      "observe128_nolife",
+      "return32",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0143521572422483,
+      1.0143521572422478,
+      1.0143521572422483,
+      1.0143521572422483
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128"
+  },
+  {
+    "seed": 3001,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "no_life",
+      "ghost_asym",
+      "return128",
+      "return32"
+    ],
+    "predictions": [
+      1.0144039570282422,
+      1.014398072998799,
+      1.014398072998799,
+      1.014398072998799
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3001,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "ghost_asym",
+      "return128",
+      "observe128_nolife",
+      "return32"
+    ],
+    "predictions": [
+      1.0144121437227251,
+      1.0144121437227251,
+      1.0144767384384707,
+      1.0144121437227251
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3001,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "ghost_observe",
+      "decay128",
+      "observe32",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 3001,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "fixed24",
+      "no_life",
+      "observe128",
+      "return128"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3001,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "ghost_credit",
+      "observe32",
+      "decay128_nolife",
+      "observe128"
+    ],
+    "predictions": [
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 3001,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "observe128",
+      "ghost_asym",
+      "fixed6",
+      "decay128"
+    ],
+    "predictions": [
+      1.0143342426459068,
+      1.0143342426459068,
+      1.0143342426459068,
+      1.0143342426459068
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128"
+  },
+  {
+    "seed": 3001,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "decay128",
+      "observe128_nolife",
+      "return32",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014352157242248,
+      1.014352157242248,
+      1.014352157242248,
+      1.014352157242248
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128"
+  },
+  {
+    "seed": 3001,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "no_life",
+      "ghost_asym",
+      "return128",
+      "return32"
+    ],
+    "predictions": [
+      1.0144191351496465,
+      1.014398072998799,
+      1.014398072998799,
+      1.014398072998799
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3001,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "ghost_asym",
+      "return128",
+      "observe128_nolife",
+      "return32"
+    ],
+    "predictions": [
+      1.0143991072162666,
+      1.0143991072162666,
+      1.0145860297186229,
+      1.0143991072162666
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 3002,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "fixed24",
+      "decay128",
+      "return128",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3002,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "observe128",
+      "ghost_credit",
+      "ghost_asym",
+      "no_life"
+    ],
+    "predictions": [
+      1.0140943310258153,
+      1.0140943310258153,
+      1.0140943310258153,
+      1.014363909336377
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3002,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "decay128_nolife",
+      "ghost_asym",
+      "ghost_credit",
+      "decay128"
+    ],
+    "predictions": [
+      1.0143474324149249,
+      1.0141132761290925,
+      1.0141132761290925,
+      1.0141132761290925
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3002,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "observe128",
+      "decay128",
+      "observe128_nolife",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0141291558527492,
+      1.0141291558527492,
+      1.0143707587415323,
+      1.0141291558527492
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3002,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "observe128",
+      "ghost_credit",
+      "return32"
+    ],
+    "predictions": [
+      1.0141806424746644,
+      1.0141806424746644,
+      1.0141806424746644,
+      1.0141806424746644
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6"
+  },
+  {
+    "seed": 3002,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "ghost_observe",
+      "ghost_asym",
+      "ghost_credit",
+      "observe32"
+    ],
+    "predictions": [
+      1.0143183174330115,
+      1.0143183174330115,
+      1.0143183174330115,
+      1.0143183174330115
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 3002,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "observe128",
+      "ghost_credit",
+      "decay128",
+      "observe32"
+    ],
+    "predictions": [
+      1.014338899875707,
+      1.014338899875707,
+      1.014338899875707,
+      1.014338899875707
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128"
+  },
+  {
+    "seed": 3002,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "fixed24",
+      "decay128",
+      "return128",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3002,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "observe128",
+      "ghost_credit",
+      "ghost_asym",
+      "no_life"
+    ],
+    "predictions": [
+      1.0140943310258153,
+      1.0140943310258153,
+      1.0140943310258153,
+      1.014363909336377
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3002,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "decay128_nolife",
+      "ghost_asym",
+      "ghost_credit",
+      "decay128"
+    ],
+    "predictions": [
+      1.0143474324149249,
+      1.0141132761290925,
+      1.0141132761290925,
+      1.0141132761290925
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3002,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "observe128",
+      "decay128",
+      "observe128_nolife",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0141291558527492,
+      1.0141291558527492,
+      1.0143707587415323,
+      1.0141291558527492
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3002,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "observe128",
+      "ghost_credit",
+      "return32"
+    ],
+    "predictions": [
+      1.0141806424746644,
+      1.0141806424746644,
+      1.0141806424746644,
+      1.0141806424746644
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6"
+  },
+  {
+    "seed": 3002,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "ghost_observe",
+      "ghost_asym",
+      "ghost_credit",
+      "observe32"
+    ],
+    "predictions": [
+      1.0143183174330115,
+      1.0143183174330115,
+      1.0143183174330115,
+      1.0143183174330115
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 3002,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "observe128",
+      "ghost_credit",
+      "decay128",
+      "observe32"
+    ],
+    "predictions": [
+      1.014338899875707,
+      1.014338899875707,
+      1.014338899875707,
+      1.014338899875707
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128"
+  },
+  {
+    "seed": 3002,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "fixed24",
+      "decay128",
+      "return128",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3002,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "observe128",
+      "ghost_credit",
+      "ghost_asym",
+      "no_life"
+    ],
+    "predictions": [
+      1.0140943310258153,
+      1.0140943310258153,
+      1.0140943310258153,
+      1.0142493826031318
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3002,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "decay128_nolife",
+      "ghost_asym",
+      "ghost_credit",
+      "decay128"
+    ],
+    "predictions": [
+      1.0144154500736915,
+      1.014178583955665,
+      1.014178583955665,
+      1.014178583955665
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3002,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "observe128",
+      "decay128",
+      "observe128_nolife",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0142085424121123,
+      1.0142085424121123,
+      1.0144115848766402,
+      1.0142085424121123
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3002,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "observe128",
+      "ghost_credit",
+      "return32"
+    ],
+    "predictions": [
+      1.0142597504690534,
+      1.0142597504690534,
+      1.0142597504690534,
+      1.0142597504690534
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6"
+  },
+  {
+    "seed": 3002,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "ghost_observe",
+      "ghost_asym",
+      "ghost_credit",
+      "observe32"
+    ],
+    "predictions": [
+      1.0143759231426654,
+      1.0143759231426654,
+      1.0143759231426654,
+      1.0143759231426654
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 3002,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "observe128",
+      "ghost_credit",
+      "decay128",
+      "observe32"
+    ],
+    "predictions": [
+      1.0143853507971827,
+      1.0143853507971827,
+      1.0143853507971827,
+      1.0143853507971827
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128"
+  },
+  {
+    "seed": 3002,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "fixed24",
+      "decay128",
+      "return128",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3002,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "observe128",
+      "ghost_credit",
+      "ghost_asym",
+      "no_life"
+    ],
+    "predictions": [
+      1.0140943310258153,
+      1.0140943310258153,
+      1.0140943310258153,
+      1.014363909336377
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128"
+  },
+  {
+    "seed": 3002,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "decay128_nolife",
+      "ghost_asym",
+      "ghost_credit",
+      "decay128"
+    ],
+    "predictions": [
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144,
+      1.0142041592264144
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3002,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "no_life",
+      "decay128",
+      "observe128_nolife",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014497072977352,
+      1.014225276450667,
+      1.014334631832578,
+      1.014225276450667
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3002,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "ghost_credit",
+      "return32",
+      "return128"
+    ],
+    "predictions": [
+      1.014208713987553,
+      1.014208713987553,
+      1.014208713987553,
+      1.014208713987553
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6"
+  },
+  {
+    "seed": 3002,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "observe128_nolife",
+      "ghost_observe",
+      "ghost_asym",
+      "ghost_credit"
+    ],
+    "predictions": [
+      1.0144970554919779,
+      1.014321964701338,
+      1.014321964701338,
+      1.014321964701338
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3002,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "ghost_observe",
+      "ghost_credit",
+      "decay128",
+      "observe32"
+    ],
+    "predictions": [
+      1.014338899875707,
+      1.014338899875707,
+      1.014338899875707,
+      1.014338899875707
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 3003,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "return32",
+      "observe32",
+      "decay128",
+      "fixed24"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "return32"
+  },
+  {
+    "seed": 3003,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "no_life",
+      "decay128_nolife",
+      "decay128",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014431562066322,
+      1.0144664210405128,
+      1.0144664210405128,
+      1.0144664210405128
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3003,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "no_life",
+      "fixed24",
+      "observe32",
+      "observe128"
+    ],
+    "predictions": [
+      1.0143979436910089,
+      1.0144570030794222,
+      1.0144570030794222,
+      1.0144570030794222
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3003,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "ghost_credit",
+      "observe128",
+      "ghost_observe",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0142506926461423,
+      1.0142506926461423,
+      1.0142506926461423,
+      1.0142506926461423
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 3003,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "no_life",
+      "fixed6",
+      "decay128",
+      "observe128_nolife"
+    ],
+    "predictions": [
+      1.0144396684863537,
+      1.014359488060912,
+      1.014359488060912,
+      1.0143870368408712
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3003,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "return128",
+      "ghost_asym",
+      "observe128_nolife",
+      "observe32"
+    ],
+    "predictions": [
+      1.0143384916450535,
+      1.0143384916450535,
+      1.014508025114999,
+      1.0143384916450535
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3003,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "observe32",
+      "return128",
+      "observe128",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.014354216695591,
+      1.014354216695591,
+      1.014354216695591,
+      1.014354216695591
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe32"
+  },
+  {
+    "seed": 3003,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "return32",
+      "observe32",
+      "decay128",
+      "fixed24"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "return32"
+  },
+  {
+    "seed": 3003,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "no_life",
+      "decay128_nolife",
+      "decay128",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014431562066322,
+      1.0144664210405128,
+      1.0144664210405128,
+      1.0144664210405128
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3003,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "no_life",
+      "fixed24",
+      "observe32",
+      "observe128"
+    ],
+    "predictions": [
+      1.0143979436910089,
+      1.0144570030794222,
+      1.0144570030794222,
+      1.0144570030794222
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3003,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "ghost_credit",
+      "observe128",
+      "ghost_observe",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0142506926461423,
+      1.0142506926461423,
+      1.0142506926461423,
+      1.0142506926461423
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 3003,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "no_life",
+      "fixed6",
+      "decay128",
+      "observe128_nolife"
+    ],
+    "predictions": [
+      1.0144396684863537,
+      1.014359488060912,
+      1.014359488060912,
+      1.0143870368408712
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3003,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "return128",
+      "ghost_asym",
+      "observe128_nolife",
+      "observe32"
+    ],
+    "predictions": [
+      1.0143384916450535,
+      1.0143384916450535,
+      1.014508025114999,
+      1.0143384916450535
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3003,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "observe32",
+      "return128",
+      "observe128",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.014354216695591,
+      1.014354216695591,
+      1.014354216695591,
+      1.014354216695591
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe32"
+  },
+  {
+    "seed": 3003,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "return32",
+      "observe32",
+      "decay128",
+      "fixed24"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "return32"
+  },
+  {
+    "seed": 3003,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "no_life",
+      "decay128_nolife",
+      "decay128",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0144463714344423,
+      1.0144664210405128,
+      1.0144664210405128,
+      1.0144664210405128
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3003,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "no_life",
+      "fixed24",
+      "observe32",
+      "observe128"
+    ],
+    "predictions": [
+      1.0144288143595563,
+      1.0144570420790686,
+      1.0144570420790686,
+      1.0144570420790686
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24"
+  },
+  {
+    "seed": 3003,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "ghost_credit",
+      "observe128",
+      "ghost_observe",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0142510314674462,
+      1.0142510314674462,
+      1.0142510314674462,
+      1.0142510314674462
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 3003,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "no_life",
+      "fixed6",
+      "decay128",
+      "observe128_nolife"
+    ],
+    "predictions": [
+      1.014385767547655,
+      1.0143596235401384,
+      1.0143596235401384,
+      1.0143757877234039
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3003,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "return128",
+      "ghost_asym",
+      "observe128_nolife",
+      "observe32"
+    ],
+    "predictions": [
+      1.014381515830242,
+      1.014381515830242,
+      1.0144545284399034,
+      1.014381515830242
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe128_nolife"
+  },
+  {
+    "seed": 3003,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "observe32",
+      "return128",
+      "observe128",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0144003052760788,
+      1.0144003052760788,
+      1.0144003052760788,
+      1.0144003052760788
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe32"
+  },
+  {
+    "seed": 3003,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "return32",
+      "observe32",
+      "decay128",
+      "fixed24"
+    ],
+    "predictions": [
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129,
+      1.0144238156276129
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "return32"
+  },
+  {
+    "seed": 3003,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "no_life",
+      "decay128_nolife",
+      "decay128",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014431562066322,
+      1.0144664210405128,
+      1.0144664210405128,
+      1.0144664210405128
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 3003,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "decay128_nolife",
+      "fixed24",
+      "observe32",
+      "observe128"
+    ],
+    "predictions": [
+      1.0146488748487918,
+      1.0144720514889993,
+      1.0144720514889993,
+      1.0144720514889993
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "decay128_nolife"
+  },
+  {
+    "seed": 3003,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "ghost_credit",
+      "observe128",
+      "ghost_observe",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014413047137668,
+      1.014413047137668,
+      1.014413047137668,
+      1.014413047137668
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 3003,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "decay128",
+      "observe128_nolife",
+      "observe128"
+    ],
+    "predictions": [
+      1.0144984174561877,
+      1.0144984174561877,
+      1.0146143757507504,
+      1.0144984174561877
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6"
+  },
+  {
+    "seed": 3003,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "return128",
+      "ghost_asym",
+      "observe128_nolife",
+      "observe32"
+    ],
+    "predictions": [
+      1.0145492726043228,
+      1.0145492726043228,
+      1.0146479292438582,
+      1.0145492726043228
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "return128"
+  },
+  {
+    "seed": 3003,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "observe32",
+      "observe128",
+      "ghost_asym",
+      "ghost_observe"
+    ],
+    "predictions": [
+      1.0145254204714844,
+      1.0145254204714844,
+      1.0145254204714844,
+      1.0145254204714844
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "observe32"
+  }
+]

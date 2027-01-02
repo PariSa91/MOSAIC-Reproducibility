@@ -1,0 +1,72 @@
+--- ../round29/policy.cc	2027-01-01 19:49:55.783238446 -0500
++++ policy.cc	2027-01-02 01:51:16.229559075 -0500
+@@ -374,11 +374,14 @@
+  int8_t streamBalance[512]{}, ghostCredit[512]{};
+  uint8_t epochN[512]{},epochWrites[512]{},epochClass[512]{};
+  U ghostTag[512]{};
+- uint8_t ghostLeft[512]{};
++ uint8_t ghostLeft[512]{}, ghostEpoch[512]{};
+  U balanceDemand=0,balanceWrite=0,pressureLow=0,pressureMid=0,pressureHigh=0,filterSkips=0,pressureZero=0;
+  U epochComplete=0,ghostOpened=0,ghostSkipped=0,ghostReturn=0,ghostExpire=0,ghostUpdates=0;
++ U earlyReturns=0,lateReturns=0,ghostAbstain=0,ghostDecay=0;
++ unsigned ghostHorizon() const {return wbMode==15||wbMode==16?32:wbMode>=17?128:8;}
++ bool ghostObserveOnly() const {return wbMode==12||wbMode==15||wbMode==17||wbMode==21;}
+  int queueThreshold(unsigned i) const {
+-  if(wbMode<3||wbMode==12)return 12;
++  if(wbMode<3||ghostObserveOnly())return 12;
+   if(wbMode==5)return 24;
+   if(wbMode==6)return 6;
+   if(wbMode==7)return 0;
+@@ -402,21 +405,31 @@
+   else {streamBalance[i]=std::min(7,int(streamBalance[i])+(wbMode==9?3:1));}
+  }
+  void observeGhost(unsigned i,U tag,bool full,unsigned type){
+-  if(wbMode<12||!ghostLeft[i])return;
++  if(wbMode<12)return;
++  if((wbMode==19||wbMode==20)&&full&&++ghostEpoch[i]==64){
++   ghostEpoch[i]=0;if(ghostCredit[i]>0){--ghostCredit[i];++ghostDecay;}
++  }
++  if(!ghostLeft[i])return;
+   const bool returned=type<2 && tag==ghostTag[i];
+   if(returned|| (full&&!--ghostLeft[i])){
++   const bool early=returned && ghostHorizon()-ghostLeft[i]<8;
++   earlyReturns+=early;lateReturns+=returned&&!early;
+    ghostLeft[i]=0;
+    ghostReturn+=returned;ghostExpire+=!returned;
+-   if(wbMode>=13){
++   if(wbMode==13||wbMode==14){
+     int d=returned?(wbMode==14?2:1):-1;
+     ghostCredit[i]=std::clamp(int(ghostCredit[i])+d,-4,4);++ghostUpdates;
++   }else if(!ghostObserveOnly()){
++    if(returned&&(wbMode==16||wbMode==18||early)){
++     ghostCredit[i]=std::min(4,int(ghostCredit[i])+2);++ghostUpdates;
++    }else ++ghostAbstain;
+    }
+   }
+  }
+  void openGhost(unsigned i,U tag){
+   if(wbMode<12)return;
+   if(ghostLeft[i]){++ghostSkipped;return;}
+-  ghostTag[i]=tag;ghostLeft[i]=8;++ghostOpened;
++  ghostTag[i]=tag;ghostLeft[i]=ghostHorizon();++ghostOpened;
+  }
+  struct Pending { int set=-1, parent=-1, alt=-1, chosen=-1, ctx=0; bool eligible=false; } pending;
+  int8_t priceCredit[8]{};
+@@ -466,7 +479,7 @@
+   assert(raceSlots==1||raceSlots==2);
+   if(const char* x=getenv("WB_MODE"))wbMode=strtoul(x,nullptr,10);
+   if(const char* x=getenv("RACE_PASSIVE"))passive=strtoul(x,nullptr,10);
+-  assert(wbMode<=14&&wbMode!=11&&passive<=2);
++  assert(wbMode<=21&&wbMode!=11&&passive<=2);
+   if(const char* x=getenv("RACE_FOLLOW"))raceFollow=strtoul(x,nullptr,10);
+   if(const char* x=getenv("RACE_POOL"))racePool=strtoul(x,nullptr,10);
+   assert(raceFollow<=3 && racePool<=1 && (!racePool||raceFollow>=2));
+@@ -908,6 +921,8 @@
+  if(p.racePool)assert(p.racePoolUpdates==p.raceWrites);
+  U ghostLive=0;for(auto x:p.ghostLeft)ghostLive+=x!=0;
+  assert(p.ghostOpened==p.ghostReturn+p.ghostExpire+ghostLive);
++ assert(p.ghostReturn==p.earlyReturns+p.lateReturns);
++ fprintf(stderr,"Round30 earlyReturns=%llu lateReturns=%llu ghostAbstain=%llu ghostDecay=%llu ghostEpochBytes=%zu\n",p.earlyReturns,p.lateReturns,p.ghostAbstain,p.ghostDecay,sizeof(p.ghostEpoch));
+  fprintf(stderr,"Round29 pressureZero=%llu epochComplete=%llu ghostOpened=%llu ghostSkipped=%llu ghostReturn=%llu ghostExpire=%llu ghostLive=%llu ghostUpdates=%llu ghostBytes=%zu epochBytes=%zu\n",p.pressureZero,p.epochComplete,p.ghostOpened,p.ghostSkipped,p.ghostReturn,p.ghostExpire,ghostLive,p.ghostUpdates,sizeof(p.ghostTag)+sizeof(p.ghostLeft)+sizeof(p.ghostCredit),sizeof(p.epochN)+sizeof(p.epochWrites)+sizeof(p.epochClass));
+  fprintf(stderr,"Round28 wbMode=%u passive=%u balanceDemand=%llu balanceWrite=%llu pressureLow=%llu pressureMid=%llu pressureHigh=%llu filterSkips=%llu streamBalanceBytes=%zu\n",p.wbMode,p.passive,p.balanceDemand,p.balanceWrite,p.pressureLow,p.pressureMid,p.pressureHigh,p.filterSkips,sizeof(p.streamBalance));
+  fprintf(stderr,"Round27 raceFollow=%u racePool=%u raceDisplaced=%llu raceStaleLabels=%llu raceStaleWrites=%llu raceStaleAbstain=%llu racePoolUpdates=%llu racePoolPermit=%llu followStateBytes=%zu\n",p.raceFollow,p.racePool,p.raceDisplaced,p.raceStaleLabels,p.raceStaleWrites,p.raceStaleAbstain,p.racePoolUpdates,p.racePoolPermit,sizeof(p.followScores)+sizeof(p.followSamples)+sizeof(p.followGlobal)+sizeof(p.followGlobalSamples));

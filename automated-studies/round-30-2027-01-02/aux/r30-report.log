@@ -1,0 +1,24 @@
+parity: planned=12 complete=12 failed=0
+training: planned=114 complete=114 failed=0
+fresh: planned=342 complete=342 failed=0
+Parity: exact instructions, cycles, LLC total/load/RFO counters for 6 old/new pairs.
+Aggregate:
+LRU 0.0 0.161 0.1487 None
+shippp -0.1607 0.0 -0.0123 None
+hawkeye -0.1485 0.0123 0.0 None
+R29 1.7516 1.9154 1.9029 0
+R29best 1.6138 1.7774 1.7649 0
+native 1.7516 1.9154 1.9029 0
+no_life 1.7479 1.9118 1.8993 0
+fixed6 1.659 1.8226 1.8102 0
+fixed24 1.4351 1.5984 1.586 0
+ghost_observe 1.7516 1.9154 1.9029 0
+ghost_credit 1.631 1.7946 1.7821 0
+ghost_asym 1.631 1.7946 1.7821 0
+observe32 1.7516 1.9154 1.9029 0
+return32 1.7516 1.9154 1.9029 0
+observe128 1.7516 1.9154 1.9029 0
+return128 1.7516 1.9154 1.9029 0
+decay128 1.7516 1.9154 1.9029 0
+decay128_nolife 1.7479 1.9118 1.8993 0
+observe128_nolife 1.7479 1.9118 1.8993 0

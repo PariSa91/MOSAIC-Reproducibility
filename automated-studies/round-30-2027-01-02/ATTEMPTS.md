@@ -1,0 +1,4 @@
+- Parent R29 archive intact, SHA-256 matches last verified private copy. No parent artifacts overwritten.
+- Policy build successful; timed simulator binaries reused.
+- Facesim [30M,33M) sliced from previously verified original; Components-Shortcut official source fetched and checked against published checksum, then [12M,15M) sliced; both families previously seen (Components-Shortcut used in R13, Facesim in R29); no fresh-workload claim.
+- Historical backfill initial attempt aborted on shared initial/test log: historical stage plans overlap. Preserved first partial files; corrected reconciliation allows repeated raw hash only for explicitly recorded existing statuses. No new simulator invocation in backfill.

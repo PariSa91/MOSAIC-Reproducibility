@@ -1,0 +1,2018 @@
+[
+  {
+    "seed": 2901,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "old_stream",
+      "fills_weighted",
+      "fixed6",
+      "no_life"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2901,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "fixed24_nolife",
+      "fills_equal",
+      "ghost_observe",
+      "fill_epoch_nolife"
+    ],
+    "predictions": [
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "fixed24_nolife"
+  },
+  {
+    "seed": 2901,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "ghost_credit",
+      "fill_epoch",
+      "ghost_observe",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.014319479799069,
+      1.014319479799069,
+      1.014319479799069,
+      1.014319479799069
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 2901,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "ghost_asym",
+      "no_queue",
+      "fill_epoch",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.0144151067586722,
+      1.0144151067586722,
+      1.0144151067586722,
+      1.0143109485924924
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 2901,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "ghost_observe",
+      "fills_weighted",
+      "fills_weighted_nolife",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.014462721019065,
+      1.014462721019065,
+      1.014330133866382,
+      1.014330133866382
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 2901,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "fill_epoch",
+      "fills_weighted_nolife",
+      "fixed6_nolife",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0144889896647618,
+      1.014340898527915,
+      1.014340898527915,
+      1.014449009310267
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fill_epoch"
+  },
+  {
+    "seed": 2901,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "no_queue",
+      "fixed0",
+      "fixed24",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0143957186099204,
+      1.0143957186099204,
+      1.0143464587090376,
+      1.01448861500215
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2901,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "old_stream",
+      "fills_weighted",
+      "fixed6",
+      "no_life"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2901,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "fixed24_nolife",
+      "fills_equal",
+      "ghost_observe",
+      "fill_epoch_nolife"
+    ],
+    "predictions": [
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "fixed24_nolife"
+  },
+  {
+    "seed": 2901,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "ghost_credit",
+      "fill_epoch",
+      "ghost_observe",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.014319479799069,
+      1.014319479799069,
+      1.014319479799069,
+      1.014319479799069
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 2901,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "ghost_asym",
+      "no_queue",
+      "fill_epoch",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.0144151067586722,
+      1.0144151067586722,
+      1.0144151067586722,
+      1.0143109485924924
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 2901,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "ghost_observe",
+      "fills_weighted",
+      "fills_weighted_nolife",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.014462721019065,
+      1.014462721019065,
+      1.014330133866382,
+      1.014330133866382
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 2901,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "fill_epoch",
+      "fills_weighted_nolife",
+      "fixed6_nolife",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0144889896647618,
+      1.014340898527915,
+      1.014340898527915,
+      1.014449009310267
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fill_epoch"
+  },
+  {
+    "seed": 2901,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "no_queue",
+      "fixed0",
+      "fixed24",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0143957186099204,
+      1.0143957186099204,
+      1.0143464587090376,
+      1.01448861500215
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2901,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "old_stream",
+      "fills_weighted",
+      "fixed6",
+      "no_life"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2901,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "fixed24_nolife",
+      "fills_equal",
+      "ghost_observe",
+      "fill_epoch_nolife"
+    ],
+    "predictions": [
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "fixed24_nolife"
+  },
+  {
+    "seed": 2901,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "ghost_credit",
+      "fill_epoch",
+      "ghost_observe",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0143195363475155,
+      1.0143195363475155,
+      1.0143195363475155,
+      1.0143195363475155
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 2901,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "ghost_asym",
+      "no_queue",
+      "fill_epoch",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.014414730862914,
+      1.014414730862914,
+      1.014414730862914,
+      1.014343280283521
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 2901,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "ghost_observe",
+      "fills_weighted",
+      "fills_weighted_nolife",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.0144620689827535,
+      1.0144620689827535,
+      1.0143842737759314,
+      1.0143842737759314
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 2901,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "fill_epoch",
+      "fills_weighted_nolife",
+      "fixed6_nolife",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0144882219523876,
+      1.014412299149025,
+      1.014412299149025,
+      1.0144511504823068
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fill_epoch"
+  },
+  {
+    "seed": 2901,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "no_queue",
+      "fixed0",
+      "fixed24",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0143952525364843,
+      1.0143952525364843,
+      1.0143814223610836,
+      1.0143986459966692
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2901,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "old_stream",
+      "fills_weighted",
+      "fixed6",
+      "no_life"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2901,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "fixed24_nolife",
+      "fills_equal",
+      "ghost_observe",
+      "fill_epoch_nolife"
+    ],
+    "predictions": [
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "fixed24_nolife"
+  },
+  {
+    "seed": 2901,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "ghost_credit",
+      "fill_epoch",
+      "ghost_observe",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.014319479799069,
+      1.014319479799069,
+      1.014319479799069,
+      1.014319479799069
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 2901,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "ghost_asym",
+      "no_queue",
+      "fill_epoch",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.0144151067586722,
+      1.0144151067586722,
+      1.0144151067586722,
+      1.0143109485924924
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 2901,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "ghost_observe",
+      "fills_weighted",
+      "fills_weighted_nolife",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.014462721019065,
+      1.014462721019065,
+      1.014330133866382,
+      1.014330133866382
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 2901,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "fill_epoch",
+      "fills_weighted_nolife",
+      "fixed6_nolife",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0144889896647618,
+      1.014340898527915,
+      1.014340898527915,
+      1.014449009310267
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fill_epoch"
+  },
+  {
+    "seed": 2901,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "no_queue",
+      "fixed0",
+      "fixed24",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0143957186099204,
+      1.0143957186099204,
+      1.0143464587090376,
+      1.01448861500215
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_queue"
+  },
+  {
+    "seed": 2902,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "fixed0",
+      "fixed6",
+      "fixed6_nolife",
+      "fill_epoch_nolife"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "chosen": "fixed6_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "ghost_credit",
+      "fills_equal",
+      "fill_epoch_nolife",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0147027678893095,
+      1.0147027678893095,
+      1.0148672535081915,
+      1.0147027678893095
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fill_epoch_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "fills_weighted",
+      "ghost_credit",
+      "fill_epoch",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0146460288119938,
+      1.0146460288119938,
+      1.0144729399086547,
+      1.0147153155340394
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "old_stream",
+      "fixed0",
+      "no_life",
+      "fills_equal"
+    ],
+    "predictions": [
+      1.0146818779161857,
+      1.0146818779161857,
+      1.0147405854226297,
+      1.0146818779161857
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2902,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "fills_weighted_nolife",
+      "fill_epoch",
+      "no_queue",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0147819598964385,
+      1.014496725769316,
+      1.0147243418782546,
+      1.01491699759866
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 2902,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "old_stream",
+      "fill_epoch",
+      "fills_weighted",
+      "ghost_observe"
+    ],
+    "predictions": [
+      1.0145902243034328,
+      1.0143632936955687,
+      1.0145902243034328,
+      1.0145902243034328
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2902,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "fills_equal",
+      "fills_weighted",
+      "ghost_credit",
+      "fixed24"
+    ],
+    "predictions": [
+      1.0144621511807903,
+      1.0144621511807903,
+      1.0144621511807903,
+      1.0144621511807903
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fills_equal"
+  },
+  {
+    "seed": 2902,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "fixed0",
+      "fixed6",
+      "fixed6_nolife",
+      "fill_epoch_nolife"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "chosen": "fixed0"
+  },
+  {
+    "seed": 2902,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "ghost_credit",
+      "fills_equal",
+      "fill_epoch_nolife",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.014715506672775,
+      1.014715506672775,
+      1.014715506672775,
+      1.014715506672775
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 2902,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "fixed6_nolife",
+      "fills_weighted",
+      "fill_epoch",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0146901344216015,
+      1.0146901344216017,
+      1.0146901344216017,
+      1.0146901344216015
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "fills_weighted"
+  },
+  {
+    "seed": 2902,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "ghost_asym_nolife",
+      "old_stream",
+      "no_life",
+      "fills_equal"
+    ],
+    "predictions": [
+      1.014446039312912,
+      1.014446039312912,
+      1.0145738471568873,
+      1.014446039312912
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2902,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "ghost_asym_nolife",
+      "fills_weighted_nolife",
+      "fill_epoch",
+      "no_queue"
+    ],
+    "predictions": [
+      1.0145087293226263,
+      1.0139078221440958,
+      1.0144481960939362,
+      1.0144481960939362
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "old_stream",
+      "fill_epoch",
+      "fixed6_nolife",
+      "ghost_observe"
+    ],
+    "predictions": [
+      1.01452079947285,
+      1.01452079947285,
+      1.0146660111031116,
+      1.01452079947285
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "fills_equal",
+      "fill_epoch_nolife",
+      "fixed24",
+      "fixed6"
+    ],
+    "predictions": [
+      1.014554348581131,
+      1.0147380034537377,
+      1.014554348581131,
+      1.0147423414351249
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6"
+  },
+  {
+    "seed": 2902,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "fixed0",
+      "fixed6",
+      "fixed6_nolife",
+      "fill_epoch_nolife"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "chosen": "fixed0"
+  },
+  {
+    "seed": 2902,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "ghost_credit",
+      "fills_equal",
+      "fill_epoch_nolife",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.014715506672775,
+      1.014715506672775,
+      1.014715506672775,
+      1.014715506672775
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 2902,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "fixed6_nolife",
+      "fills_weighted",
+      "fill_epoch",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0146901344216015,
+      1.0146901344216015,
+      1.0146901344216015,
+      1.0146901344216015
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "fixed6_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "ghost_asym_nolife",
+      "old_stream",
+      "no_life",
+      "fills_equal"
+    ],
+    "predictions": [
+      1.0148236142657876,
+      1.0147198813583058,
+      1.0147715282973653,
+      1.0147198813583058
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "fills_weighted_nolife",
+      "fill_epoch",
+      "no_queue",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0148865408025958,
+      1.014748676194517,
+      1.014748676194517,
+      1.0147881260007028
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fills_weighted_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "old_stream",
+      "fill_epoch",
+      "fills_weighted",
+      "no_life"
+    ],
+    "predictions": [
+      1.0146669530438241,
+      1.0146669530438241,
+      1.0145524482903108,
+      1.0146225562403928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2902,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "fills_equal",
+      "fills_weighted",
+      "fill_epoch_nolife",
+      "fixed24"
+    ],
+    "predictions": [
+      1.0145482658861125,
+      1.0144670591281322,
+      1.0145801968874801,
+      1.0145482658861125
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fill_epoch_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "fixed0",
+      "fixed6",
+      "fixed6_nolife",
+      "fill_epoch_nolife"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "chosen": "fixed0"
+  },
+  {
+    "seed": 2902,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "ghost_credit",
+      "fills_equal",
+      "fill_epoch_nolife",
+      "fixed6_nolife"
+    ],
+    "predictions": [
+      1.014715506672775,
+      1.014715506672775,
+      1.014715506672775,
+      1.014715506672775
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "chosen": "ghost_credit"
+  },
+  {
+    "seed": 2902,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "fixed6_nolife",
+      "fills_weighted",
+      "fill_epoch",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0146901344216015,
+      1.0146901344216017,
+      1.0146901344216017,
+      1.0146901344216015
+    ],
+    "distances": [
+      0.2,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "fixed6_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "ghost_asym_nolife",
+      "old_stream",
+      "no_life",
+      "fills_equal"
+    ],
+    "predictions": [
+      1.0148705538475609,
+      1.0147193356278128,
+      1.014774755615708,
+      1.0147193356278128
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "fills_weighted_nolife",
+      "fill_epoch",
+      "no_queue",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0149301629697813,
+      1.0147300408167612,
+      1.0147300408167612,
+      1.014801439477159
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fills_weighted_nolife"
+  },
+  {
+    "seed": 2902,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "old_stream",
+      "fill_epoch",
+      "fills_weighted",
+      "no_life"
+    ],
+    "predictions": [
+      1.014677459223811,
+      1.014677459223811,
+      1.0140288414647087,
+      1.014553699806079
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2902,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "fills_equal",
+      "fills_weighted",
+      "fill_epoch_nolife",
+      "fixed24"
+    ],
+    "predictions": [
+      1.0145412494781387,
+      1.0139115990161303,
+      1.014592053273563,
+      1.0145412494781387
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fills_equal"
+  },
+  {
+    "seed": 2903,
+    "arm": "MOSAIC",
+    "step": 1,
+    "menu": [
+      "old_stream",
+      "ghost_asym",
+      "ghost_observe",
+      "fixed24_nolife"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "fixed24_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "MOSAIC",
+    "step": 2,
+    "menu": [
+      "no_life",
+      "fill_epoch_nolife",
+      "fixed6_nolife",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.0144231169465168,
+      1.0143425075674526,
+      1.0143425075674526,
+      1.014503726325581
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 2903,
+    "arm": "MOSAIC",
+    "step": 3,
+    "menu": [
+      "fills_equal",
+      "old_stream",
+      "fill_epoch",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0145553636144,
+      1.0145553636144,
+      1.0145553636144,
+      1.0144183570268723
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fills_equal"
+  },
+  {
+    "seed": 2903,
+    "arm": "MOSAIC",
+    "step": 4,
+    "menu": [
+      "ghost_observe",
+      "fill_epoch_nolife",
+      "fill_epoch",
+      "fills_weighted"
+    ],
+    "predictions": [
+      1.0144096588230236,
+      1.0143088166989878,
+      1.0144096588230236,
+      1.0144096588230236
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 2903,
+    "arm": "MOSAIC",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "fills_weighted_nolife",
+      "old_stream",
+      "fills_weighted"
+    ],
+    "predictions": [
+      1.0144541769674644,
+      1.0143267688037876,
+      1.0144541769674644,
+      1.0144541769674644
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6"
+  },
+  {
+    "seed": 2903,
+    "arm": "MOSAIC",
+    "step": 6,
+    "menu": [
+      "fixed6_nolife",
+      "fills_weighted_nolife",
+      "ghost_asym_nolife",
+      "fixed0"
+    ],
+    "predictions": [
+      1.0147074993741394,
+      1.0143652931623965,
+      1.0144229454755893,
+      1.0145506611270676
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "MOSAIC",
+    "step": 7,
+    "menu": [
+      "no_life",
+      "fills_weighted",
+      "fixed0",
+      "old_stream"
+    ],
+    "predictions": [
+      1.0145805493936086,
+      1.0145290476434037,
+      1.0145290476434037,
+      1.0145290476434037
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2903,
+    "arm": "Performance-only",
+    "step": 1,
+    "menu": [
+      "old_stream",
+      "ghost_asym",
+      "ghost_observe",
+      "fixed24_nolife"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2903,
+    "arm": "Performance-only",
+    "step": 2,
+    "menu": [
+      "no_life",
+      "fill_epoch_nolife",
+      "fixed6_nolife",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.014553319207507,
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.2,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2903,
+    "arm": "Performance-only",
+    "step": 3,
+    "menu": [
+      "fills_equal",
+      "ghost_asym",
+      "fill_epoch",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0143441912161226,
+      1.0143441912161226,
+      1.0143441912161226,
+      1.014422202147786
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "Performance-only",
+    "step": 4,
+    "menu": [
+      "ghost_observe",
+      "fill_epoch_nolife",
+      "fill_epoch",
+      "fills_weighted"
+    ],
+    "predictions": [
+      1.0144938686049478,
+      1.0146489591432637,
+      1.0144938686049478,
+      1.0144938686049478
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fill_epoch_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "Performance-only",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "fills_weighted_nolife",
+      "ghost_asym",
+      "fills_weighted"
+    ],
+    "predictions": [
+      1.0144680868570761,
+      1.0146094865076352,
+      1.0148018571683208,
+      1.0144680868570761
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym"
+  },
+  {
+    "seed": 2903,
+    "arm": "Performance-only",
+    "step": 6,
+    "menu": [
+      "fixed24_nolife",
+      "fixed6_nolife",
+      "fills_weighted_nolife",
+      "fixed6"
+    ],
+    "predictions": [
+      1.0146253957106086,
+      1.0146253957106086,
+      1.0146253957106086,
+      1.0144088175802692
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "Performance-only",
+    "step": 7,
+    "menu": [
+      "ghost_observe",
+      "fills_weighted",
+      "fixed6",
+      "fixed0"
+    ],
+    "predictions": [
+      1.0143501780799242,
+      1.0143501780799242,
+      1.0143501780799242,
+      1.0143501780799242
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 2903,
+    "arm": "Nearest",
+    "step": 1,
+    "menu": [
+      "old_stream",
+      "ghost_asym",
+      "ghost_observe",
+      "fixed24_nolife"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2903,
+    "arm": "Nearest",
+    "step": 2,
+    "menu": [
+      "no_life",
+      "fill_epoch_nolife",
+      "fixed6_nolife",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.014459777148343,
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.2,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2903,
+    "arm": "Nearest",
+    "step": 3,
+    "menu": [
+      "fills_equal",
+      "ghost_asym",
+      "fill_epoch",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0143809607060934,
+      1.0143809607060934,
+      1.0143809607060934,
+      1.0145154147755309
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_asym_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "Nearest",
+    "step": 4,
+    "menu": [
+      "ghost_observe",
+      "fill_epoch_nolife",
+      "fill_epoch",
+      "fills_weighted"
+    ],
+    "predictions": [
+      1.0144651990242928,
+      1.0146999784606874,
+      1.0144651990242928,
+      1.0144651990242928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fill_epoch_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "Nearest",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "fills_weighted_nolife",
+      "ghost_asym",
+      "fills_weighted"
+    ],
+    "predictions": [
+      1.0144697064353447,
+      1.0146472322158677,
+      1.0145639381022369,
+      1.0144697064353447
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fills_weighted_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "Nearest",
+    "step": 6,
+    "menu": [
+      "fixed24_nolife",
+      "fixed6_nolife",
+      "fixed6",
+      "fixed0"
+    ],
+    "predictions": [
+      1.0144724966800196,
+      1.0144724966800196,
+      1.014401973487227,
+      1.014401973487227
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "Nearest",
+    "step": 7,
+    "menu": [
+      "ghost_observe",
+      "fills_weighted",
+      "fixed6",
+      "fixed0"
+    ],
+    "predictions": [
+      1.0143870061561988,
+      1.0143056330867162,
+      1.0143870061561988,
+      1.0143870061561988
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 2903,
+    "arm": "Uniform",
+    "step": 1,
+    "menu": [
+      "old_stream",
+      "ghost_asym",
+      "ghost_observe",
+      "fixed24_nolife"
+    ],
+    "predictions": [
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928,
+      1.0146022488999928
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.2
+    ],
+    "chosen": "old_stream"
+  },
+  {
+    "seed": 2903,
+    "arm": "Uniform",
+    "step": 2,
+    "menu": [
+      "no_life",
+      "fill_epoch_nolife",
+      "fixed6_nolife",
+      "ghost_asym"
+    ],
+    "predictions": [
+      1.014553319207507,
+      1.0143331355913208,
+      1.0143331355913208,
+      1.0143331355913208
+    ],
+    "distances": [
+      0.1,
+      0.2,
+      0.2,
+      0.1
+    ],
+    "chosen": "no_life"
+  },
+  {
+    "seed": 2903,
+    "arm": "Uniform",
+    "step": 3,
+    "menu": [
+      "fills_equal",
+      "ghost_asym",
+      "fill_epoch",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0143441912161226,
+      1.0143441912161226,
+      1.0143441912161226,
+      1.014422202147786
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fills_equal"
+  },
+  {
+    "seed": 2903,
+    "arm": "Uniform",
+    "step": 4,
+    "menu": [
+      "ghost_observe",
+      "fill_epoch_nolife",
+      "fill_epoch",
+      "fills_weighted"
+    ],
+    "predictions": [
+      1.0142507476402867,
+      1.014342635200648,
+      1.0142507476402867,
+      1.0142507476402867
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "ghost_observe"
+  },
+  {
+    "seed": 2903,
+    "arm": "Uniform",
+    "step": 5,
+    "menu": [
+      "fixed6",
+      "fills_weighted_nolife",
+      "ghost_asym",
+      "fills_weighted"
+    ],
+    "predictions": [
+      1.014336554744202,
+      1.014414446940404,
+      1.014336554744202,
+      1.014336554744202
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed6"
+  },
+  {
+    "seed": 2903,
+    "arm": "Uniform",
+    "step": 6,
+    "menu": [
+      "fixed24_nolife",
+      "fixed6_nolife",
+      "fills_weighted_nolife",
+      "ghost_asym_nolife"
+    ],
+    "predictions": [
+      1.0145198545761913,
+      1.0149349160906735,
+      1.0145198545761913,
+      1.0145198545761913
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fixed24_nolife"
+  },
+  {
+    "seed": 2903,
+    "arm": "Uniform",
+    "step": 7,
+    "menu": [
+      "fills_weighted",
+      "fixed0",
+      "fills_weighted_nolife",
+      "fill_epoch"
+    ],
+    "predictions": [
+      1.0144295595253188,
+      1.0144295595253188,
+      1.0144396207256778,
+      1.0144295595253188
+    ],
+    "distances": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "chosen": "fills_weighted"
+  }
+]

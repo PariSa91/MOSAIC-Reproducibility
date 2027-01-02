@@ -1,0 +1,4 @@
+parity: planned=12 complete=12 failed=0
+training: planned=138 complete=138 failed=0
+fresh: planned=345 complete=345 failed=0
+Parity: exact instructions, cycles, LLC total/load/RFO counters for 6 old/new pairs.

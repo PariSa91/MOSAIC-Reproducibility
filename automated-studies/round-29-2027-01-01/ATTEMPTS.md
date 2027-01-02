@@ -1,0 +1,6 @@
+# Invocation notes
+- Verified saved Round 28 archive byte-for-byte against previous read-back SHA-256 1ec9ec5db6b4f8ec4bb8d94b5220dd0c81750c8ec54ef33865e1a2b80a606d85, frozen files, prior binary identities and trace hashes. Intact prior history already restored, including the original continuation kit; no replacement of old files.
+- Official Athena Radii file acquisition returned HTTP 429, no retry or bypass. Facesim source downloaded successfully and original MD5 and source SHA-256 were checked; records [16M,19M) were extracted, distinct from R20 [45M,48M). The family was used before. Never classify all five windows as novel independent held-outs. Four previously measured phases reused as development. All source bytes remain private.
+- Versioned reused ChampSim executable and recompiled policy library; parity checks old native, old stream balance and LRU on two workloads. Every full simulation stdout/stderr captured, all exact arguments/seed/trace/binary hashes and timing.
+- Original R15–17 raw histories backfilled; R16 includes exact existing-status records whose logs were reused, not additional new simulations. Missing timestamps and invocation boundary metadata are explicitly marked.
+- No external model called. All candidate selection models are local deterministic algorithms; catalogue supplied. No generated measurements.

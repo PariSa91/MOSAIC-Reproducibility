@@ -1,0 +1,28 @@
+parity: planned=12 complete=12 failed=0
+training: planned=138 complete=138 failed=0
+fresh: planned=345 complete=345 failed=0
+Parity: exact instructions, cycles, LLC total/load/RFO counters for 6 old/new pairs.
+Aggregate:
+LRU 0.0 0.1932 0.1785 None
+shippp -0.1928 0.0 -0.0147 None
+hawkeye -0.1782 0.0147 0.0 None
+R28 2.117 2.3143 2.2992 0
+R28best 2.1012 2.2985 2.2834 0
+native 2.117 2.3143 2.2992 0
+no_life 2.1012 2.2985 2.2834 0
+no_queue 0.1451 0.3386 0.3239 0
+old_stream 1.7736 1.9702 1.9553 0
+fixed24 1.7736 1.9702 1.9553 0
+fixed24_nolife 2.1004 2.2976 2.2826 0
+fixed6 2.0109 2.208 2.1929 0
+fixed0 2.0801 2.2773 2.2623 0
+fixed6_nolife 2.0691 2.2663 2.2512 0
+fills_equal 1.7736 1.9702 1.9553 0
+fills_weighted 1.8426 2.0394 2.0244 0
+fills_weighted_nolife 2.0542 2.2514 2.2363 0
+fill_epoch 1.7047 1.9012 1.8862 0
+fill_epoch_nolife 1.9786 2.1757 2.1607 0
+ghost_observe 2.117 2.3143 2.2992 0
+ghost_credit 1.961 2.158 2.1429 0
+ghost_asym 1.961 2.158 2.1429 0
+ghost_asym_nolife 1.9396 2.1366 2.1216 0

@@ -1,0 +1,13 @@
+seed,runtime_seed,arm,id,score
+2901,290021,MOSAIC,ghost_asym_nolife,1.0150174279991564
+2901,290021,Performance-only,ghost_asym_nolife,1.0150174279991564
+2901,290021,Nearest,ghost_asym_nolife,1.0150174279991564
+2901,290021,Uniform,ghost_credit,1.0146393899192545
+2902,290022,MOSAIC,ghost_asym_nolife,1.0150174279991564
+2902,290022,Performance-only,ghost_asym_nolife,1.0150174279991564
+2902,290022,Nearest,ghost_asym_nolife,1.0150174279991564
+2902,290022,Uniform,ghost_asym_nolife,1.0150174279991564
+2903,290023,MOSAIC,fixed6,1.0149689131636421
+2903,290023,Performance-only,ghost_asym_nolife,1.0150174279991564
+2903,290023,Nearest,ghost_asym_nolife,1.0150174279991564
+2903,290023,Uniform,fixed6,1.0149689131636421

@@ -1,0 +1,12 @@
+parity old28 mcf 290041 complete
+parity old28stream mcf 290041 complete
+parity old28LRU canneal 290041 complete
+parity old28LRU mcf 290041 complete
+parity timedLRU mcf 290041 complete
+parity old_stream mcf 290041 complete
+parity native mcf 290041 complete
+parity timedLRU canneal 290041 complete
+parity old28 canneal 290041 complete
+parity native canneal 290041 complete
+parity old_stream canneal 290041 complete
+parity old28stream canneal 290041 complete

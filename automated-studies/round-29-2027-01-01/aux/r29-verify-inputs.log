@@ -1,0 +1,9 @@
+mcf verified
+canneal verified
+cactu_s3477 verified
+raytrace window 144000000 147000000 verified
+streamcluster window 203000000 206000000 verified
+wrf window 194000000 197000000 verified
+bc window 49000000 52000000 verified
+radii unavailable ValueError('official source request failed; no bypass attempted')
+facesim750 window 16000000 19000000 verified

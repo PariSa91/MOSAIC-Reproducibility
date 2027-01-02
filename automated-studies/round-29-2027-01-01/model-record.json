@@ -1,0 +1,11 @@
+{
+ "external_inference_calls":0,
+ "controller_models":"deterministic ridge regression, nearest neighbor, uniform",
+ "generation_model":"no external model endpoint; assistant supplied the frozen mechanism catalogue",
+ "checkpoint":null,
+ "inference_settings":null,
+ "actual_prompt_files":[],
+ "actual_response_files":[],
+ "research_context":["PLAN.md","REVIEW.md","catalog.json","policy.diff","mechanism-bank.json","menus.json","proposals.csv","selected.csv"],
+ "note":"No experiment-specific external inference request/response or external checkpoint. No internal reasoning, credentials or personal context. Model settings unavailable; no reconstruction."
+}

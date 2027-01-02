@@ -15,9 +15,9 @@ This register complements [figure-specific records](../FIGURE-INDEX.md) and the 
 | round-07 | [Study](round-07-study.md) | [Records](round-07-records.zip) | [Manifest](round-07-contents.csv) |
 | round-08 | [Study](round-08-study.md) | [Records](round-08-records.zip) | [Manifest](round-08-contents.csv) |
 | v4-soplex-omnetpp | [Study](v4-soplex-omnetpp-study.md) | [Records](v4-soplex-omnetpp-records.zip) | [Manifest](v4-soplex-omnetpp-contents.csv) |
-| round-09-2026-12-27 | [Study](round-09-2026-12-27/README.md) | [Records](round-09-2026-12-27/) | [Manifest](round-09-2026-12-27/SHA256SUMS) |
-| round-10-2026-12-28 | [Study](round-10-2026-12-28/README.md) | [Records](round-10-2026-12-28/) | [Manifest](round-10-2026-12-28/SHA256SUMS) |
-| round-11-2026-12-28 | [Study](round-11-2026-12-28/README.md) | [Records](round-11-2026-12-28/) | [Manifest](round-11-2026-12-28/SHA256SUMS) |
+| round-09-2026-12-27 | [Study](round-09-2026-12-27/README.md) | [Records](round-09-2026-12-27/), [Full simulation logs](round-09-2026-12-27/full-logs/) | [Manifest](round-09-2026-12-27/SHA256SUMS) |
+| round-10-2026-12-28 | [Study](round-10-2026-12-28/README.md) | [Records](round-10-2026-12-28/), [Full simulation logs](round-10-2026-12-28/full-logs/) | [Manifest](round-10-2026-12-28/SHA256SUMS) |
+| round-11-2026-12-28 | [Study](round-11-2026-12-28/README.md) | [Records](round-11-2026-12-28/), [Full simulation logs](round-11-2026-12-28/full-logs/) | [Manifest](round-11-2026-12-28/SHA256SUMS) |
 | round-12-2026-12-28 | [Study](round-12-2026-12-28/README.md) | [Records](round-12-2026-12-28/), [Full simulation logs](round-12-2026-12-28/full-logs/) | [Manifest](round-12-2026-12-28/SHA256SUMS) |
 | round-13-2026-12-28 | [Study](round-13-2026-12-28/README.md) | [Records](round-13-2026-12-28/), [Full simulation logs](round-13-2026-12-28/full-logs/) | [Manifest](round-13-2026-12-28/SHA256SUMS) |
 | round-14-2026-12-29 | [Study](round-14-2026-12-29/README.md) | [Records](round-14-2026-12-29/), [Full simulation logs](round-14-2026-12-29/full-logs/) | [Manifest](round-14-2026-12-29/SHA256SUMS) |

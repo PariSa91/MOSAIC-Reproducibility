@@ -1,0 +1,34 @@
+ seed  runtime_seed          arm                    id  step     score
+ 1101        110021       MOSAIC 11021123_centerexpire     1  1.013952
+ 1101        110021          off          11021123_off     1          
+ 1101        110021          raw          11021123_raw     1          
+ 1101        110021         gate         11021123_gate     1          
+ 1101        110021      expire4      11021123_expire4     1          
+ 1101        110021     expire16     11021123_expire16     1          
+ 1101        110021 centerexpire 11021123_centerexpire     1          
+ 1101        110021       center       11021123_center     1          
+ 1101        110021      Control 11021123_centerexpire     7  1.013952
+ 1101        110021      Nearest 11021123_centerexpire     4  1.013952
+ 1101        110021       Random 11021123_centerexpire     4  1.013952
+ 1102        110022       MOSAIC 11021123_centerexpire     1  1.013952
+ 1102        110022          off          11021123_off     1          
+ 1102        110022          raw          11021123_raw     1          
+ 1102        110022         gate         11021123_gate     1          
+ 1102        110022      expire4      11021123_expire4     1          
+ 1102        110022     expire16     11021123_expire16     1          
+ 1102        110022 centerexpire 11021123_centerexpire     1          
+ 1102        110022       center       11021123_center     1          
+ 1102        110022      Control 11021123_centerexpire     1  1.013952
+ 1102        110022      Nearest 11021123_centerexpire     1  1.013952
+ 1102        110022       Random 11021123_centerexpire     1  1.013952
+ 1103        110023       MOSAIC 11021123_centerexpire     6  1.013952
+ 1103        110023          off          11021123_off     6          
+ 1103        110023          raw          11021123_raw     6          
+ 1103        110023         gate         11021123_gate     6          
+ 1103        110023      expire4      11021123_expire4     6          
+ 1103        110023     expire16     11021123_expire16     6          
+ 1103        110023 centerexpire 11021123_centerexpire     6          
+ 1103        110023       center       11021123_center     6          
+ 1103        110023      Control 11021123_centerexpire     6  1.013952
+ 1103        110023      Nearest 11021123_centerexpire     5  1.013952
+ 1103        110023       Random 11021123_centerexpire     7  1.013952

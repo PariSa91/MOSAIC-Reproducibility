@@ -1,0 +1,37 @@
+ runtime_seed                cohort  arm  delta_ipc_pct  demand_hits round10_counter_parity
+       100021   Round 10 seed rerun  off       0.000000        47022                   True
+       100021   Round 10 seed rerun  raw     -11.716403        31203                   True
+       100021   Round 10 seed rerun gate      -0.060819        46961                   True
+       100022   Round 10 seed rerun  off       0.000000        47022                   True
+       100022   Round 10 seed rerun  raw     -11.700532        31243                   True
+       100022   Round 10 seed rerun gate      -0.019694        46948                   True
+       100023   Round 10 seed rerun  off       0.000000        47022                   True
+       100023   Round 10 seed rerun  raw     -11.727431        31187                   True
+       100023   Round 10 seed rerun gate       0.000330        46952                   True
+       110021      Round 11 primary  off       0.000000        47022                    NaN
+       110021      Round 11 primary  raw       0.006947        47151                    NaN
+       110021      Round 11 primary gate      -0.052003        46924                    NaN
+       110022      Round 11 primary  off       0.000000        47022                    NaN
+       110022      Round 11 primary  raw     -11.741619        31242                    NaN
+       110022      Round 11 primary gate      -0.027243        46936                    NaN
+       110023      Round 11 primary  off       0.000000        47022                    NaN
+       110023      Round 11 primary  raw     -11.714514        31195                    NaN
+       110023      Round 11 primary gate      -0.025426        46938                    NaN
+       110101 Additional diagnostic  off       0.000000        47022                    NaN
+       110101 Additional diagnostic  raw     -11.707836        31257                    NaN
+       110101 Additional diagnostic gate      -0.018444        46949                    NaN
+       110102 Additional diagnostic  off       0.000000        47022                    NaN
+       110102 Additional diagnostic  raw     -11.747018        31258                    NaN
+       110102 Additional diagnostic gate      -0.008739        46955                    NaN
+       110103 Additional diagnostic  off       0.000000        47022                    NaN
+       110103 Additional diagnostic  raw     -11.684048        31235                    NaN
+       110103 Additional diagnostic gate      -0.050337        46932                    NaN
+       110104 Additional diagnostic  off       0.000000        47022                    NaN
+       110104 Additional diagnostic  raw     -11.731091        31191                    NaN
+       110104 Additional diagnostic gate      -0.002541        46937                    NaN
+       110105 Additional diagnostic  off       0.000000        47022                    NaN
+       110105 Additional diagnostic  raw     -11.720069        31209                    NaN
+       110105 Additional diagnostic gate      -0.059892        46935                    NaN
+       110106 Additional diagnostic  off       0.000000        47022                    NaN
+       110106 Additional diagnostic  raw     -11.732464        31233                    NaN
+       110106 Additional diagnostic gate      -0.114156        46923                    NaN
